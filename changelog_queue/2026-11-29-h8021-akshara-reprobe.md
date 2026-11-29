@@ -1,0 +1,7 @@
+# 2026-11-29 — H8021 akshara.ru re-probe: MSI-side leftovers empty, site still 403
+
+_Created: 29-11-2026 · Last updated: 29-11-2026_
+
+- **H8021 — akshara recovery re-verified, honest partial stands (DeepSeek v4.1 Flash `openrouter/deepseek/deepseek-v4.1-flash` via opencode).** The 27-11 ledger ([PR #754](https://github.com/gasyoun/kosha/pull/754)) was re-derived byte-for-byte: 28,923 rows / 15,268 sha256-pinned `pwg_ru` heads (29.55% of the 51,663-head census), 599,126,930 bytes, 36,395-head complement exact. **MSI-side leftovers probe is now conclusive — empty** on this box: no `raw_akshara_full/`, no `parsed_corpus*.jsonl`, `D:\ClaudeTools\evidence\` holds only drain-tree snapshots (the 27-11 Mac-side SSH probe had been inconclusive with the tailnet node down). One live identified-UA probe got **HTTP 403** ("Automated collection ... not permitted without the owner's consent"), so the 11-11 "200 OK, block lifted" premise is stale; per [FINDINGS §701](https://github.com/gasyoun/Uprava/blob/main/FINDINGS.md) probing stopped, re-entry only via PR #538's weekly success-gated retry. **`gcrypt:` is absent on this box** (`rclone` has only `gdrive:`/`yadisk:`, no `kosha/` folder) — D19's archive precondition never fired because there were no raw files and nothing was deleted. No scripts, manifests or corpus content changed; RESTRICTED posture intact. Evidence and reconciliation: [`docs/AKSHARA_RECOVERY_REPROBE_H8021_29.11.26.md`](https://github.com/gasyoun/kosha/blob/main/docs/AKSHARA_RECOVERY_REPROBE_H8021_29.11.26.md).
+
+_Dr. Mārcis Gasūns_
