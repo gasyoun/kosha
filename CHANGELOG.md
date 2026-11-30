@@ -1,4 +1,4 @@
-_Created: 02-07-2026 · Last updated: 18-11-2026_
+_Created: 02-07-2026 · Last updated: 30-11-2026_
 
 # Changelog
 
@@ -17,6 +17,35 @@ sense citations pin to `data_version`, not to repo tags.
 ## [Unreleased]
 <!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
 
+## [0.117.19] - 2026-11-30
+
+# 2026-11-18 — H6253 article-generation eval against Cologne MW gold
+_Created: 18-11-2026 · Last updated: 18-11-2026_
+- **H6253 — Cologne-gold article-generation eval:** new public dataset
+  `articlegen-cologne-gold` (manifest row registered) and the reproducible
+  harness behind it: 105 frozen A55-union headwords (100 main + 5 MG-canary),
+  two model arms — GLM 5.3 Flash and DeepSeek 4.1 Flash — scored against
+  Cologne MW v02 gold on gloss, examples, citations and inferred root.
+  Deterministic metrics plus a hallucination taxonomy (unattested citations,
+  wrong roots, unsupported examples, empty fields, parse failures). The
+  5-article canary is an MG human act: `articlegen_score.py --canary` refuses
+  without MG's labels, so the verdict stays INCONCLUSIVE rather than borrowing
+  a PASS. Prior art respected: the existing defgen line (H730/H752/H972/H2408)
+  scores gloss-only outputs; this unit is article-level with citations as a
+  first-class field and the Cologne entry itself as gold, so no existing
+  artifact was duplicated or overwritten. Protocol + results of record:
+  [docs/ARTICLEGEN_COLOGNE_EVAL_PROTOCOL.md](docs/ARTICLEGEN_COLOGNE_EVAL_PROTOCOL.md).
+  Executed by Hy4 flash Free (`opencode-go/hy4-flash-free`), OxAlpha retained as
+  handoff filename provenance (H3688).
+_Dr. Mārcis Gasūns_
+# 2026-11-27 — H8021 akshara.ru recovery: H3743 recrawl manifest rescued to main
+_Created: 27-11-2026 · Last updated: 27-11-2026_
+- **H8021 — akshara.ru corpus recovery, honest partial (DeepSeek v4.1 Flash `openrouter/deepseek/deepseek-v4.1-flash` via opencode).** The lost H3743 `pwg_ru` recrawl ledger was recovered from the pushed rescue branch `origin/rescue/h4005-msi/kosha-h3743-807629-h3743-pwgru-recrawl-807629-0309` @ `ce8d749` onto `main` as [`data/akshara_full/crawl_manifest_pwgru_recrawl.jsonl`](https://github.com/gasyoun/kosha/blob/main/data/akshara_full/crawl_manifest_pwgru_recrawl.jsonl): 28,923 rows — **15,268 unique `http:200` `pwg_ru` heads (29.55% of the 51,663-head census), each sha256-pinned, 599,126,930 fetched bytes accounted for**, plus 13,655 preserved WAF-failure rows from 06-09. Derived resume inputs landed beside it: the **36,395-head complement** (`head_manifest_h8021_missing.jsonl`) and a 2-row block-evidence log. MSI leftovers probe was INCONCLUSIVE (tailnet node down: IPv6 no route, IPv4 timeout/refused, LAN reset); the encrypted Drive mirror holds manifests but no raws (mirror postdates the 01-09 loss). One live probe from this box was 200 OK, then the contract crawler drew **403** on its identified UA and two further probes blackholed — **3 tries, stop** per [FINDINGS §701](https://github.com/gasyoun/Uprava/blob/main/FINDINGS.md)'s impolite-crawler rule. **No bodies or parsed rows recovered; no `--delete-raw`, no GC, no local cleanup** (MG 11-11 clarification). Full evidence, reconciliation table and four dated @DO residuals: [`docs/AKSHARA_RECOVERY_H8021_27.11.26.md`](https://github.com/gasyoun/kosha/blob/main/docs/AKSHARA_RECOVERY_H8021_27.11.26.md). Re-crawl resumes only through PR #538's once-a-week success-gated probe.
+_Dr. Mārcis Gasūns_
+# 2026-11-29 — H8021 akshara.ru re-probe: MSI-side leftovers empty, site still 403
+_Created: 29-11-2026 · Last updated: 29-11-2026_
+- **H8021 — akshara recovery re-verified, honest partial stands (DeepSeek v4.1 Flash `openrouter/deepseek/deepseek-v4.1-flash` via opencode).** The 27-11 ledger ([PR #754](https://github.com/gasyoun/kosha/pull/754)) was re-derived byte-for-byte: 28,923 rows / 15,268 sha256-pinned `pwg_ru` heads (29.55% of the 51,663-head census), 599,126,930 bytes, 36,395-head complement exact. **MSI-side leftovers probe is now conclusive — empty** on this box: no `raw_akshara_full/`, no `parsed_corpus*.jsonl`, `D:\ClaudeTools\evidence\` holds only drain-tree snapshots (the 27-11 Mac-side SSH probe had been inconclusive with the tailnet node down). One live identified-UA probe got **HTTP 403** ("Automated collection ... not permitted without the owner's consent"), so the 11-11 "200 OK, block lifted" premise is stale; per [FINDINGS §701](https://github.com/gasyoun/Uprava/blob/main/FINDINGS.md) probing stopped, re-entry only via PR #538's weekly success-gated retry. **`gcrypt:` is absent on this box** (`rclone` has only `gdrive:`/`yadisk:`, no `kosha/` folder) — D19's archive precondition never fired because there were no raw files and nothing was deleted. No scripts, manifests or corpus content changed; RESTRICTED posture intact. Evidence and reconciliation: [`docs/AKSHARA_RECOVERY_REPROBE_H8021_29.11.26.md`](https://github.com/gasyoun/kosha/blob/main/docs/AKSHARA_RECOVERY_REPROBE_H8021_29.11.26.md).
+_Dr. Mārcis Gasūns_
 ## [0.117.18] - 2026-11-18
 
 - **Paper-history deindex executed 04-10 (MG «deindex», [H5907](https://github.com/gasyoun/Uprava/blob/main/handoffs/archive/H5907-OxAlpha_Uprava_public-estate-privacy-sweep-a55a56_04.10.26.md) residual; GLM-5.3-Flash `zai-coding-plan/glm-5.3-flash` via ZCode).** The five manuscript paths (`papers/iscls9_b3/`, `papers/A55_UNION_HEADWORDS_DATA_PAPER_JOHD.md`, `papers/A56_ZALIZNYAK_GRAMMAR_INDEX_DATA_PAPER_JOHD.md`, `papers/SIGNOFF_A55_author_pass.md`, `papers/SIGNOFF_A56_author_pass.md`) were erased from the ENTIRE public git history via `git filter-repo --invert-paths` over all heads+tags (859→851 commit objects before the #667/#668 guard/canary landing; 8 paper-only commits fully dissolved), force-pushed to `main` and every branch/tag the same pass (branch protection temporarily `allow_force_pushes` + required-checks-open, restored byte-identical immediately after). `papers/CANARY_paper_priv.md`, `.paper-priv-allowlist`, the [paper-priv-guard workflow](https://github.com/gasyoun/kosha/blob/main/.github/workflows/paper-priv-guard.yml) and `data/eval/*` are untouched — verified on a fresh clone (0 manuscript paths in any ref). **Consequences for every existing clone:** this was a history rewrite — old clones must `git fetch origin && git reset --hard origin/main` (or re-clone); old-SHA links (e.g. `f66ead3c6`, `8eaad82f1`) are dangling by design. **Residual:** merged-PR diff views and cached blobs for #535/#536/#663/#665/#666/#668 remain server-side until the GitHub Support sensitive-data purge MG files (draft passed to MG 04-10); forks pre-dating the rewrite are outside repo control.
