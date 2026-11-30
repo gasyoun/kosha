@@ -2611,7 +2611,7 @@ _Dr. Mārcis Gasūns_
     (one Dataset node per public row, `@id` spine, no restricted-download or
     gitignored-path leak). Wired from the README + docs-site landing footer.
 
-## [data-v0.1.0] - 2026-07-06
+## Data release — data-v0.1.0 - 2026-07-06
 
 ### Added
 - **P-D0 data-hub roadmap + machine-readable datasets manifest** (D-HUB-1..8,
