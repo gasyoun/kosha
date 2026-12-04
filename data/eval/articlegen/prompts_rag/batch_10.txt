@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=anukaRWI | iast=anukaṇṭhī | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√an (class 1; forms: anati:3; anat:2; āna:2); √kaṇa~ (Cologne crosswalk); √kaṭhi~ (Cologne crosswalk)]
+- slp1=DOtakawa | iast=dhautakaṭa | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=kruYcA | iast=kruñcā | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=nfpAnna | iast=nṛpānna | gender=n | dcs=(count=1, rank=47379, pos=n, eras=1700:1,Classic:1) | dhatu=[none matched]
+- slp1=prasavamAsa | iast=prasavamāsa | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=AnandaBEravI | iast=ānandabhairavī | gender=f | dcs=(count=2, rank=35949, pos=f, eras=Classic:2,1700:1) | dhatu=[√vī (class 2; forms: vīta:281; vīhi:79; vetu:50); √nand (class 1; forms: nananda:39; nandanti:21; nandati:15)]
+- slp1=prAtiBA | iast=prātibhā | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√bhā (class 2; forms: bhāti:282; babhau:244; bhānti:73); √prā (class 2; forms: aprāḥ:9; paprau:9; aprā:5)]
+- slp1=ekanayana | iast=ekanayana | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=asurya | iast=asurya | gender=fmn | dcs=(count=36, rank=8940, pos=n, eras=Vedic:36,-800:36) | dhatu=[√as (class 2,4; forms: syāt:5508; asi:5164; asti:3927)]
+- slp1=uzRam | iast=uṣṇam | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[√uṣ (class 6; forms: oṣa:7; oṣati:5; uṣyate:4); √am (class 2; forms: amamat:9; ame:2; amanta:1)]
