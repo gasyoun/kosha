@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=rADAnATa | iast=rādhānātha | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√rādh (class 5; forms: rādhnoti:43; rādhyatāṃ:24; arātsma:19); √rā (class 1,4; forms: rāsva:34; rāta:28; rarāṇaḥ:16)]
+- slp1=pAtresamita | iast=pātresamita | gender=fmn | dcs=(count=0, rank=82084, pos=?, eras=Classic:1) | dhatu=[√pā (class 1,2,3; forms: pibet:1035; pāhi:558; pītvā:420)]
+- slp1=jigIzotsAhavat | iast=jigīṣotsāhavat | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√ji (class 9; forms: jita:719; jayati:459; jitvā:331); √at (class 1; forms: atasi:4; atati:2; atamānaṃ:1); √vat (class 1; forms: vatema:2; vatantas:1; avīvatan:1)]
+- slp1=sutaraRa | iast=sutaraṇa | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√su (class 6; forms: sutam:100; sutaḥ:78; sutasya:71)]
+- slp1=vanopeta | iast=vanopeta | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√van (class 6; forms: vāvāna:16; vanute:16; vanate:16)]
+- slp1=pragras | iast=pragras | gender=- | dcs=(count=2, rank=35949, pos=1.Ā., eras=3200:2,Epic:2) | dhatu=[√as (class 2,4; forms: syāt:5508; asi:5164; asti:3927); √gras (class 1; forms: grasate:107; grasati:51; grastaḥ:32); √ras (class 1; forms: rarāsa:22; rasan:3; rasyate:2)]
+- slp1=ahyarzu | iast=ahyarṣu | gender=fmn | dcs=(count=1, rank=47379, pos=adj, eras=Vedic:1,-800:1) | dhatu=[√ah (class 1; forms: āha:6731; āhuḥ:1800; āhur:704)]
+- slp1=rahasyam | iast=rahasyam | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[√yam (class 6; forms: yaccha:206; yata:180; yacchati:98); √rah (class 1; forms: rahitam:4; rahite:4; rahitā:3); √am (class 2; forms: amamat:9; ame:2; amanta:1)]
+- slp1=suhutakft | iast=suhutakṛt | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√su (class 6; forms: sutam:100; sutaḥ:78; sutasya:71); √kṛt (class 2,6; forms: kṛtta:47; cakarta:42; kṛntati:15); √ṣuha~ (Cologne crosswalk)]
+- slp1=latAya | iast=latāya | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]

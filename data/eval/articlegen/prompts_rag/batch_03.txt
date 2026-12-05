@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=kalyARamaya | iast=kalyāṇamaya | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√kal (class 1; forms: kalanīyam:1)]
+- slp1=apANktya | iast=apāṅktya | gender=fmn | dcs=(count=5, rank=23796, pos=adj, eras=3200:4,Epic:4,1200:1) | dhatu=[none matched]
+- slp1=sarasA | iast=sarasā | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√sā (class 6; forms: sitaḥ:8; ṣyāmi:4; syāmi:4)]
+- slp1=mfgAsya | iast=mṛgāsya | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√mṛ (class 4,9; forms: mṛta:478; mriyate:381; mṛtaṃ:353); √mṛga (Cologne crosswalk)]
+- slp1=SyenakapotIya | iast=śyenakapotīya | gender=fmn | dcs=(count=2, rank=35949, pos=adj, eras=3200:2,Epic:2) | dhatu=[none matched]
+- slp1=karmakAra | iast=karmakāra | gender=fmn | dcs=(count=7, rank=20365, pos=m, eras=3200:3,Epic:3,Classic:3) | dhatu=[none matched]
+- slp1=BUrja | iast=bhūrja | gender=mn | dcs=(count=91, rank=5091, pos=m, eras=Classic:71,1700:36,1200:34) | dhatu=[√bhū (class 1; forms: bhavati:9633; bhavet:5615; bhavanti:3200)]
+- slp1=BAsurAnandanATa | iast=bhāsurānandanātha | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√bhā (class 2; forms: bhāti:282; babhau:244; bhānti:73); √bhās (class 1; forms: bhāsate:39; babhāse:24; bhāsante:7)]
+- slp1=retas | iast=retas | gender=n | dcs=(count=455, rank=1525, pos=n, eras=Vedic:237,-800:168,Epic:140) | dhatu=[√as (class 2,4; forms: syāt:5508; asi:5164; asti:3927)]
+- slp1=sANmuKI | iast=sāṅmukhī | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√sā (class 6; forms: sitaḥ:8; ṣyāmi:4; syāmi:4)]

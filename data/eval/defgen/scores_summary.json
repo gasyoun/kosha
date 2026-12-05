@@ -54,7 +54,15 @@
           "chrf": 12.71,
           "f1": 0.13
         }
-      }
+      },
+      "ci95_sent_chrf": [
+        11.23,
+        12.41
+      ],
+      "ci95_token_f1": [
+        0.0895,
+        0.1041
+      ]
     },
     "A1_chat_ctx": {
       "n": 500,
@@ -110,7 +118,15 @@
           "chrf": 19.42,
           "f1": 0.29
         }
-      }
+      },
+      "ci95_sent_chrf": [
+        23.41,
+        25.76
+      ],
+      "ci95_token_f1": [
+        0.2832,
+        0.3094
+      ]
     },
     "A2_chat_noctx": {
       "n": 500,
@@ -166,7 +182,15 @@
           "chrf": 17.23,
           "f1": 0.26
         }
-      }
+      },
+      "ci95_sent_chrf": [
+        21.22,
+        23.74
+      ],
+      "ci95_token_f1": [
+        0.2794,
+        0.307
+      ]
     },
     "A3_reasoner_ctx": {
       "n": 500,
@@ -222,7 +246,15 @@
           "chrf": 13.09,
           "f1": 0.19
         }
-      }
+      },
+      "ci95_sent_chrf": [
+        19.14,
+        21.86
+      ],
+      "ci95_token_f1": [
+        0.2418,
+        0.2706
+      ]
     },
     "F1_fable_ctx": {
       "n": 500,
@@ -278,33 +310,61 @@
           "chrf": 23.73,
           "f1": 0.33
         }
-      }
+      },
+      "ci95_sent_chrf": [
+        28.96,
+        31.62
+      ],
+      "ci95_token_f1": [
+        0.3265,
+        0.3536
+      ]
     }
   },
   "judge": {
     "A0_random_floor": {
       "n_scored": 500,
       "mean_adequacy": 0.186,
+      "ci95_adequacy": [
+        0.152,
+        0.224
+      ],
       "spearman_vs_chrf": 0.117
     },
     "A1_chat_ctx": {
       "n_scored": 500,
       "mean_adequacy": 4.322,
+      "ci95_adequacy": [
+        4.218,
+        4.418
+      ],
       "spearman_vs_chrf": 0.391
     },
     "A2_chat_noctx": {
       "n_scored": 500,
       "mean_adequacy": 4.084,
+      "ci95_adequacy": [
+        3.964,
+        4.2
+      ],
       "spearman_vs_chrf": 0.466
     },
     "A3_reasoner_ctx": {
       "n_scored": 500,
       "mean_adequacy": 4.208,
+      "ci95_adequacy": [
+        4.098,
+        4.308
+      ],
       "spearman_vs_chrf": 0.423
     },
     "F1_fable_ctx": {
       "n_scored": 500,
       "mean_adequacy": 4.6,
+      "ci95_adequacy": [
+        4.516,
+        4.682
+      ],
       "spearman_vs_chrf": 0.415
     }
   },
@@ -313,5 +373,83 @@
     "raw_agreement": 0.748,
     "chance_agreement_uniform": 0.142,
     "kappa_vs_uniform_chance": 0.706
+  },
+  "bootstrap": {
+    "n_boot": 2000,
+    "seed": 730
+  },
+  "paired_vs_A1_chat_ctx": {
+    "A0_random_floor": {
+      "sent_chrf": {
+        "delta": -12.79,
+        "ci95": [
+          -14.05,
+          -11.44
+        ],
+        "p_two_sided": 0.0005
+      },
+      "token_f1": {
+        "delta": -0.2,
+        "ci95": [
+          -0.2155,
+          -0.1846
+        ],
+        "p_two_sided": 0.0005
+      }
+    },
+    "A2_chat_noctx": {
+      "sent_chrf": {
+        "delta": -2.12,
+        "ci95": [
+          -2.89,
+          -1.31
+        ],
+        "p_two_sided": 0.0005
+      },
+      "token_f1": {
+        "delta": -0.0031,
+        "ci95": [
+          -0.0136,
+          0.0078
+        ],
+        "p_two_sided": 0.5707
+      }
+    },
+    "A3_reasoner_ctx": {
+      "sent_chrf": {
+        "delta": -4.13,
+        "ci95": [
+          -5.01,
+          -3.24
+        ],
+        "p_two_sided": 0.0005
+      },
+      "token_f1": {
+        "delta": -0.0405,
+        "ci95": [
+          -0.0515,
+          -0.0292
+        ],
+        "p_two_sided": 0.0005
+      }
+    },
+    "F1_fable_ctx": {
+      "sent_chrf": {
+        "delta": 5.72,
+        "ci95": [
+          4.73,
+          6.63
+        ],
+        "p_two_sided": 0.0005
+      },
+      "token_f1": {
+        "delta": 0.0435,
+        "ci95": [
+          0.0314,
+          0.0557
+        ],
+        "p_two_sided": 0.0005
+      }
+    }
   }
 }
