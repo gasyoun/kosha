@@ -10,6 +10,11 @@ and the [December package](https://github.com/gasyoun/Uprava/blob/main/docs/IMPL
 Companion receipt: [W1 branded acceptance 06-12-2026](https://github.com/gasyoun/kosha/blob/main/docs/W1_BRANDED_ACCEPTANCE_RECEIPT_H8811_06.12.26.md).
 Machine pins: [`docs/exercises/GITA_1_1_H8811/manifest.json`](https://github.com/gasyoun/kosha/blob/main/docs/exercises/GITA_1_1_H8811/manifest.json).
 
+**Fallback caveat:** in the branded-outage path one of the 13 verse-1.1 token pages
+(`samaveta`) is **404** on Pages while it is 200 on the live host — send the learner to
+`https://kosha.193.232.229.92.sslip.io/w/samaveta` if that word comes up
+([receipt §5c](https://github.com/gasyoun/kosha/blob/main/docs/W1_BRANDED_ACCEPTANCE_RECEIPT_H8811_06.12.26.md)).
+
 **Status: prepared, not delivered, not assessed.** Assessed submission stays closed until the
 version-match gate in §7 is green **and** the receipt is signed (Q112).
 
@@ -59,7 +64,7 @@ The pack links **citation forms, not surfaces** — the `kf` token is the surfac
 | Lexicon evidence (quoted) | MW, `kṛ` sense 1: *"impf. akaravam, akaros, akarot, akurva, &c.; **Ā. 3. sg. akuruta pl. akurvata**"* |
 | Stable versioned citation | **`mw.54148.1@0.1.0-dev`** — resolves on the live API `https://kosha.193.232.229.92.sslip.io/api/v1/sense/mw.54148.1@0.1.0-dev` (200, `resolved_from: live`). The minted Pages `resolution_url` **404s** (receipt §5b) — so cite the **id**, and give the word page as the durable human link |
 | Word page (durable, revision-labelled) | `https://gasyoun.github.io/kosha/w/kf.html` — `data-version 0.1.0-dev`, 70 919 B, 200 on 06-12-2026 |
-| Scan page | MW p. 300, col. 3 → [Cologne scan](https://sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/servepdf.php?page=300) |
+| Scan page | MW **p. 300, col. 3** (entry opening, as the CSL metadata names it) → [Cologne scan](https://sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/servepdf.php?page=300). The `akurvata` line follows a page break in the digitized text, so expect it at the **p. 300/301 turn**, not on the opening line |
 
 ### Legitimate alternate analyses (accept, Q108)
 

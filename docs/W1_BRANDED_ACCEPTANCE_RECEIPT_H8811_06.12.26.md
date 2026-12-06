@@ -19,7 +19,7 @@ the sign-off table in §7 stays open until M.G. signs it.
 | Branded route `samskrtam.ru` (W1 §1, Q107) | 🔴 **FAIL** | `GET /health` → **502**, body `kosha upstream unreachable` (external vantage); intended-audience vantage cannot open TCP 443/80 to `193.232.229.95` at all |
 | Public citation resolve (W1 §6) | 🟡 **PASS live · FAIL durable** | `mw.54148.1@0.1.0-dev` → 200 `resolved_from: live` **on the live API**, but the minted `resolution_url` on the Pages base returns **404** — see §5b (new R5 finding) |
 | Typed missing result (Q115) | 🟢 **PASS** | `lemma_not_found` / `sense_not_found` → HTTP 404 with a typed JSON envelope, never a 500 or HTML |
-| Version-labelled Pages fallback (Q106/Q109) | 🟢 **PASS** | every verse-1.1 token page 200 with `<meta name="data-version" content="0.1.0-dev">`; pack `../w/` hrefs now resolve (W1E residual 2 stays closed) |
+| Version-labelled Pages fallback (Q106/Q109) | 🟡 **PASS with one hole** | **12 of 13** verse-1.1 token pages are 200 with `<meta name="data-version" content="0.1.0-dev">`; `w/samaveta.html` **404** (absent from the committed `w/` tree) while SSR `/w/samaveta` is 200 — see §5c |
 | Rollback (W1 §7) | 🟡 **EVIDENCE VERIFIED, DRILL NOT RE-RUN** | identities + pointers + Part IV section present and verified live on 06-12; an actual restore stops the prod unit → MG-gated |
 | Lighthouse mobile L1–L3 (W1 §4) | ⚪ **NOT RE-MEASURED** | last measured 100/100/100 on 08-08-2026; pages re-confirmed 200 today, scores not re-run |
 | Branded browser walkthrough from the intended audience's network (Q107) | 🔴 **NOT OBTAINABLE from this vantage** | fault is upstream of the browser: this network refuses TCP to `.95` |
@@ -68,7 +68,9 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://gasyoun.github.io/kosha/w/kf.h
 | 9 | `GET {sslip}/w/kf` (V1) | **200**, 64 827 B, `<meta name="data-version" content="0.1.0-dev">` | SSR head green |
 | 10 | `GET https://gasyoun.github.io/kosha/w/kf.html` (V1) | **200**, 70 919 B, `data-version 0.1.0-dev` | Pages static head green (**W1E residual 2 remains closed**; was 404 on 08-08 and 13-08) |
 | 11 | `GET https://gasyoun.github.io/kosha/reading/data/gita-1.js` (V1) | **200**, 185 134 B, `built 2026-07-13`, 570 tokens / 568 linked | reading pack green |
-| 12 | all 13 verse-1.1 token pages on Pages (V1) | **200** each (`vac` 294 738 B, `kf` 70 919 B, `kurukzetra` 33 049 B, `yuyutsu` 33 067 B, …) | pack → word page link budget is intact |
+| 12 | verse-1.1 token pages on Pages (V1), swept one by one | **12/13** 200 with the `data-version` meta (`vac` 294 738 B · `kf` 70 919 B · `ca` 99 409 B · `eva` 98 262 B · `kim` 131 574 B · `ji` 209 363 B · `_44ftar_41zwra` 47 093 B · `_44armakzetra` 23 696 B · `kurukzetra` 33 049 B · `yuyutsu` 33 067 B · `m_41maka` 39 104 B · `p_41_52qava` 33 007 B) | the full 13-token sweep is §5c |
+| 12a | `GET https://gasyoun.github.io/kosha/w/samaveta.html` (V1) | **404** (9 379 B Pages error page); `git ls-tree -r origin/main w/` holds **no** `samaveta*` file | the pack's token link for *samaveta* is dead **on the fallback tier only** |
+| 12b | `GET {sslip}/w/samaveta` and `{sslip}/api/v1/lemma/samaveta` (V1) | **200** 16 836 B / **200** 13 846 B | the lemma exists on the live host; only the static head lacks the page |
 
 ## 4. Branded fault localisation (what is actually broken)
 
@@ -103,8 +105,8 @@ tier all healthy. The break is in the branded hop only.
 | Field | Value |
 |---|---|
 | Trigger today | branded route 502 ⇒ fallback is the **automatic** path (Q106) |
-| Fallback base | `https://gasyoun.github.io/kosha/` — 200, `last-modified: Tue, 01 Dec 2026 17:56:27 GMT` |
-| Fallback version label | `<meta name="data-version" content="0.1.0-dev">` on every word page; surfaced as **“Pages view · data version 0.1.0-dev · build 2026-12-01”** |
+| Fallback base | `https://gasyoun.github.io/kosha/` — 200; `last-modified` was `Tue, 01 Dec 2026 17:56:27 GMT` at first probe and **is `Sun, 06 Dec 2026 10:09:45 GMT` after the merge-day rebuild** — quote the served `Last-Modified`, never a remembered date |
+| Fallback version label | `<meta name="data-version" content="0.1.0-dev">` on every served word page; surface as **“Pages view · data version 0.1.0-dev · build `<served Last-Modified>`”** (today `2026-12-06`) — a hard-coded build date drifts within hours |
 | Original stored citation | **`mw.54148.1@0.1.0-dev`** — unchanged by the fallback |
 | Resolution URL of that citation (minted) | `https://gasyoun.github.io/kosha/api/v1/sense/mw.54148.1@0.1.0-dev` — **404 today**, see §5b |
 | Why the *citation string* is safe | the version suffix `@0.1.0-dev` is what pins the sense; the branded host is never the citation string itself |
@@ -121,6 +123,16 @@ tier all healthy. The break is in the branded hop only.
 | What still holds | the sense **id** and the version suffix are stable and the word page `/w/{slp1}.html` is durable, version-labelled and 200 |
 | Asked fix (not done here — out of scope for a receipt pass) | either publish a static sense-lookup tree under Pages, or mint `resolution_url` at the live host and add a `durable_fallback` field pointing at the word page; either way the R5 row in W1 §6 should stop read "PASS on release-asset tier only" |
 | Recorded as | GTD residual + receipt §1 row; no product code changed in this pass |
+
+## 5c. Second finding — the fallback tier is missing one verse-1.1 token page
+
+| Field | Value |
+|---|---|
+| Observation | the reading pack's 13 token hrefs point at `../w/{token}.html`; sweeping all 13 on Pages gives **12 × 200** and **`samaveta.html` → 404**; `git ls-tree -r origin/main w/` contains no `samaveta*` page at all, so this is a build-set gap, not a deploy lag |
+| Why it matters | the fallback is exactly the branded-outage path (Q106/Q109) — a student walking BhG 1.1 during a branded outage hits one dead word link mid-verse |
+| Live-host half | `{sslip}/w/samaveta` **200** (16 836 B) and `/api/v1/lemma/samaveta` **200** — content exists, only the static head lacks it |
+| Asked fix | regenerate the pack-token static head so every pack href has a page, or make the pack fall back to the SSR URL when the static page is absent (an honest empty state, not a silent 404) |
+| Recorded as | receipt §1 row + this section + a GTD residual beside the R5 row |
 
 ## 6. Rollback evidence (W1 §7)
 
@@ -143,6 +155,7 @@ Rollback residual for the branded hop: a restore of the API bundle does **not** 
 |---|---|
 | Receipt | this file, `docs/W1_BRANDED_ACCEPTANCE_RECEIPT_H8811_06.12.26.md` |
 | Prepared by | DeepSeek v4.1 Flash (`openrouter/deepseek/deepseek-v4.1-flash`), 2026-12-06, H8811 |
+| Independently verified by | **GLM-5.3 (GLM family, `zai-coding-plan`)** — 6/6 falsifiable checks PASS (fresh `/ready`, live sense carrying the `akurvata` quote, typed 404, Pages `kf` meta, manifest pins, unticked sign-off); verdict `pass`; the SSH-only rows in §4.1/§6 were marked not-re-runnable from a public vantage |
 | Data version under test | `0.1.0-dev` |
 | Live app build | `4248b6d19` (2026-10-12) on `.92` |
 | Unbranded product exit | ☑ PASS (re-confirmed 06-12) |
@@ -155,7 +168,7 @@ Rollback residual for the branded hop: a restore of the API bundle does **not** 
 ## 8. Scope, open gates, next trigger
 
 - **Scope of this pass:** probes only (no deploy, no unit restart, no DB write, no `.95` change).
-- **Open gates:** (a) `.95`→`.92:8002` branded hop (needs `.95` panel access); (a2) the R5 cite-URL gap in §5b; (b) fresh
+- **Open gates:** (a) `.95`→`.92:8002` branded hop (needs `.95` panel access); (a2) the R5 cite-URL gap in §5b; (a3) the missing `w/samaveta.html` in §5c; (b) fresh
   Lighthouse L1–L3; (c) a human-triggered Part IV drill if a re-baseline is wanted; (d) §7 sign-off.
 - **Next review trigger:** the next branded probe after any `.95` proxy/LAN change, or
   12-12-2026 (whichever is first). Re-run §3 probe 2 first — it is the cheapest discriminator

@@ -56,10 +56,13 @@
     "pages_visited",
     "citation_used",
     "fallback_used",
+    "fallback_token_ssr_url",
     "fallback_label",
     "submitted_utc"
   ],
-  "fallback_label_template": "Pages view · data version 0.1.0-dev · build 2026-12-01",
+  "fallback_label_template": "Pages view · data version 0.1.0-dev · build <served Last-Modified>",
+  "pages_fallback_token_coverage": "12/13 — w/samaveta.html absent on Pages (SSR /w/samaveta 200); see receipt 5c",
+  "app_build_provenance": "read from the serving host over SSH; not independently re-runnable from a public vantage",
   "items": [
     {
       "id": "h8811-item-1",
