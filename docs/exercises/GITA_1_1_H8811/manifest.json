@@ -1,0 +1,127 @@
+{
+  "manifest_version": "1.0",
+  "schema": "kosha-reading-exercise-v1",
+  "exercise_id": "gita-1.1-akurvata-h8811",
+  "revision": "h8811.1",
+  "created": "2026-12-06",
+  "status": "prepared-teacher-review",
+  "assessed_submission": "held",
+  "assessed_hold_reason": "Q112 version-match gate + branded receipt sign-off not yet green; unscored lookup allowed",
+  "handoff": "H8811",
+  "prepared_by": "DeepSeek v4.1 Flash (openrouter/deepseek/deepseek-v4.1-flash)",
+  "docs": {
+    "exercise": "docs/GITA_1_1_FRIDAY_EXERCISE_H8811_06.12.26.md",
+    "receipt": "docs/W1_BRANDED_ACCEPTANCE_RECEIPT_H8811_06.12.26.md"
+  },
+  "pins": {
+    "app_build": "4248b6d19",
+    "app_build_date": "2026-10-12T13:34:42Z",
+    "app_base": "https://kosha.193.232.229.92.sslip.io",
+    "branded_base": "https://samskrtam.ru",
+    "lexical_data_version": "0.1.0-dev",
+    "locus": "Bhagavadgītā 1.1",
+    "reading_pack": "gita-1",
+    "reading_pack_built": "2026-07-13",
+    "reading_pack_url": "https://gasyoun.github.io/kosha/reading/data/gita-1.js",
+    "sense_id": "mw.54148.1@0.1.0-dev",
+    "citation_url": "https://kosha.193.232.229.92.sslip.io/api/v1/sense/mw.54148.1@0.1.0-dev",
+    "citation_url_durable_minted": "https://gasyoun.github.io/kosha/api/v1/sense/mw.54148.1@0.1.0-dev",
+    "citation_url_durable_status": "404 on Pages — R5 host-only cite risk, see receipt 5b",
+    "word_page": "https://gasyoun.github.io/kosha/w/kf.html",
+    "ssr_word_page": "https://kosha.193.232.229.92.sslip.io/w/kf",
+    "scan_url": "https://sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/servepdf.php?page=300",
+    "session": {
+      "group": "Избранные главы из Бхагавадгиты, 4 цикл",
+      "teacher": "Толчельников Иван Евгеньевич",
+      "session_no": 86,
+      "starts_local": "2026-12-11T20:00+03:00",
+      "ends_local": "2026-12-11T22:00+03:00",
+      "course_page": "https://samskrte.ru/k/izbrannye-glavy-iz-bxagavadgity-4-cikl"
+    }
+  },
+  "probe_evidence_2026-12-06": [
+    {"check": "GET /ready", "http": 200, "value": "ready:true data_version=0.1.0-dev"},
+    {"check": "GET /api/v1/sense/mw.54148.1", "http": 200, "value": "sense_id=mw.54148.1@0.1.0-dev resolved_from=live"},
+    {"check": "GET /api/v1/lemma/zzzqqqXX", "http": 404, "value": "lemma_not_found (typed miss)"},
+    {"check": "GET https://gasyoun.github.io/kosha/w/kf.html", "http": 200, "value": "70919 B, meta data-version=0.1.0-dev"},
+    {"check": "GET https://gasyoun.github.io/kosha/api/v1/sense/mw.54148.1@0.1.0-dev", "http": 404, "value": "minted resolution_url absent on Pages (R5 finding)"},
+    {"check": "GET https://samskrtam.ru/health", "http": 502, "value": "kosha upstream unreachable (external vantage); TCP refused from local vantage"}
+  ],
+  "lookup_readout_fields": [
+    "lookup_started_utc",
+    "lookup_ended_utc",
+    "seconds_on_lookup",
+    "link_clicks",
+    "links_clicked",
+    "pages_visited",
+    "citation_used",
+    "fallback_used",
+    "fallback_label",
+    "submitted_utc"
+  ],
+  "fallback_label_template": "Pages view · data version 0.1.0-dev · build 2026-12-01",
+  "items": [
+    {
+      "id": "h8811-item-1",
+      "aspect": "morphology",
+      "type": "identify",
+      "prompt": "BhG 1.1: kim akurvata sañjaya — अकुर्वत. Identify person, number, tense, pada and the root; give the lemma; cite the versioned source; use the form in one translation.",
+      "answer": {
+        "form": "akurvata",
+        "devanagari": "अकुर्वत",
+        "person": 3,
+        "number": "plural",
+        "tense": "imperfect (laṅ)",
+        "pada": "ātmanepada",
+        "root": "√kṛ",
+        "root_class": 8,
+        "lemma": "kṛ",
+        "gloss": "they did / they acted"
+      },
+      "accepted_alternatives": [
+        "gloss variants: did they do / perform / act",
+        "√kṛ labelled ubhayapada with this occurrence as ātmanepada 3 pl.",
+        "kim read as interrogative particle + verb"
+      ],
+      "rejected_form_errors": [
+        "present karoti / kurvanti",
+        "3 sg. akuruta",
+        "passive kriyate",
+        "causative kārayati",
+        "future kariṣyanti",
+        "participle kurvanta / kurvāṇa",
+        "homonym √kṛ 'scatter' (mw.54683.1)"
+      ],
+      "distractors": ["akuruta", "kurvanti", "kriyate", "kārayati", "kariṣyanti"],
+      "rank": 1,
+      "evidence": {
+        "lexicon_quote": "impf. akaravam, akaros, akarot, akurva, &c.; Ā. 3. sg. akuruta pl. akurvata",
+        "sense_id": "mw.54148.1@0.1.0-dev",
+        "citation_url": "https://kosha.193.232.229.92.sslip.io/api/v1/sense/mw.54148.1@0.1.0-dev",
+        "citation_url_durable": "https://gasyoun.github.io/kosha/w/kf.html",
+        "locus": "Bhagavadgītā 1.1",
+        "pack_token": "kf",
+        "pack_url": "https://gasyoun.github.io/kosha/reading/data/gita-1.js"
+      },
+      "rubric": [
+        {"points": 2, "criterion": "3 pl. + imperfect + ātmanepada (1 each, cap 2)"},
+        {"points": 1, "criterion": "lemma √kṛ (class 8 optional if the form is right)"},
+        {"points": 1, "criterion": "versioned citation matching the version actually read"},
+        {"points": 1, "criterion": "correct use of the form in the translation"}
+      ],
+      "source_dataset": "gita-reading-pack"
+    }
+  ],
+  "gates": {
+    "version_match": {
+      "word_page_data_version": "0.1.0-dev",
+      "ready_data_version": "0.1.0-dev",
+      "citation_suffix": "@0.1.0-dev",
+      "exercise_revision": "h8811.1",
+      "on_mismatch": "unscored lookup only; assessed submission stays closed (Q112)"
+    },
+    "branded_signoff": "docs/W1_BRANDED_ACCEPTANCE_RECEIPT_H8811_06.12.26.md §7 must be ticked by MG",
+    "records_store": "Systema (Q114) — no learner-identifying data in this repository"
+  },
+  "next_trigger": "first measured lesson review (Q113) after 2026-12-11 delivery"
+}
