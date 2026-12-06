@@ -48,6 +48,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from wsd_iscls9_summary import compute_summary_from_per_item as _compute_summary  # noqa: E402
 from wsd_core import (  # noqa: E402
     DEFAULT_DCS,
     SENSE_FREQ,
@@ -364,20 +365,20 @@ def load_items_and_results() -> tuple[list[dict], dict[str, dict]]:
     return items, res
 
 
+def compute_summary_from_per_item(per: list[dict], n_ok: int | None = None,
+                                  errors: dict[str, int] | None = None) -> dict:
+    return _compute_summary(per, OPENROUTER_MODEL, n_ok=n_ok, errors=errors)
+
+
 def compute_scores(items: list[dict], res: dict[str, dict]) -> dict:
     """Score LLM + MFS (train-side counters rebuilt deterministically) + floor."""
     wnmw = load_wn_mw_resolved(WN_MW_MAP)
     lid2slp = load_lemma_map(DEFAULT_DCS)
     train, _, _, _, _ = scan_join(DEFAULT_DCS, wnmw, lid2slp, None)
 
-    n = llm_ok = mfs_scored = mfs_ok = 0
-    floor_sum = 0.0
-    b = c = 0  # mcnemar: b llm-right/mfs-wrong, c llm-wrong/mfs-right
     per, errors = [], collections.Counter()
     for it in items:
         k = len(it["candidates"])
-        n += 1
-        floor_sum += 1.0 / k
         gold = it["gold"]
         cand_ids = [x["sense_id"] for x in it["candidates"]]
 
@@ -395,54 +396,15 @@ def compute_scores(items: list[dict], res: dict[str, dict]) -> dict:
             mfs_pred = cnt.most_common(1)[0][0]
         mfs_right = None
         if mfs_pred is not None:
-            mfs_scored += 1
             mfs_right = mfs_pred == gold
 
-        if llm_right:
-            llm_ok += 1
-        if mfs_right is True:
-            mfs_ok += 1
-        if mfs_right is not None:
-            if llm_right and not mfs_right:
-                b += 1
-            elif not llm_right and mfs_right:
-                c += 1
         per.append({
             "sentence_id": it["sentence_id"], "lemma_slp1": it["lemma_slp1"],
             "gold": gold, "k": k, "llm_pick": llm_pick, "llm_right": int(llm_right),
             "mfs_pred": mfs_pred, "mfs_right": "" if mfs_right is None else int(mfs_right),
         })
-
-    def mcnemar(bb: int, cc: int) -> float:
-        nn = bb + cc
-        if nn == 0:
-            return 1.0
-        tail = sum(math.comb(nn, i) for i in range(0, min(bb, cc) + 1))
-        return min(1.0, 2 * tail * (0.5 ** nn))
-
-    return {
-        "n_items": n,
-        "floor": round(floor_sum / n, 4) if n else 0.0,
-        "llm": {
-            "model": OPENROUTER_MODEL,
-            "n_ok": sum(1 for it in items if res.get(it["_id"], {}).get("ok")),
-            "n_error": sum(errors.values()),
-            "errors": dict(errors),
-            "accuracy": round(llm_ok / n, 4) if n else 0.0,
-        },
-        "mfs": {
-            "n_scored": mfs_scored,
-            "n_no_train": n - mfs_scored,
-            "accuracy_on_scored": round(mfs_ok / mfs_scored, 4) if mfs_scored else 0.0,
-        },
-        "paired": {
-            "n_both": mfs_scored,
-            "llm_right_mfs_wrong": b,
-            "llm_wrong_mfs_right": c,
-            "mcnemar_p_two_sided": round(mcnemar(b, c), 5),
-        },
-        "per_item": per,
-    }
+    n_ok = sum(1 for it in items if res.get(it["_id"], {}).get("ok"))
+    return compute_summary_from_per_item(per, n_ok=n_ok, errors=dict(errors))
 
 
 def cmd_score(args: argparse.Namespace) -> int:
@@ -467,9 +429,33 @@ def cmd_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_score_per_item(args: argparse.Namespace) -> int:
+    t0 = time.time()
+    with open(PER_ITEM, encoding="utf-8") as f:
+        per = list(csv.DictReader(f, delimiter="\t"))
+    sc = compute_summary_from_per_item(per)
+    sc.pop("per_item")
+    sc["generated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    sc["handoff"] = "H5877"
+    sc["elapsed_s"] = round(time.time() - t0, 1)
+    with open(SCORES, "w", encoding="utf-8") as f:
+        json.dump(sc, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(json.dumps(sc, indent=1))
+    print("wrote", SCORES)
+    return 0
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
-    items, res = load_items_and_results()
-    fresh = compute_scores(items, res)
+    if os.path.exists(DEFAULT_DCS):
+        items, res = load_items_and_results()
+        fresh = compute_scores(items, res)
+        mode = "full"
+    else:
+        with open(PER_ITEM, encoding="utf-8") as f:
+            per = list(csv.DictReader(f, delimiter="\t"))
+        fresh = compute_summary_from_per_item(per)
+        mode = "per_item"
     fresh.pop("per_item")
     committed = json.load(open(SCORES, encoding="utf-8"))
     fresh.pop("generated", None)
@@ -478,7 +464,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     committed.pop("elapsed_s", None)
     fresh.setdefault("handoff", "H5877")
     ok = fresh == committed
-    print("validate:", "PASS" if ok else "FAIL")
+    print(f"validate ({mode}):", "PASS" if ok else "FAIL")
     if not ok:
         for k in fresh:
             if fresh[k] != committed.get(k):
@@ -497,10 +483,11 @@ def main() -> int:
     r = sub.add_parser("run-llm")
     r.add_argument("--workers", type=int, default=N_CONCURRENCY)
     sub.add_parser("score")
+    sub.add_parser("score-per-item")
     sub.add_parser("validate")
     args = ap.parse_args()
     return {"build": cmd_build, "run-llm": cmd_run_llm, "score": cmd_score,
-            "validate": cmd_validate}[args.cmd](args)
+            "score-per-item": cmd_score_per_item, "validate": cmd_validate}[args.cmd](args)
 
 
 if __name__ == "__main__":
