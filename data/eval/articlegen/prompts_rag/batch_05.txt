@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=avyaTi | iast=avyathi | gender=fmn | dcs=(count=6, rank=21838, pos=adj, eras=Vedic:6,-800:6) | dhatu=[√av (class 1; forms: avatu:112; avase:99; ava:65)]
+- slp1=okodanI | iast=okodanī | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√nī (class 2; forms: nayet:180; nītvā:164; nayati:123)]
+- slp1=SAntiguru | iast=śāntiguru | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√śā (class 4; forms: śitaiḥ:180; śita:76; śitair:57); √ru (class 1; forms: rauti:10; rurāva:9; ruvanti:6)]
+- slp1=lOhabanDa | iast=lauhabandha | gender=n | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=ganDamAlyaloka | iast=gandhamālyaloka | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=ArDaprasTika | iast=ārdhaprasthika | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√ār (class 1,4; forms: āritaḥ:3; āryanti:2; ārita:1)]
+- slp1=Sakkari | iast=śakkari | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√śak (class 4; forms: śakyate:221; śakto:160; śaktaḥ:140); √ri (class 9; forms: rīyate:11; riṇāti:10; riṇann:6)]
+- slp1=gosUkta | iast=gosūkta | gender=n | dcs=(count=0, rank=59389, pos=?, eras=4700:1,Classic:1) | dhatu=[none matched]
+- slp1=karRavat | iast=karṇavat | gender=fmn | dcs=(count=3, rank=30141, pos=adj, eras=3200:2,Epic:2,Vedic:1) | dhatu=[√at (class 1; forms: atasi:4; atati:2; atamānaṃ:1); √vat (class 1; forms: vatema:2; vatantas:1; avīvatan:1); √karṇa~ (Cologne crosswalk)]
+- slp1=vAgguda | iast=vāgguda | gender=fmn | dcs=(count=1, rank=47379, pos=m, eras=3200:1,Epic:1) | dhatu=[√vā (class 2; forms: vāti:77; vavau:60; vānti:29)]

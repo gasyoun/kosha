@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=vyatirekavyApti | iast=vyatirekavyāpti | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=devasenA | iast=devasenā | gender=f | dcs=(count=13, rank=15149, pos=f, eras=Epic:9,3200:8,Vedic:2) | dhatu=[none matched]
+- slp1=cArmikAyaRi | iast=cārmikāyaṇi | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=sumeDas | iast=sumedhas | gender=fmn | dcs=(count=39, rank=8536, pos=adj, eras=Vedic:23,-800:22,Classic:12) | dhatu=[√as (class 2,4; forms: syāt:5508; asi:5164; asti:3927); √su (class 6; forms: sutam:100; sutaḥ:78; sutasya:71)]
+- slp1=guptipAlaka | iast=guptipālaka | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√gup (class 1; forms: guptam:69; guptaṃ:67; gupta:51); √gu\ṅ (Cologne crosswalk)]
+- slp1=SEPAlika | iast=śaiphālika | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=sUryAloka | iast=sūryāloka | gender=m | dcs=(count=1, rank=47379, pos=m, eras=1700:1,Classic:1) | dhatu=[√sū (class 6; forms: suṣuve:84; asūta:61; sūte:51)]
+- slp1=izwAhotrIya | iast=iṣṭāhotrīya | gender=n | dcs=(unattested in DCS lemma_frequency) | dhatu=[√iṣ (class 1,6; forms: icchāmi:805; icchasi:465; icchati:408)]
+- slp1=vanamakzikA | iast=vanamakṣikā | gender=f | dcs=(count=4, rank=26474, pos=f, eras=Classic:3,1700:2,4700:1) | dhatu=[√van (class 6; forms: vāvāna:16; vanute:16; vanate:16)]
+- slp1=saccinmaya | iast=saccinmaya | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[√sac (class 1; forms: sacante:48; sacate:39; sacanta:20)]

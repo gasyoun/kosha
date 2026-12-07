@@ -1,25 +1,48 @@
 {
   "n_items": 300,
+  "n_lemmas": 82,
   "floor": 0.3194,
+  "bootstrap": {
+    "n_boot": 2000,
+    "seed": 5877
+  },
   "llm": {
     "model": "deepseek/deepseek-chat",
     "n_ok": 300,
     "n_error": 0,
     "errors": {},
-    "accuracy": 0.5433
+    "accuracy": 0.5433,
+    "ci95": [
+      0.4867,
+      0.6033
+    ],
+    "kappa_vs_uniform": 0.329,
+    "lemma_macro_accuracy": 0.4957
   },
   "mfs": {
     "n_scored": 300,
     "n_no_train": 0,
-    "accuracy_on_scored": 0.8433
+    "accuracy_on_scored": 0.8433,
+    "ci95": [
+      0.8033,
+      0.8833
+    ],
+    "kappa_vs_uniform": 0.7698,
+    "lemma_macro_accuracy": 0.778
   },
   "paired": {
     "n_both": 300,
     "llm_right_mfs_wrong": 10,
     "llm_wrong_mfs_right": 100,
-    "mcnemar_p_two_sided": 0.0
+    "mcnemar_p_two_sided": 0.0,
+    "delta_llm_minus_mfs": -0.3,
+    "ci95": [
+      -0.36,
+      -0.2367
+    ],
+    "bootstrap_p_two_sided": 0.0005
   },
-  "generated": "2026-10-04T07:52:25Z",
+  "generated": "2026-12-03T05:10:33Z",
   "handoff": "H5877",
-  "elapsed_s": 21.1
+  "elapsed_s": 0.6
 }
