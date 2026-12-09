@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=varmAya | iast=varmāya | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=Ajyanta | iast=ājyanta | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=dardarI | iast=dardarī | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√rī\ṅ (Cologne crosswalk)]
+- slp1=gfhAlI | iast=gṛhālī | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√gṛ (class 9; forms: gṛṇanti:42; gṛṇate:39; gṛṇantaḥ:20); √lī (class 1; forms: līyate:68; līna:27; līnā:19)]
+- slp1=syUmaka | iast=syūmaka | gender=mn | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=tarkita | iast=tarkita | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√tarka~ (Cologne crosswalk)]
+- slp1=aprAyu | iast=aprāyu | gender=fmn | dcs=(count=3, rank=30141, pos=adj, eras=Vedic:3,-800:3) | dhatu=[√yu (class 2,3; forms: yuvate:15; yuyodhy:15; yoṣam:11)]
+- slp1=samfta | iast=samṛta | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=SvetabuhnA | iast=śvetabuhnā | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=veSanada | iast=veśanada | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√ve\ñ (Cologne crosswalk)]

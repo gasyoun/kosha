@@ -1,6 +1,6 @@
 # ISCLS-9 B3 — gold-scored gloss-grounded WSD over the DCS WordSem fold: protocol + results
 
-_Created: 04-10-2026 · Last updated: 04-10-2026_
+_Created: 04-10-2026 · Last updated: 03-12-2026_
 
 **What this is.** The gold-scored completion of the WSD track that
 [DEFGEN_MW_GLOSS_EVAL_PROTOCOL.md](https://github.com/gasyoun/kosha/blob/main/docs/DEFGEN_MW_GLOSS_EVAL_PROTOCOL.md)
@@ -62,6 +62,11 @@ stand as computed under one process seed.
 Paired: LLM-right/MFS-wrong 10, LLM-wrong/MFS-right 100 — exact McNemar two-sided
 p < 0.0001. Zero API failures (300/300 parsed in range).
 
+**Field-standard uplift (03-12-2026, `n_boot=2000`, `seed=5877`):**
+- **95% bootstrap CIs:** `llm` accuracy `0.5433` `[0.4867, 0.6033]` · `mfs` `0.8433` `[0.8033, 0.8833]` · paired $\Delta(\text{LLM}-\text{MFS}) = -0.3000$ `[-0.3600, -0.2367]` (sign-flip permutation $p = 0.0005$).
+- **Chance-corrected agreement ($\kappa_u$ vs uniform $1/k$ floor `0.3194`):** `llm` $\kappa_u = 0.3290$ · `mfs` $\kappa_u = 0.7698$.
+- **Lemma-level macro-accuracy (82 unique lemmas):** `llm` `0.4957` · `mfs` `0.7780`.
+
 Accuracy by inventory size k (LLM / MFS):
 
 | k | n | llm | mfs |
@@ -88,6 +93,7 @@ sample) — the fold randomization moved the estimate, not the conclusion.
 python scripts/wsd_iscls9_eval.py build --frozen-only --n 300   # deterministic (seed 5877)
 python scripts/wsd_iscls9_eval.py run-llm                       # needs OpenRouter key (opencode auth store)
 python scripts/wsd_iscls9_eval.py score
+python scripts/wsd_iscls9_eval.py score-per-item                # offline recompute from committed per_item.tsv
 python scripts/wsd_iscls9_eval.py validate                      # PASS = scores.json byte-recomputes
 ```
 

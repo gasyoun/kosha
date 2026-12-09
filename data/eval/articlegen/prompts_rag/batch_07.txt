@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=SrIkaRWatA | iast=śrīkaṇṭhatā | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√śrī (class 4; forms: śṛtam:167; śṛtaṃ:128; śrīṇāti:37)]
+- slp1=pawamaRqapa | iast=paṭamaṇḍapa | gender=m | dcs=(count=2, rank=35949, pos=m, eras=1200:2,Classic:2) | dhatu=[√paṭa~ (Cologne crosswalk)]
+- slp1=dIrGabIjA | iast=dīrghabījā | gender=f | dcs=(count=1, rank=47379, pos=f, eras=1700:1,Classic:1) | dhatu=[√dī (class 4; forms: adīyam:2; dīyanti:2; dīyat:1)]
+- slp1=mahAdevavedAntavAgISa | iast=mahādevavedāntavāgīśa | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√mah (class 1; forms: māmahantām:23; maṃhate:7; amaṃhata:5)]
+- slp1=fkzA | iast=ṛkṣā | gender=f | dcs=(unattested in DCS lemma_frequency) | dhatu=[√kṣā (class 4; forms: kṣāyatas:1)]
+- slp1=hatakaRwaka | iast=hatakaṇṭaka | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=vEDAtaki | iast=vaidhātaki | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√o~vai\ (Cologne crosswalk)]
+- slp1=ganDavfkzaka | iast=gandhavṛkṣaka | gender=m | dcs=(count=0, rank=59389, pos=?, eras=1700:1,Classic:1) | dhatu=[none matched]
+- slp1=vAribindu | iast=vāribindu | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√vā (class 2; forms: vāti:77; vavau:60; vānti:29); √du (class 4; forms: dunoti:19; dūyate:14; dūyamānena:8)]
+- slp1=tfRAri | iast=tṛṇāri | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√tṛ (class 3; forms: tarati:123; tīrtvā:57; taranti:45); √ri (class 9; forms: rīyate:11; riṇāti:10; riṇann:6)]

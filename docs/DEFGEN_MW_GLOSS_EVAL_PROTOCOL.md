@@ -215,6 +215,9 @@ unmeasurable until the DCS `m_wordsem` inventory is recovered (next-steps #2).
 Full numbers: [scores_summary.json](https://github.com/gasyoun/kosha/blob/main/data/eval/defgen/scores_summary.json) ·
 per-item: [scores_per_item.tsv](https://github.com/gasyoun/kosha/blob/main/data/eval/defgen/scores_per_item.tsv).
 
+**Field-standard uplift (03-12-2026, `defgen_score.py report`, `n_boot=2000`, `seed=730`):**
+`scores_summary.json` now includes 95% percentile bootstrap CIs (`ci95_sent_chrf`, `ci95_token_f1`, `ci95_adequacy`) and paired sign-flip permutation tests vs `A1_chat_ctx` (`paired_vs_A1_chat_ctx`): e.g. `F1_fable_ctx − A1_chat_ctx` is `+5.72` sent-chrF (`[4.73, 6.63]`, $p=0.0005$) and `+0.0435` token-F1 (`[0.0314, 0.0557]`, $p=0.0005$), while `A2_chat_noctx − A1_chat_ctx` is `-2.12` sent-chrF (`[-2.89, -1.31]`, $p=0.0005$) and `-0.0031` token-F1 (`[-0.0136, 0.0078]`, $p=0.5707$).
+
 ## Limitations + next steps (ranked)
 
 1. **Human-scored subsample** — judge gate (3) above; blocked on operator time, sheet via
