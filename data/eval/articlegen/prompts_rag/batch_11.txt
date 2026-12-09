@@ -1,0 +1,14 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=vipare | iast=vipare | gender=- | dcs=(count=3, rank=30141, pos=2.P., eras=Vedic:3,-300:3) | dhatu=[√vip (class 1; forms: vepamānā:26; vepamāna:21; vepamānaḥ:17)]
+- slp1=prahelikA | iast=prahelikā | gender=f | dcs=(count=4, rank=26474, pos=f, eras=4700:2,1200:2,Epic:2) | dhatu=[none matched]
+- slp1=devIdAsa | iast=devīdāsa | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=pUrtikAma | iast=pūrtikāma | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√pū (class 1; forms: pavasva:217; pavate:205; pūtam:127)]
+- slp1=lavavat | iast=lavavat | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√at (class 1; forms: atasi:4; atati:2; atamānaṃ:1); √vat (class 1; forms: vatema:2; vatantas:1; avīvatan:1)]

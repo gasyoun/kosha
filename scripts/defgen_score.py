@@ -31,8 +31,6 @@ import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-import sacrebleu
-
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
@@ -46,6 +44,8 @@ WSD_N_LEMMAS = 50
 WSD_MAX_SENT = 3
 
 sys.path.insert(0, HERE)
+from _eval_metrics import bootstrap_ci as _shared_bootstrap_ci  # noqa: E402
+from _eval_metrics import paired_comparison as _shared_paired_comparison  # noqa: E402
 from defgen_run_baselines import deepseek, load_sample
 
 _lock = threading.Lock()
@@ -114,6 +114,8 @@ def load_gen(arm):
 
 
 def cmd_metrics():
+    import sacrebleu
+
     rows, _att = load_sample()
     per_item_path = os.path.join(DATA, "scores_per_item.tsv")
     per_item = io.open(per_item_path, "w", encoding="utf-8", newline="\n")
@@ -263,16 +265,26 @@ def cmd_wsd(workers):
         out_f.close()
 
 
+def _bootstrap_ci(vals, n_boot=2000, seed=SEED, digits=4):
+    return _shared_bootstrap_ci(vals, n_boot=n_boot, seed=seed, digits=digits)
+
+
+def _paired_comparison(vals_a, vals_b, n_boot=2000, seed=SEED, digits=4):
+    return _shared_paired_comparison(vals_a, vals_b, n_boot=n_boot, seed=seed, digits=digits)
+
+
 def cmd_report():
     with io.open(os.path.join(DATA, "scores_summary.json"), encoding="utf-8") as f:
         summary = json.load(f)
     rows, _att = load_sample()
     chrf_per = {}
+    f1_per = {}
     with io.open(os.path.join(DATA, "scores_per_item.tsv"), encoding="utf-8") as f:
         header = f.readline().rstrip("\n").split("\t")
         for line in f:
             d = dict(zip(header, line.rstrip("\n").split("\t")))
             chrf_per[(d["arm"], d["slp1"])] = float(d["chrf"])
+            f1_per[(d["arm"], d["slp1"])] = float(d["token_f1"])
 
     judge = {}
     for arm in ARMS:
@@ -289,10 +301,29 @@ def cmd_report():
         judge[arm] = {
             "n_scored": len(scores),
             "mean_adequacy": round(sum(scores.values()) / len(scores), 3) if scores else None,
+            "ci95_adequacy": _bootstrap_ci(list(scores.values()), digits=3) if scores else None,
             "spearman_vs_chrf": round(spearman([p[0] for p in pair], [p[1] for p in pair]), 3)
             if len(pair) > 2 else None,
         }
     summary["judge"] = judge
+
+    keys_base = sorted(k for (a, k) in chrf_per if a == "A1_chat_ctx")
+    paired_vs_a1 = {}
+    for arm in ARMS:
+        arm_chrf = [chrf_per[(arm, k)] for k in keys_base if (arm, k) in chrf_per]
+        arm_f1 = [f1_per[(arm, k)] for k in keys_base if (arm, k) in f1_per]
+        base_chrf = [chrf_per[("A1_chat_ctx", k)] for k in keys_base if (arm, k) in chrf_per]
+        base_f1 = [f1_per[("A1_chat_ctx", k)] for k in keys_base if (arm, k) in f1_per]
+        if arm in summary.get("metrics", {}):
+            summary["metrics"][arm]["ci95_sent_chrf"] = _bootstrap_ci(arm_chrf, digits=2)
+            summary["metrics"][arm]["ci95_token_f1"] = _bootstrap_ci(arm_f1, digits=4)
+        if arm != "A1_chat_ctx" and arm_chrf:
+            paired_vs_a1[arm] = {
+                "sent_chrf": _paired_comparison(arm_chrf, base_chrf, digits=2),
+                "token_f1": _paired_comparison(arm_f1, base_f1, digits=4),
+            }
+    summary["bootstrap"] = {"n_boot": 2000, "seed": SEED}
+    summary["paired_vs_A1_chat_ctx"] = paired_vs_a1
 
     wsd = {}
     picks = {}
