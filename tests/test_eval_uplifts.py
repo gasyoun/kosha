@@ -37,7 +37,17 @@ def test_iscls9_summary_from_per_item_and_committed_invariants():
         assert lo <= acc <= hi
         assert "kappa_vs_uniform" in committed[arm]
         assert "lemma_macro_accuracy" in committed[arm]
-    assert committed["paired"]["delta_llm_minus_mfs"] == -0.3
+    assert committed["paired"]["delta_llm_minus_mfs"] == -0.2967
+
+
+def test_iscls9_per_item_any_match_gold_superset():
+    import csv
+
+    rows = list(csv.DictReader(open(ROOT / "data" / "eval" / "wsd_iscls9" / "per_item.tsv",
+                                   encoding="utf-8"), delimiter="\t"))
+    assert rows
+    for r in rows:
+        assert r["gold"] in r["gold_set"].split(";")
 
 
 def test_abbrev_wsd_bootstrap_helpers():

@@ -55,26 +55,27 @@ stand as computed under one process seed.
 
 | Arm | Method | n | Accuracy |
 |---|---|---|---|
-| llm | `deepseek/deepseek-chat` (OpenRouter), temperature 0, JSON pick among numbered glosses given IAST context sentence | 300 | **0.5433** |
-| mfs | train-fold (crc32) majority sense per lemma, paired items only | 300 | **0.8433** |
+| llm | `deepseek/deepseek-chat` (OpenRouter), temperature 0, JSON pick among numbered glosses given IAST context sentence | 300 | **0.5500** |
+| mfs | train-fold (crc32) majority sense per lemma, paired items only | 300 | **0.8467** |
 | floor | uniform 1/k | 300 | 0.3194 (mean 1/k) |
 
-Paired: LLM-right/MFS-wrong 10, LLM-wrong/MFS-right 100 — exact McNemar two-sided
+Paired: LLM-right/MFS-wrong 10, LLM-wrong/MFS-right 99 — exact McNemar two-sided
 p < 0.0001. Zero API failures (300/300 parsed in range).
 
-**Field-standard uplift (03-12-2026, `n_boot=2000`, `seed=5877`):**
-- **95% bootstrap CIs:** `llm` accuracy `0.5433` `[0.4867, 0.6033]` · `mfs` `0.8433` `[0.8033, 0.8833]` · paired $\Delta(\text{LLM}-\text{MFS}) = -0.3000$ `[-0.3600, -0.2367]` (sign-flip permutation $p = 0.0005$).
-- **Chance-corrected agreement ($\kappa_u$ vs uniform $1/k$ floor `0.3194`):** `llm` $\kappa_u = 0.3290$ · `mfs` $\kappa_u = 0.7698$.
-- **Lemma-level macro-accuracy (82 unique lemmas):** `llm` `0.4957` · `mfs` `0.7780`.
+**Field-standard uplift (03-12-2026, `n_boot=2000`, `seed=5877`; re-derived 09-12-2026
+under any-match multi-label gold via `wsd_core.all_synsets()`):**
+- **95% bootstrap CIs:** `llm` accuracy `0.5500` `[0.4933, 0.6100]` · `mfs` `0.8467` `[0.8067, 0.8867]` · paired $\Delta(\text{LLM}-\text{MFS}) = -0.2967$ `[-0.3567, -0.2333]` (sign-flip permutation $p = 0.0005$).
+- **Chance-corrected agreement ($\kappa_u$ vs uniform $1/k$ floor `0.3194`):** `llm` $\kappa_u = 0.3388$ · `mfs` $\kappa_u = 0.7747$.
+- **Lemma-level macro-accuracy (82 unique lemmas):** `llm` `0.5009` · `mfs` `0.7821`.
 
 Accuracy by inventory size k (LLM / MFS):
 
 | k | n | llm | mfs |
 |---|---|---|---|
 | 2 | 100 | 0.700 | 0.940 |
-| 3 | 55 | 0.545 | 0.855 |
+| 3 | 55 | 0.564 | 0.873 |
 | 4–5 | 74 | 0.676 | 0.865 |
-| 6+ | 71 | 0.183 | 0.676 |
+| 6+ | 71 | 0.197 | 0.676 |
 
 **Error classes** (manual eyeball of wrong items, to be systematised only if a human-scored
 pass is scheduled): fine-granularity near-misses inside one gloss family (pitṛ-
@@ -84,7 +85,7 @@ gladden"). Consistent with the gold's corpus-usage grounding: MFS exploits the u
 the WordSem tagging itself encodes, while one-sentence gloss matching cannot.
 
 **Comparison anchor.** H1588's unpinned MFS number (0.8396 over all mapped test tokens,
-mono included) sits where the pinned re-derivation lands (0.8433 poly-only on this
+mono included) sits where the pinned re-derivation lands (0.8467 poly-only on this
 sample) — the fold randomization moved the estimate, not the conclusion.
 
 ## Reproduction

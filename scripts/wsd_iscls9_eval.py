@@ -56,6 +56,7 @@ from wsd_core import (  # noqa: E402
     iast_to_slp1,
     load_lemma_map,
     load_wn_mw_resolved,
+    mapped_gold_senses,
     primary_synset,
 )
 
@@ -152,14 +153,19 @@ def scan_join(dcs_path: str, wnmw: dict, lid2slp: dict, lemma_filter: set[str] |
         if not m:
             continue
         n_mapped += 1
+        gold_set = sorted(set(mapped_gold_senses(ws, slp, wnmw)) | {m["sense_id"]})
         if fold_of(sid) == "train":
             train[slp][m["sense_id"]] += 1
         else:
             key = (str(sid), slp)
             if key not in test:
-                test[key] = {"sentence_id": str(sid), "lemma_slp1": slp, "gold": m["sense_id"]}
-            elif test[key]["gold"] != m["sense_id"]:
-                n_sent_conflict += 1
+                test[key] = {"sentence_id": str(sid), "lemma_slp1": slp,
+                             "gold": m["sense_id"], "gold_set": gold_set}
+            else:
+                prev = test[key]["gold_set"]
+                if not set(gold_set) <= set(prev):
+                    n_sent_conflict += 1
+                test[key]["gold_set"] = sorted(set(prev) | set(gold_set))
     dcs.close()
     return train, test, n_raw, n_mapped, n_sent_conflict
 
@@ -374,12 +380,17 @@ def compute_scores(items: list[dict], res: dict[str, dict]) -> dict:
     """Score LLM + MFS (train-side counters rebuilt deterministically) + floor."""
     wnmw = load_wn_mw_resolved(WN_MW_MAP)
     lid2slp = load_lemma_map(DEFAULT_DCS)
-    train, _, _, _, _ = scan_join(DEFAULT_DCS, wnmw, lid2slp, None)
+    train, test, _, _, _ = scan_join(DEFAULT_DCS, wnmw, lid2slp, None)
+    gold_sets = {
+        f"{t['sentence_id']}|{t['lemma_slp1']}": set(t.get("gold_set") or [t["gold"]])
+        for t in test.values()
+    }
 
     per, errors = [], collections.Counter()
     for it in items:
         k = len(it["candidates"])
         gold = it["gold"]
+        gold_set = gold_sets.get(it["_id"], {gold})
         cand_ids = [x["sense_id"] for x in it["candidates"]]
 
         r = res.get(it["_id"])
@@ -388,7 +399,7 @@ def compute_scores(items: list[dict], res: dict[str, dict]) -> dict:
             llm_pick = cand_ids[r["pick"] - 1]
         elif r:
             errors[r.get("err") or "unknown"] += 1
-        llm_right = llm_pick == gold
+        llm_right = llm_pick in gold_set
 
         mfs_pred = None
         cnt = train.get(it["lemma_slp1"])
@@ -396,11 +407,12 @@ def compute_scores(items: list[dict], res: dict[str, dict]) -> dict:
             mfs_pred = cnt.most_common(1)[0][0]
         mfs_right = None
         if mfs_pred is not None:
-            mfs_right = mfs_pred == gold
+            mfs_right = mfs_pred in gold_set
 
         per.append({
             "sentence_id": it["sentence_id"], "lemma_slp1": it["lemma_slp1"],
-            "gold": gold, "k": k, "llm_pick": llm_pick, "llm_right": int(llm_right),
+            "gold": gold, "gold_set": ";".join(sorted(gold_set)), "k": k,
+            "llm_pick": llm_pick, "llm_right": int(llm_right),
             "mfs_pred": mfs_pred, "mfs_right": "" if mfs_right is None else int(mfs_right),
         })
     n_ok = sum(1 for it in items if res.get(it["_id"], {}).get("ok"))
