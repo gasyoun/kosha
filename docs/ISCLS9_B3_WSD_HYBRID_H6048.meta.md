@@ -16,7 +16,7 @@ in-context at 62.3%.)
 ## Audience & use
 
 - ISCLS-9 B3 paper (private): the LLM-vs-MFS comparison must quote 62.3%
-  (true context), not H5877's frozen 54.3% (broken context); the hybrid
+  (true context; 62.7% under any-match gold, 09-12-2026), not H5877's frozen 54.3% (broken context); the hybrid
   negative + try ledger is the paper's "no cheap LLM lift" evidence.
 - Successor work on WSD accuracy: §5 lists the three levers (full glosses,
   larger B3, override-precision calibration) with the measured ceilings.

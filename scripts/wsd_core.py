@@ -83,6 +83,16 @@ def primary_synset(m_wordsem: str) -> str:
     return syns[0] if syns else ""
 
 
+def mapped_gold_senses(m_wordsem: str, lemma_slp1: str, wnmw: dict) -> list[str]:
+    """All MW sense ids mapped from a multi-label WordSem tag for one lemma (deduped, order kept)."""
+    out: list[str] = []
+    for syn in all_synsets(m_wordsem):
+        m = wnmw.get((syn, lemma_slp1))
+        if m and m["sense_id"] not in out:
+            out.append(m["sense_id"])
+    return out
+
+
 def load_wn_mw_resolved(path: str = WN_MW_MAP) -> dict[tuple[str, str], dict]:
     """(synset_id, lemma_slp1) → map row for exact|overlap matches only.
 
