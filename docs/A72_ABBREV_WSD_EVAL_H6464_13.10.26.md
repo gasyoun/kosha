@@ -91,6 +91,8 @@ predictions count as wrong — none occurred):
 | majority | 23 | 9 | 0.020062 |
 | floor | 16 | 83 | < 0.0001 |
 
+**Scorer uplift (03-12-2026):** `scripts/abbrev_wsd_h6464_eval.py score` now also emits 95% bootstrap CIs (`accuracy_ci95`, `macro_f1_ci95`) and paired `delta_vs_mfs` / `bootstrap_p_two_sided` (`n_boot=2000`, `seed=6464`) when re-run against the external `csl-atlas` census payload.
+
 **Reading.** The corpus prior beats context-only prompting, replicating the
 A59/A71 direction on a new surface; unlike H5877 the LLM-vs-MFS gap is not
 significant at n=184 (discordant mass 62). The per-sense table localizes the

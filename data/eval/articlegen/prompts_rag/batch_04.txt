@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=avAcina | iast=avācina | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√av (class 1; forms: avatu:112; avase:99; ava:65)]
+- slp1=meNganATa | iast=meṅganātha | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=paripuwana | iast=paripuṭana | gender=mn | dcs=(count=2, rank=35949, pos=n, eras=3200:2,Epic:2) | dhatu=[√puṭ (class 6; forms: puṭet:225; puṭitaṃ:83; puṭitam:42)]
+- slp1=DanurBft | iast=dhanurbhṛt | gender=m | dcs=(count=13, rank=15149, pos=m, eras=Epic:11,3200:9,4700:2) | dhatu=[√dhan (class 1; forms: dadhanyuḥ:1; dadhanad:1)]
+- slp1=nizkrAnta | iast=niṣkrānta | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=vyAGraketu | iast=vyāghraketu | gender=m | dcs=(count=2, rank=35949, pos=m, eras=3200:1,1200:1,Epic:1) | dhatu=[√tu (class 2; forms: tūtāva:1; tūtod:1; tūtot:1)]
+- slp1=jaqula | iast=jaḍula | gender=m | dcs=(count=1, rank=47379, pos=m, eras=4700:1,Epic:1) | dhatu=[none matched]
+- slp1=paryABfta | iast=paryābhṛta | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=nipIqayat | iast=nipīḍayat | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[√yat (class 1; forms: yateta:40; yatto:40; yatate:34); √at (class 1; forms: atasi:4; atati:2; atamānaṃ:1); √pī (class 4; forms: pīyati:3; pīyataḥ:1; pīyaty:1)]
+- slp1=vidyAmandira | iast=vidyāmandira | gender=n | dcs=(unattested in DCS lemma_frequency) | dhatu=[√vid (class 1,2; forms: veda:2359; vidyate:1085; vidvān:840)]

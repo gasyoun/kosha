@@ -152,7 +152,6 @@ deepseek	karRavat	example_not_in_gold	example 'karṇavatsu padārtheṣu vidhi�
 deepseek	karmakAra	citation_not_in_entry	'Mn.' attested corpus-wide but absent from karmakAra entry
 deepseek	karmakAra	citation_not_in_entry	'Suśr.' attested corpus-wide but absent from karmakAra entry
 deepseek	karmakAra	example_not_in_gold	example 'karmakārāṇāṃ grāmaḥ' not in frozen Cologne entry
-deepseek	karmakAra	root_headword_mismatch	root '√kṛ' vs headword 'karmakāra'
 deepseek	krIqanaka	citation_not_in_entry	'Daśak.' attested corpus-wide but absent from krIqanaka entry
 deepseek	krIqanaka	citation_not_in_entry	'Kāv.' attested corpus-wide but absent from krIqanaka entry
 deepseek	krIqanaka	example_not_in_gold	example 'krīḍanakena krīḍati bālaḥ' not in frozen Cologne entry
@@ -264,7 +263,6 @@ deepseek	retas	citation_not_in_entry	'Mn.' attested corpus-wide but absent from 
 deepseek	retas	example_not_in_gold	example 'retas sīcati' not in frozen Cologne entry
 deepseek	retas	example_not_in_gold	example 'retasāṃ dhāraṇam' not in frozen Cologne entry
 deepseek	retas	example_not_in_gold	example 'retasāṃ nidhiḥ' not in frozen Cologne entry
-deepseek	retas	root_headword_mismatch	root '√ri' vs headword 'retas'
 deepseek	sANmuKI	citation_not_in_entry	'Kauś.' attested corpus-wide but absent from sANmuKI entry
 deepseek	sANmuKI	citation_not_in_entry	'MBh.' attested corpus-wide but absent from sANmuKI entry
 deepseek	sANmuKI	example_not_in_gold	example 'sāṅmukhīm astram utsṛjya' not in frozen Cologne entry
@@ -297,7 +295,6 @@ deepseek	sarasA	citation_not_in_entry	'RV.' attested corpus-wide but absent from
 deepseek	sarasA	example_not_in_gold	example 'sarasā nadī' not in frozen Cologne entry
 deepseek	sarasA	example_not_in_gold	example 'sarasā sravanti' not in frozen Cologne entry
 deepseek	sarasA	example_not_in_gold	example 'sarasāṃ jalam' not in frozen Cologne entry
-deepseek	sarasA	root_headword_mismatch	root '√sṛ' vs headword 'sarasā'
 deepseek	suhutakft	citation_not_in_entry	'MBh.' attested corpus-wide but absent from suhutakft entry
 deepseek	suhutakft	citation_not_in_entry	'RV.' attested corpus-wide but absent from suhutakft entry
 deepseek	suhutakft	example_not_in_gold	example 'suhutakṛd ṛṣiḥ svarge vased iti vacanam' not in frozen Cologne entry
@@ -387,7 +384,6 @@ glm	BUrja	example_not_in_gold	example 'bhūrjapattre likhyate' not in frozen Col
 glm	BUrja	example_not_in_gold	example 'bhūrjasya tvacā' not in frozen Cologne entry
 glm	BUrja	example_not_in_gold	example 'bhūrjavṛkṣasya tvacaḥ śvetāḥ' not in frozen Cologne entry
 glm	DOtakawa	example_not_in_gold	example 'dhautakaṭo vasate' not in frozen Cologne entry
-glm	DOtakawa	root_headword_mismatch	root '√dah' vs headword 'dhautakaṭa'
 glm	DanurBft	citation_not_in_entry	'R.' attested corpus-wide but absent from DanurBft entry
 glm	DanurBft	example_not_in_gold	example 'dhanurbhṛtam āsvasan kaṇṭhe' not in frozen Cologne entry
 glm	DanurBft	example_not_in_gold	example 'dhanurbhṛto raṇād apakrāmat' not in frozen Cologne entry
@@ -425,7 +421,6 @@ glm	avyaTi	example_not_in_gold	example 'avyatho bhava' not in frozen Cologne ent
 glm	avyaTi	example_not_in_gold	example 'avyathā śete' not in frozen Cologne entry
 glm	bilakArin	example_not_in_gold	example 'bilakāriṇā kṛtaṃ bilaṃ' not in frozen Cologne entry
 glm	bilakArin	example_not_in_gold	example 'bilakārī mūṣakaḥ' not in frozen Cologne entry
-glm	bilakArin	root_headword_mismatch	root '√kṛ' vs headword 'bilakārin'
 glm	cArmikAyaRi	citation_not_in_entry	'MBh.' attested corpus-wide but absent from cArmikAyaRi entry
 glm	caturyuj	citation_not_in_entry	'MBh.' attested corpus-wide but absent from caturyuj entry
 glm	caturyuj	example_not_in_gold	example 'caturyujam ratham āropya' not in frozen Cologne entry
@@ -594,7 +589,6 @@ glm	sutaraRa	citation_not_in_entry	'R.' attested corpus-wide but absent from sut
 glm	sutaraRa	example_not_in_gold	example 'sutaraṇam vindhyam atikrāmat' not in frozen Cologne entry
 glm	sutaraRa	example_not_in_gold	example 'sutaraṇo durgāḥ satpura' not in frozen Cologne entry
 glm	sutaraRa	example_not_in_gold	example 'sutaraṇā nadyo vasante' not in frozen Cologne entry
-glm	sutaraRa	root_headword_mismatch	root '√tṛ' vs headword 'sutaraṇa'
 glm	syUmaka	citation_not_in_entry	'MBh.' attested corpus-wide but absent from syUmaka entry
 glm	syUmaka	example_not_in_gold	"example ""syūmako 'nnam uṣṇaṃ"" not in frozen Cologne entry"
 glm	syUmaka	example_not_in_gold	example 'syūmakasya phalāni' not in frozen Cologne entry
