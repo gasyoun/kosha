@@ -397,11 +397,15 @@ def analyze_form(form: str, in_: str = Query("auto", alias="in"),
          (lemma-only), returned under `forms_witnesses`. Heritage witnesses
          are DEFAULT-OFF per the R7 ruling (10-07-2026) -- opt in with
          `?heritage=1` (H696).
-      3. miss -> vidyut-cheda segmentation (app/segmenter.py): split a
-         sandhied/compound string into padas and re-resolve each through 1-2,
-         returned under `segments`. Local vendored data only (RISKS.md R12); if
-         that data is absent, `segmentation_available` is false and the form is
-         an honest miss rather than an error.
+      3. miss -> multi-hypothesis segmentation (app/segmenter.py, ADR 0001):
+         split a sandhied/compound string into padas and re-resolve each
+         through 1-2, returned under `segments` plus the ranked
+         `segmentation_hypotheses` list. Sources: vidyut-cheda when its local
+         vendored data is present, else the local Heritage lexicon over this
+         DB; the UoHyd Heritage HTTP lane runs only with `?heritage=1` AND
+         KOSHA_HERITAGE_HTTP=1 + KOSHA_HERITAGE_URL (off by default, RISKS.md
+         R12). If nothing can split the form, `segmentation_available` reports
+         whether any segmenter was available and the form is an honest miss.
 
     Stem spellings that differ between `inflections` (Bagavat) and `forms`
     (Bagavant) are unified via the `stem_bridge` crosswalk -- every result

@@ -12,8 +12,12 @@ that HONESTLY reports which stage answered (`resolved_by`):
      forms are rule-generated under a different lemmatization policy, so they
      are never served unless the caller opts in (`include_heritage=True` /
      `?heritage=1` on the API).
-  3. miss -> vidyut-cheda segmentation (app/segmenter.py) -- split a sandhied /
-     compounded string into padas and re-resolve each pada through stages 1-2.
+  3. miss -> multi-hypothesis segmentation (app/segmenter.py, ADR 0001):
+     split a sandhied / compounded string into padas and re-resolve each pada
+     through stages 1-2. Hypotheses come from vidyut-cheda when its vendored
+     data is present, else from a local Heritage lexicon over this DB; the
+     opt-in UoHyd Heritage HTTP lane is used only with `?heritage=1` AND
+     KOSHA_HERITAGE_HTTP=1 + KOSHA_HERITAGE_URL (never by default).
 
 Across stages 1 and 2 the same lexeme can appear under different stem spellings
 (Bagavat in `inflections` vs Bagavant in `forms`); the `stem_bridge` crosswalk
@@ -132,6 +136,64 @@ def _unified_lemmas(con: sqlite3.Connection, records):
     return out
 
 
+def _split_is_form(con: sqlite3.Connection, include_heritage: bool = False):
+    """Memoized boundary lexicon for multi-hypothesis segmentation.
+
+    Inflections + forms. Heritage rows participate only when the caller opted
+    into Heritage (R7), so the default path never uses them, not even as split
+    evidence."""
+    src_filter = "" if include_heritage else "AND source != 'heritage' "
+    memo: dict[str, bool] = {}
+
+    def is_form(form: str) -> bool:
+        if form not in memo:
+            hit = con.execute(
+                "SELECT 1 FROM inflections WHERE form_slp1=? LIMIT 1", (form,)
+            ).fetchone() is not None
+            if not hit:
+                hit = con.execute(
+                    f"SELECT 1 FROM forms WHERE form_slp1=? {src_filter}LIMIT 1", (form,)
+                ).fetchone() is not None
+            memo[form] = hit
+        return memo[form]
+
+    return is_form
+
+
+def _resolve_segments(con: sqlite3.Connection, segs, include_heritage: bool):
+    """Re-resolve each pada through stages 1-2 -> (segment rows, all records)."""
+    seg_out = []
+    all_records = []
+    for s in segs:
+        seg_form = s["text"]
+        seg_an = _inflection_analyses(con, seg_form)
+        seg_wit = _forms_witnesses(con, seg_form, include_heritage)
+        recs = []
+        for a in seg_an:
+            recs.append(dict(a, resolved_by="segmentation"))
+        for w in seg_wit:
+            recs.append(dict(w, resolved_by="segmentation"))
+        # the segmenter's own lemma for the pada, if the sub-tables missed it.
+        if not recs and s["lemma"]:
+            canon = canonicalize(con, s["lemma"])
+            recs.append({
+                "lemma_slp1": s["lemma"],
+                "lemma_iast": from_slp1_out(s["lemma"], "iast"),
+                "canonical_slp1": canon,
+                "canonical_iast": from_slp1_out(canon, "iast"),
+                "source": "vidyut",
+                "resolved_by": "segmentation",
+            })
+        all_records.extend(recs)
+        seg_out.append({
+            "text": seg_form,
+            "text_iast": from_slp1_out(seg_form, "iast"),
+            "vidyut_lemma": s["lemma"],
+            "lemmas": _unified_lemmas(con, recs),
+        })
+    return seg_out, all_records
+
+
 def analyze(con: sqlite3.Connection, form_slp1: str,
             include_heritage: bool = False) -> dict:
     """Run the reverse-lookup cascade. Returns the result block for one form.
@@ -155,64 +217,45 @@ def analyze(con: sqlite3.Connection, form_slp1: str,
             "lemmas": _unified_lemmas(con, witnesses),
         }
 
-    # stage 3: sandhi/compound split, then re-resolve each pada through 1-2.
-    from segmenter import segment, available as seg_available
-    if not seg_available():
+    # stage 3: multi-hypothesis split (ADR 0001), then re-resolve each pada.
+    from segmenter import available as seg_available, segment_hypotheses
+    hyps = segment_hypotheses(
+        form_slp1,
+        k=3,
+        is_form=_split_is_form(con, include_heritage),
+        heritage_http=include_heritage,
+    )
+    if not hyps:
         return {
             "resolved_by": None,
             "analyses": [],
-            "segmentation_available": False,
-            "lemmas": [],
-        }
-
-    segs = segment(form_slp1)
-    # a single-token result that equals the input is not a real split -> a
-    # genuine miss, not a segmentation answer.
-    if len(segs) <= 1 and (not segs or segs[0]["text"] == form_slp1):
-        return {
-            "resolved_by": None,
-            "analyses": [],
-            "segmentation_available": True,
+            "segmentation_available": seg_available(),
             "segments": [],
             "lemmas": [],
         }
 
-    seg_out = []
-    all_records = []
-    for s in segs:
-        seg_form = s["text"]
-        seg_an = _inflection_analyses(con, seg_form)
-        seg_wit = _forms_witnesses(con, seg_form, include_heritage)
-        recs = []
-        for a in seg_an:
-            a = dict(a, resolved_by="segmentation")
-            recs.append(a)
-        for w in seg_wit:
-            w = dict(w, resolved_by="segmentation")
-            recs.append(w)
-        # vidyut's own lemma for the pada, if the sub-tables didn't resolve it.
-        if not recs and s["lemma"]:
-            canon = canonicalize(con, s["lemma"])
-            recs.append({
-                "lemma_slp1": s["lemma"],
-                "lemma_iast": from_slp1_out(s["lemma"], "iast"),
-                "canonical_slp1": canon,
-                "canonical_iast": from_slp1_out(canon, "iast"),
-                "source": "vidyut",
-                "resolved_by": "segmentation",
-            })
-        all_records.extend(recs)
-        seg_out.append({
-            "text": seg_form,
-            "text_iast": from_slp1_out(seg_form, "iast"),
-            "vidyut_lemma": s["lemma"],
-            "lemmas": _unified_lemmas(con, recs),
+    top_segments, top_records = _resolve_segments(
+        con, hyps[0]["segments"], include_heritage)
+    hyps_out = [{
+        "source": hyps[0]["source"],
+        "rank": 0,
+        "segments": top_segments,
+        "lemmas": _unified_lemmas(con, top_records),
+    }]
+    for h in hyps[1:]:
+        seg_out, records = _resolve_segments(con, h["segments"], include_heritage)
+        hyps_out.append({
+            "source": h["source"],
+            "rank": h["rank"],
+            "segments": seg_out,
+            "lemmas": _unified_lemmas(con, records),
         })
 
     return {
-        "resolved_by": "segmentation" if all_records else None,
+        "resolved_by": "segmentation" if top_records else None,
         "analyses": [],
         "segmentation_available": True,
-        "segments": seg_out,
-        "lemmas": _unified_lemmas(con, all_records),
+        "segments": top_segments,
+        "segmentation_hypotheses": hyps_out,
+        "lemmas": _unified_lemmas(con, top_records),
     }
