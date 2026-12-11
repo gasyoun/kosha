@@ -17,3 +17,11 @@ LLM/MFS/hybrid picks against the full `m_wordsem` sense set instead of the
 first synset only. Re-derived: ISCLS-9 llm `0.5500` / mfs `0.8467` (was
 `0.5433` / `0.8433`); H6048 llm 62.7% / mfs 84.7% / hybrid 83.3%. `validate`
 PASS on both lanes.
+
+Dependency hygiene (11-12-2026): the eval/NLP scripts no longer import the
+undeclared `indic_transliteration`; `wsd_core`, `articlegen_score` and
+`articlegen_rag_prompts` use the canonical pinned `sanskrit_util`
+transliteration instead (equivalence measured on 84k SLP1 and 20k IAST
+strings). ArticleGen scores regenerated (gloss chr3/chrF2 shift ≤ 0.004,
+paired p 0.009→0.022); WSD scores numerically unchanged; `validate` PASS on
+both WSD lanes.

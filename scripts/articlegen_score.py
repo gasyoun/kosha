@@ -20,7 +20,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from indic_transliteration import sanscript
+from sanskrit_util import from_slp1, to_slp1
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _eval_metrics import bootstrap_ci as _shared_bootstrap_ci  # noqa: E402
@@ -53,7 +53,7 @@ def grams(s, n=3):
 def to_iast(s):
     """Cologne gold is SLP1; generated articles are IAST. Compare one script."""
     try:
-        return sanscript.transliterate(str(s), sanscript.SLP1, sanscript.IAST)
+        return from_slp1(str(s))
     except Exception:
         return str(s)
 
@@ -180,7 +180,7 @@ def canonical_key(candidate, expected, iast_map):
     if candidate in expected:
         return candidate, False
     try:
-        slp1 = sanscript.transliterate(candidate, sanscript.IAST, sanscript.SLP1)
+        slp1 = to_slp1(candidate)
     except Exception:
         slp1 = candidate
     if slp1 in expected:
