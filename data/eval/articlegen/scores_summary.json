@@ -1,7 +1,7 @@
 {
   "eval": "H6253 — LLM article generation vs Cologne MW gold",
   "created": "2026-11-18",
-  "updated": "2026-12-09",
+  "updated": "2026-12-11",
   "executor": "Hy4 flash Free (opencode-go/hy4-flash-free)",
   "filename_tier_provenance": "OxAlpha",
   "reference_solution": "frozen Cologne MW gold (sample.tsv, hashed inputs)",
@@ -20,8 +20,8 @@
       "n_main": 100,
       "parse_failures": 0,
       "gloss_token_f1": 0.1437,
-      "gloss_chr3_f1": 0.1303,
-      "gloss_chrf2": 0.1668,
+      "gloss_chr3_f1": 0.1339,
+      "gloss_chrf2": 0.1687,
       "example_f1": 0.1923,
       "example_recall": 0.2146,
       "citation_attestation": 0.58,
@@ -39,12 +39,12 @@
           0.1663
         ],
         "gloss_chr3_f1": [
-          0.1111,
-          0.1509
+          0.115,
+          0.154
         ],
         "gloss_chrf2": [
-          0.1517,
-          0.1824
+          0.1538,
+          0.1844
         ],
         "example_f1": [
           0.1257,
@@ -103,8 +103,8 @@
       "n_main": 100,
       "parse_failures": 0,
       "gloss_token_f1": 0.147,
-      "gloss_chr3_f1": 0.1541,
-      "gloss_chrf2": 0.1989,
+      "gloss_chr3_f1": 0.1551,
+      "gloss_chrf2": 0.1998,
       "example_f1": 0.1017,
       "example_recall": 0.1333,
       "citation_attestation": 0.7433,
@@ -122,12 +122,12 @@
           0.1699
         ],
         "gloss_chr3_f1": [
-          0.1322,
-          0.1772
+          0.133,
+          0.1781
         ],
         "gloss_chrf2": [
-          0.1815,
-          0.2175
+          0.1827,
+          0.2183
         ],
         "example_f1": [
           0.0567,
@@ -193,18 +193,18 @@
       "p_two_sided": 0.7806
     },
     "gloss_chr3_f1": {
-      "delta": -0.0238,
+      "delta": -0.0212,
       "ci95": [
-        -0.0408,
-        -0.0066
+        -0.0379,
+        -0.004
       ],
-      "p_two_sided": 0.009
+      "p_two_sided": 0.022
     },
     "gloss_chrf2": {
-      "delta": -0.0321,
+      "delta": -0.0311,
       "ci95": [
-        -0.045,
-        -0.0192
+        -0.0439,
+        -0.0183
       ],
       "p_two_sided": 0.0005
     },

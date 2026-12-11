@@ -38,7 +38,6 @@ try:
     _HAVE_SU = True
 except Exception:
     _HAVE_SU = False
-from indic_transliteration import sanscript
 
 
 def iast_to_slp1(iast: str) -> str:
@@ -50,7 +49,7 @@ def iast_to_slp1(iast: str) -> str:
             return _su_to_slp1(s)
         except Exception:
             pass
-    return sanscript.transliterate(s, sanscript.IAST, sanscript.SLP1)
+    return s
 
 
 def load_tsv(path: str) -> list[dict]:

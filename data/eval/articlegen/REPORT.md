@@ -1,6 +1,6 @@
 # Article generation vs Cologne gold — metrics report
 
-_Created: 18-11-2026 · Last updated: 09-12-2026_
+_Created: 18-11-2026 · Last updated: 11-12-2026_
 
 **Executed under H6253 by Hy4 flash Free (`opencode-go/hy4-flash-free`);
 filename tier OxAlpha retained as provenance (H3688).**
@@ -13,8 +13,8 @@ Reference = frozen Cologne MW v02 gold; negative class = mutated wrong article.
 | Metric | GLM 5.3 Flash [95% CI] | DeepSeek 4.1 Flash [95% CI] | Δ (GLM − DS) | p (two-sided) |
 |---|---:|---:|---:|---:|
 | Gloss token F1 | 0.1437 [0.1231, 0.1663] | 0.1470 [0.1266, 0.1699] | -0.0032 | 0.7806 |
-| Gloss char-3 F1 | 0.1303 [0.1111, 0.1509] | 0.1541 [0.1322, 0.1772] | -0.0238 | 0.0090 |
-| Gloss chrF2 (0–1) | 0.1668 [0.1517, 0.1824] | 0.1989 [0.1815, 0.2175] | -0.0321 | 0.0005 |
+| Gloss char-3 F1 | 0.1339 [0.1150, 0.1540] | 0.1551 [0.1330, 0.1781] | -0.0212 | 0.0220 |
+| Gloss chrF2 (0–1) | 0.1687 [0.1538, 0.1844] | 0.1998 [0.1827, 0.2183] | -0.0311 | 0.0005 |
 | Example F1 | 0.1923 [0.1257, 0.2667] | 0.1017 [0.0567, 0.1517] | +0.0907 | 0.0045 |
 | Example recall | 0.2146 [0.1379, 0.2996] | 0.1333 [0.0733, 0.2000] | +0.0813 | 0.0280 |
 | Citation attestation (Cologne inventory) | 0.5800 [0.4800, 0.6800] | 0.7433 [0.6667, 0.8183] | -0.1633 | 0.0115 |

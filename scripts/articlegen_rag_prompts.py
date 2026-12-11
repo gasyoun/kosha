@@ -17,7 +17,7 @@ import json
 import re
 from pathlib import Path
 
-from indic_transliteration import sanscript
+from sanskrit_util import from_slp1, to_slp1
 
 UPASARGA_PREFIXES = (
     "abhi", "adhi", "anu", "apa", "api", "ava", "ati",
@@ -35,7 +35,7 @@ STANDARD_CITES = (
 
 def to_iast(slp1: str) -> str:
     try:
-        return sanscript.transliterate(slp1, sanscript.SLP1, sanscript.IAST)
+        return from_slp1(slp1)
     except Exception:
         return slp1
 
@@ -78,7 +78,7 @@ def load_dhatu_index(repo: Path) -> dict[str, list[str]]:
                 if not lemma_iast:
                     continue
                 try:
-                    slp1 = sanscript.transliterate(lemma_iast, sanscript.IAST, sanscript.SLP1)
+                    slp1 = to_slp1(lemma_iast)
                 except Exception:
                     continue
                 forms = "; ".join((r.get("top_attested_forms") or "").split("; ")[:3])
