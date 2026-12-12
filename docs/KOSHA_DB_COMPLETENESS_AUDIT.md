@@ -117,7 +117,7 @@ All 323,422 lemmas carry at least one dict code.
 | senses per entry | `senses` PK (entry_id, sense_n) | mw, pwg, ap90 |
 | union headword (lemma) | `lemmas` PK (slp1) | 15 codes (§4) |
 | form → lemma | `forms` PK + `forms_lemma (lemma_slp1)` | source-based (heritage/dcs/vidyut), dict-independent |
-| inflection by surface form | `inflections_form (form_slp1)` | MW-derived only |
+| inflection by surface form | `inflections` PK prefix `(form_slp1, …)` | MW-derived only |
 | inflection by lemma | `inflections_lemma (lemma_slp1)` | MW-derived only |
 | stem-bridge canonicalization | `stem_bridge_canonical (canonical_slp1)` | 760 rows |
 
