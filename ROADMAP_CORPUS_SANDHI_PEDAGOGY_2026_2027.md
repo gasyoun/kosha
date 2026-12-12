@@ -1,4 +1,4 @@
-_Created: 13-07-2026 · Last updated: 01-10-2026_
+_Created: 13-07-2026 · Last updated: 12-12-2026_
 
 > **Truth-pass 27-08-2026** (Grok 4.6 `grok-4.6`). D4 addendum: this file joined the Wave 1 FLAG list after 21-08. Closed references checked against the combined registry. Kept in place ([FINDINGS §475](https://github.com/gasyoun/Veche/blob/main/FINDINGS.md) clause 3). Not archived. Prior: 30-07 §5 stale Phase-4 line struck.
 >
@@ -16,8 +16,10 @@ _Created: 13-07-2026 · Last updated: 01-10-2026_
   through [/publish-safety-check](https://github.com/gasyoun/claude-config/blob/main/commands/publish-safety-check.md)
   for license) — gate: until the DCS layer's consumption demands it (parked by design;
   next-wave candidate)
-- [ ] Data-statement `.meta.md` for the `corpus-sandhi` manifest row — gate: none
-  (agent-doable, small)
+- [x] Data-statement `.meta.md` for the `corpus-sandhi` manifest row — gate: none
+  (agent-doable, small) — done 12-12-2026:
+  [corpus-sandhi.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/corpus-sandhi.meta.md),
+  wired into the manifest row + the data-statements index.
 
 # Corpus-wide sandhi extraction for Sanskrit pedagogy — roadmap (2026–2027)
 

@@ -1,6 +1,6 @@
 # Data statements — kosha public-tier datasets
 
-_Created: 11-07-2026 · Last updated: 24-07-2026_
+_Created: 11-07-2026 · Last updated: 12-12-2026_
 
 One data statement (Bender & Friedman 2018 data-statement / Gebru et al. 2021
 datasheet form, extended with the org metadoc-v2 fields: intended use & known
@@ -22,6 +22,14 @@ via the `data_statement` field.
 | DCS lemma frequency sidecar | 83,277 | [kosha-lemma-frequency.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/kosha-lemma-frequency.meta.md) |
 | Zaliznyak grammar-token index | 98,639 | [zaliznyak-grammar-index.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/zaliznyak-grammar-index.meta.md) |
 | Sa→Ru inline gloss layer (reading packs) | 2,958 | [ru-gloss-layer.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/ru-gloss-layer.meta.md) |
+
+## Covered (release data-v0.2.0)
+
+| Dataset | Rows | Statement |
+|---|---|---|
+| Corpus sandhi (frequency-ranked across 41 DCS texts) | 13,012 | [corpus-sandhi.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/corpus-sandhi.meta.md) |
+
+The remaining `data-v0.2.0` rows still share the batch statement [data-v0.2.0-batch.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/data-v0.2.0-batch.meta.md).
 
 ## Covered (release data-v0.3.0 — A4 / Concordance-Q3 W2a–W3b)
 
