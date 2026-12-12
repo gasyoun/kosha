@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent / "sanskrit-util" / "py"))
 from sanskrit_util import to_slp1
 
+from inflection_codec import InflectionCodec
+
 GOLD = ROOT / "data" / "gita" / "gita_morphology_gold.tsv"
 OUT = ROOT / "data" / "gita" / "pronoun_corrections.tsv"
 DB = ROOT / "data" / "db" / "kosha.db"
@@ -76,7 +78,9 @@ def apply_pronoun_corrections(con):
     Non-destructive; only inserts an analysis the paradigm doesn't already hold."""
     corr = write_tsv()
     c = con.cursor()
-    c.execute("DELETE FROM inflections WHERE source=?", (SOURCE,))
+    codec = InflectionCodec(con)
+    src_id = codec.id("source", SOURCE)
+    c.execute("DELETE FROM inflections_cells WHERE source=?", (src_id,))
     added = 0
     for form, lemma, gc, num, gen in corr:
         if c.execute(
@@ -86,10 +90,11 @@ def apply_pronoun_corrections(con):
         # OR IGNORE: the unique index is (form,lemma,model,gcase,number) — gender
         # excluded — so a form with two attested genders keeps the first; the other
         # still gains case+number agreement (not full DIVERGE).
-        added += c.execute(
-            "INSERT OR IGNORE INTO inflections (form_slp1, lemma_slp1, model, gender, "
-            "gcase, number, source, disputed) VALUES (?,?,?,?,?,?,?,0)",
-            (form, lemma, "pronoun", gen, gc, num, SOURCE)).rowcount
+        added += codec.insert(
+            ("form_slp1", "lemma_slp1", "model", "gender", "gcase", "number",
+             "source", "disputed"),
+            [(form, lemma, "pronoun", gen, gc, num, SOURCE, 0)],
+        )
     con.commit()
     total = c.execute("SELECT COUNT(*) FROM inflections WHERE source=?", (SOURCE,)).fetchone()[0]
 
@@ -106,11 +111,14 @@ def apply_pronoun_corrections(con):
     flagged = 0
     for (form, lemma), cn in gold_cn.items():
         for rowid, gc, num in c.execute(
-                "SELECT rowid, gcase, number FROM inflections WHERE form_slp1=? AND "
-                "lemma_slp1=? AND source IS NOT ?", (form, lemma, SOURCE)).fetchall():
+                "SELECT c.rowid, g.v, n.v FROM inflections_cells c "
+                "LEFT JOIN inflection_dim_gcase g ON g.id = c.gcase "
+                "LEFT JOIN inflection_dim_number n ON n.id = c.number "
+                "WHERE c.form_slp1=? AND c.lemma_slp1=? AND c.source IS NOT ?",
+                (form, lemma, src_id)).fetchall():
             if gc is None or (gc, num) not in cn:
                 flagged += c.execute(
-                    "UPDATE inflections SET disputed=1 WHERE rowid=? AND "
+                    "UPDATE inflections_cells SET disputed=1 WHERE rowid=? AND "
                     "COALESCE(disputed, 0)=0", (rowid,)).rowcount
     con.commit()
     print(f"[pronoun] {len(corr)} curated analyses; {added} new rows inserted "

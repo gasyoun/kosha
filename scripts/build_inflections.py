@@ -58,6 +58,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from inflection_codec import InflectionCodec
+
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
@@ -174,11 +176,11 @@ def build_verb_inflections(con, verb_tables_path: Path = DEFAULT_VERB_TABLES):
                     #  person, tense, voice, refs)
                     rows.append((form, lemma_slp1, model, None, None, number,
                                  person, tense, voice, refs))
-    con.executemany(
-        "INSERT OR IGNORE INTO inflections "
-        "(form_slp1, lemma_slp1, model, gender, gcase, number, person, tense, voice, refs) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?)",
-        rows,
+    codec = InflectionCodec(con)
+    codec.insert(
+        ("form_slp1", "lemma_slp1", "model", "gender", "gcase", "number",
+         "person", "tense", "voice", "refs", "source"),
+        (row + ("cologne_mwinflect",) for row in rows),
     )
     con.commit()
     print(f"[P4 K2a] verb conjugations: {len(rows)} rows inserted "
@@ -195,7 +197,8 @@ def build_inflections(con, calc_tables_path: Path = DEFAULT_CALC_TABLES,
             "(requires a python3 on PATH; see .ai_state.md for the K1 build notes)."
         )
 
-    con.execute("DELETE FROM inflections")
+    codec = InflectionCodec(con)
+    con.execute("DELETE FROM inflections_cells")
     con.commit()
 
     total = 0
@@ -226,21 +229,21 @@ def build_inflections(con, calc_tables_path: Path = DEFAULT_CALC_TABLES,
                 for form in item.split("/"):
                     if not form:
                         continue
-                    batch.append((form, lemma_slp1, model, gender, gcase, number, refs))
+                    batch.append((form, lemma_slp1, model, gender, gcase, number,
+                                  refs, "cologne_mwinflect"))
                     if len(batch) >= BATCH:
-                        con.executemany(
-                            "INSERT OR IGNORE INTO inflections "
-                            "(form_slp1, lemma_slp1, model, gender, gcase, number, refs) "
-                            "VALUES (?,?,?,?,?,?,?)",
+                        codec.insert(
+                            ("form_slp1", "lemma_slp1", "model", "gender", "gcase",
+                             "number", "refs", "source"),
                             batch,
                         )
                         con.commit()
                         total += len(batch)
                         batch = []
     if batch:
-        con.executemany(
-            "INSERT OR IGNORE INTO inflections "
-            "(form_slp1, lemma_slp1, model, gender, gcase, number, refs) VALUES (?,?,?,?,?,?,?)",
+        codec.insert(
+            ("form_slp1", "lemma_slp1", "model", "gender", "gcase", "number",
+             "refs", "source"),
             batch,
         )
         con.commit()

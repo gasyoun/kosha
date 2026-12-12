@@ -33,7 +33,24 @@ CORE_TABLES: frozenset[str] = frozenset(
 )
 
 #: Paradigm / inflection inventory (separate file after the physical split).
-INFLECTIONS_TABLES: frozenset[str] = frozenset({"inflections"})
+#: Since 12-12-2026 the data lives in `inflections_cells` + the
+#: `inflection_dim_*` dictionaries, with `inflections` as the read view
+#: (scripts/inflection_codec.py); the view travels with the same file.
+INFLECTIONS_TABLES: frozenset[str] = frozenset(
+    {
+        "inflections",
+        "inflections_cells",
+        "inflection_dim_model",
+        "inflection_dim_gender",
+        "inflection_dim_gcase",
+        "inflection_dim_number",
+        "inflection_dim_person",
+        "inflection_dim_tense",
+        "inflection_dim_voice",
+        "inflection_dim_refs",
+        "inflection_dim_source",
+    }
+)
 
 #: Public query layers (frequency, coverage, roots, etymology, …).
 LAYERS_TABLES: frozenset[str] = frozenset(

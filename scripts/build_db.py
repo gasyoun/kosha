@@ -24,6 +24,14 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from inflection_codec import (
+    ALL_COLUMNS,
+    CELLS_TABLE,
+    DIM_SQL,
+    VIEW_SQL,
+    InflectionCodec,
+)
+
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
@@ -160,26 +168,34 @@ CREATE INDEX IF NOT EXISTS forms_lemma ON forms(lemma_slp1);
 -- layer (app/paradigm.py) prefers the fix. `disputed` (0/1) flags the
 -- pronominal mis-models and feminine-stem forks for editorial review WITHOUT
 -- overwriting them -- Cologne stays the default display, the flag is a signal.
-CREATE TABLE IF NOT EXISTS inflections (
+-- 12-12-2026: normalized storage. The paradigm inventory is 6.9M rows and
+-- used to repeat its labels as TEXT on every one (`source` alone was 112 MB
+-- of identical 'cologne_mwinflect'). It now lives in `inflections_cells`
+-- (metadata as INTEGER ids) + nine `inflection_dim_*` dictionaries, and
+-- `inflections` is a VIEW projecting the original TEXT columns back so every
+-- reader's SQL stays unchanged. DDL and codec: scripts/inflection_codec.py.
+-- Measured on the production DB: 1,685.6 MB -> 1,232.2 MB of btree pages
+-- (dbstat), same 6,930,902 rows, same plans for the served lookups.
+CREATE TABLE IF NOT EXISTS inflections_cells (
     form_slp1 TEXT NOT NULL,
     lemma_slp1 TEXT NOT NULL,
-    model TEXT NOT NULL,
-    gender TEXT,
-    gcase TEXT,
-    number TEXT,
-    person TEXT,
-    tense TEXT,
-    voice TEXT,
-    refs TEXT,
-    source TEXT NOT NULL DEFAULT 'cologne_mwinflect',
+    model INTEGER NOT NULL,
+    gender INTEGER,
+    gcase INTEGER,
+    number INTEGER,
+    person INTEGER,
+    tense INTEGER,
+    voice INTEGER,
+    refs INTEGER,
+    source INTEGER NOT NULL,
     disputed INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (form_slp1, lemma_slp1, model, gcase, number, person, tense, voice)
 );
 -- No standalone index on form_slp1: it is the PK's leading column, so the
 -- autoindex already serves equality/range/order on it (EXPLAIN QUERY PLAN on
--- the reverse-lookup query picks sqlite_autoindex_inflections_1, never a
--- separate index). The duplicate cost 159 MB on the 1.6 GiB production DB.
-CREATE INDEX IF NOT EXISTS inflections_lemma ON inflections(lemma_slp1);
+-- the reverse-lookup query picks sqlite_autoindex_inflections_cells_1, never a
+-- separate index). The old duplicate cost 159 MB on the 1.6 GiB production DB.
+CREATE INDEX IF NOT EXISTS inflections_cells_lemma ON inflections_cells(lemma_slp1);
 
 -- P4 Wave K2a (H181): stem-normalization bridge. `inflections` (Cologne,
 -- case/number-labeled) and `forms` (DCS/vidyut/heritage, lemma-only) cite the
@@ -218,6 +234,41 @@ CREATE TABLE IF NOT EXISTS heritage_anchor (
     anchor TEXT
 );
 """
+
+# Normalized inflections store (12-12-2026): the dimension tables and the
+# read-side view are defined once in scripts/inflection_codec.py so the
+# fresh-build schema and the legacy-DB migration cannot drift apart.
+SCHEMA += DIM_SQL + VIEW_SQL
+
+
+def _normalize_inflections(con):
+    """One-time in-place migration: legacy TEXT `inflections` table ->
+    `inflections_cells` + dimension rows + the `inflections` view.
+
+    Idempotent: after the first run `inflections` is a view and this returns
+    immediately. The DB is a rebuildable artifact (D5-2), but a stale local DB
+    must keep working -- otherwise a stage would populate `inflections_cells`
+    while reads still hit the old table.
+    """
+    row = con.execute(
+        "SELECT type FROM sqlite_master WHERE name='inflections'").fetchone()
+    if row is None or row["type"] != "table":
+        return
+    cols = [r[1] for r in con.execute("PRAGMA table_info(inflections)")]
+    wanted = [c for c in ALL_COLUMNS if c in cols]
+    codec = InflectionCodec(con)
+    cur = con.execute(f"SELECT {', '.join(wanted)} FROM inflections")
+    try:
+        n = codec.insert(wanted, cur, or_ignore=False)
+    finally:
+        cur.close()
+    con.execute("DROP TABLE inflections")
+    con.execute(VIEW_SQL)
+    con.commit()
+    # Only a legacy DB has a freelist to reclaim; a fresh build never runs this.
+    con.execute("VACUUM")
+    print(f"[inflections] migrated legacy TEXT table -> {CELLS_TABLE} "
+          f"({n} rows; `inflections` is now a view)")
 
 
 def connect(db_path=None):
@@ -259,6 +310,7 @@ def connect(db_path=None):
             "ALTER TABLE inflections ADD COLUMN source TEXT NOT NULL "
             "DEFAULT 'cologne_mwinflect'")
     con.commit()
+    _normalize_inflections(con)
     # P3 migration: evidence-layer columns on lemmas (band, first_era,
     # example_*) -- see scripts/build_evidence.py ensure_columns(), called
     # again at --stage evidence time; done here too so a pre-existing DB
