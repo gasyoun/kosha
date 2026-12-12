@@ -36,6 +36,11 @@ still loses by 22 points. The fix validates H6047's diagnosis (the 54.3% was
 context-free) but does not close the gap; the paper's LLM-vs-MFS comparison
 should quote **62.3%**, not 54.3%.
 
+> **09-12-2026 any-match re-derivation** (multi-label `m_wordsem` gold via `wsd_core.all_synsets()`):
+> LLM true-context **62.7%**, broken-context 55.0%, corpus-MFS **84.7%**, hybrid **83.3%**
+> (was 62.3 / 54.3 / 84.3 / 83.0); McNemar LLM-vs-MFS still p<0.0001, hybrid-vs-MFS p=0.52.
+> Conclusions unchanged; historical numbers above kept as computed.
+
 ## 2. Hybrid routing — pre-registered, train-side justified
 
 Rule (locked before test scoring): route an item to the LLM iff the train-fold

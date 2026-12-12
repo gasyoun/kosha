@@ -1,22 +1,22 @@
 {
   "n_train_tokens": 291755,
-  "loo_mfs_accuracy": 0.8261,
+  "loo_mfs_accuracy": 0.8276,
   "by_stratum": {
     "<0.20": {
       "n": 28619,
-      "loo_mfs_acc": 0.4026
+      "loo_mfs_acc": 0.406
     },
     ">=0.20": {
       "n": 263136,
-      "loo_mfs_acc": 0.8722
+      "loo_mfs_acc": 0.8734
     },
     "n_train <10": {
       "n": 26434,
-      "loo_mfs_acc": 0.7056
+      "loo_mfs_acc": 0.7062
     },
     "n_train >=10": {
       "n": 265321,
-      "loo_mfs_acc": 0.8381
+      "loo_mfs_acc": 0.8396
     }
   },
   "pre_registered_rule": {

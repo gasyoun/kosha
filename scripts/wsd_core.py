@@ -12,6 +12,7 @@ import csv
 import os
 import sqlite3
 import sys
+import zlib
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
@@ -58,15 +59,38 @@ def load_tsv(path: str) -> list[dict]:
 
 
 def fold_of_sentence(sentence_id) -> str:
-    """Deterministic train/test fold. test when hash % FOLD_MOD == 0 (~20%)."""
-    return "test" if (hash(str(sentence_id)) % FOLD_MOD) == 0 else "train"
+    """Deterministic train/test fold. test when crc32 % FOLD_MOD == 0 (~20%)."""
+    return "test" if (zlib.crc32(str(sentence_id).encode("utf-8")) % FOLD_MOD) == 0 else "train"
+
+
+def all_synsets(m_wordsem: str) -> list[str]:
+    """Return all non-empty WordSem synset IDs from a comma-separated tag (preserving order)."""
+    if not m_wordsem:
+        return []
+    seen: set[str] = set()
+    out: list[str] = []
+    for tok in str(m_wordsem).split(","):
+        s = tok.strip()
+        if s and s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
 
 
 def primary_synset(m_wordsem: str) -> str:
-    """DCS may store multi-label 'id1,id2'; take the first non-empty token."""
-    if not m_wordsem:
-        return ""
-    return str(m_wordsem).split(",")[0].strip()
+    """Backward-compatible helper returning the first synset from all_synsets()."""
+    syns = all_synsets(m_wordsem)
+    return syns[0] if syns else ""
+
+
+def mapped_gold_senses(m_wordsem: str, lemma_slp1: str, wnmw: dict) -> list[str]:
+    """All MW sense ids mapped from a multi-label WordSem tag for one lemma (deduped, order kept)."""
+    out: list[str] = []
+    for syn in all_synsets(m_wordsem):
+        m = wnmw.get((syn, lemma_slp1))
+        if m and m["sense_id"] not in out:
+            out.append(m["sense_id"])
+    return out
 
 
 def load_wn_mw_resolved(path: str = WN_MW_MAP) -> dict[tuple[str, str], dict]:

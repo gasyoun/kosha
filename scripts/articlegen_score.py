@@ -13,12 +13,20 @@ import difflib
 import hashlib
 import json
 import re
+import sys
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from indic_transliteration import sanscript
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _eval_metrics import bootstrap_ci as _shared_bootstrap_ci  # noqa: E402
+from _eval_metrics import cohen_kappa, fbeta  # noqa: E402
+from _eval_metrics import paired_comparison as _shared_paired_comparison  # noqa: E402
+from articlegen_report import canary_check, self_test, write_outputs  # noqa: E402
 
 MODELS = ("glm", "deepseek")
 SHORT = {"glm": "glm-5.3-flash (opencode-go)", "deepseek": "deepseek-v4.1-flash (opencode-go)"}
@@ -63,11 +71,35 @@ def f1(a, b):
     if not hit:
         return 0.0
     p, r = hit / len(a), hit / len(b)
-    return 2 * p * r / (p + r)
+    return fbeta(p, r, beta=1.0)
 
 
 def set_f1(a, b):
     return f1(set(a), set(b))
+
+
+def chrf(cand, gold, max_n=6, beta=2.0):
+    """Pure-Python sentence chrF (Popovic 2015, whitespace-stripped, beta=2)."""
+    c = re.sub(r"\s+", "", plain(cand))
+    g = re.sub(r"\s+", "", plain(gold))
+    if not c or not g:
+        return 0.0
+    precs, recs = [], []
+    for n in range(1, max_n + 1):
+        if len(c) < n and len(g) < n:
+            continue
+        cg = Counter(c[i : i + n] for i in range(max(0, len(c) - n + 1)))
+        gg = Counter(g[i : i + n] for i in range(max(0, len(g) - n + 1)))
+        total_c = sum(cg.values())
+        total_g = sum(gg.values())
+        overlap = sum(min(cg[k], gg[k]) for k in cg)
+        precs.append(overlap / total_c if total_c else 0.0)
+        recs.append(overlap / total_g if total_g else 0.0)
+    if not precs:
+        return 0.0
+    avg_p = sum(precs) / len(precs)
+    avg_r = sum(recs) / len(recs)
+    return fbeta(avg_p, avg_r, beta=beta)
 
 
 def sha(path):
@@ -76,6 +108,22 @@ def sha(path):
         for c in iter(lambda: f.read(1 << 20), b""):
             h.update(c)
     return h.hexdigest()
+
+
+def verify_frozen_inputs(data, allow_drift=False):
+    """Fail closed if frozen sample.tsv or citation_inventory.json drifted from committed SHA-256."""
+    summary_path = data / "scores_summary.json"
+    if allow_drift or not summary_path.exists():
+        return
+    committed = json.loads(summary_path.read_text(encoding="utf-8")).get("input_sha256") or {}
+    checks = {
+        "sample": data / "sample.tsv",
+        "citation_inventory": data / "citation_inventory.json",
+    }
+    for key, path in checks.items():
+        expected = committed.get(key)
+        if expected and sha(path) != expected:
+            raise SystemExit(f"FAIL: {path.name} SHA-256 mismatch vs {summary_path.name} (pass --allow-drift to override)")
 
 
 def read_sample(data):
@@ -174,13 +222,44 @@ def assemble(data, rows):
     return gen, parse_fail, recoveries
 
 
+@lru_cache(maxsize=1)
+def _attested_dhatus():
+    """Load normalized attested dhātu roots from data/roots/roots_frequency.tsv and data/e1/dhatu_crosswalk.json."""
+    repo = Path(__file__).resolve().parent.parent
+    roots = set()
+    rf = repo / "data" / "roots" / "roots_frequency.tsv"
+    if rf.exists():
+        with open(rf, encoding="utf-8") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r.get("dcs_lemma"):
+                    roots.add(plain(r["dcs_lemma"]).strip())
+                for part in (r.get("root_iast") or "").split("/"):
+                    cleaned = re.sub(r"^\s*\d+\s*", "", part).strip()
+                    if cleaned:
+                        roots.add(plain(cleaned))
+    dc = repo / "data" / "e1" / "dhatu_crosswalk.json"
+    if dc.exists():
+        cw = json.loads(dc.read_text(encoding="utf-8")).get("crosswalk", {})
+        for k, v in cw.items():
+            if "|" in k:
+                roots.add(plain(to_iast(k.split("|", 1)[1])))
+            if v.get("aupadeshika"):
+                roots.add(plain(to_iast(v["aupadeshika"])))
+    roots.discard("")
+    return frozenset(roots)
+
+
 def root_ok(root, iast):
     r = plain(root).replace("√", "").strip()
-    r = re.sub(r"\b(upa|sam|pra|vi|su|ati|anu|ni|apa|abhi|ud|vi)\b", "", r).strip()
+    r = re.sub(r"\b(upa|sam|pra|vi|su|ati|anu|ni|apa|abhi|ud)\b", "", r).strip()
     h = plain(iast)
     if len(r) < 2 or not h:
         return False
-    return r in h or h in r or any(len(r) >= 3 and r[i : i + 3] in h for i in range(len(r) - 2))
+    if r in h or h in r or any(len(r) >= 3 and r[i : i + 3] in h for i in range(len(r) - 2)):
+        return True
+    # Attested dhātu fallback for guṇa/vṛddhi alternations (e.g. kṛ -> kāra)
+    attested = _attested_dhatus()
+    return r in attested and r[0] in h
 
 
 def score_one(row, obj, inv_norm):
@@ -193,26 +272,51 @@ def score_one(row, obj, inv_norm):
     gold_gloss = to_iast(row["gold_gloss"])
     pe = {phrase(x) for x in examples}
     pc = {phrase(x) for x in citations}
-    attested = sum(1 for c in pc if c in inv_norm) / len(pc) if pc else 0.0
-    gold_match = sum(1 for c in pc if c in gc) / len(pc) if pc else 0.0
+    attested_hits = sum(1 for c in pc if c in inv_norm)
+    gold_hits = sum(1 for c in pc if c in gc)
+    not_in_entry_hits = sum(1 for c in pc if c in inv_norm and c not in gc)
+    attested = attested_hits / len(pc) if pc else 0.0
+    gold_match = gold_hits / len(pc) if pc else 0.0
+    gold_recall = gold_hits / len(gc) if gc else 0.0
+    gold_f1 = fbeta(gold_match, gold_recall, beta=1.0)
+    gold_f05 = fbeta(gold_match, gold_recall, beta=0.5)
     covered = sum(any(example_match(g, e) for e in examples) for g in ge_raw)
     ex_recall = covered / len(ge_raw) if ge_raw else 0.0
     ex_prec = sum(any(example_match(e, g) for g in ge_raw) for e in examples) / len(examples) if examples else 0.0
-    ex_f1 = 2 * ex_prec * ex_recall / (ex_prec + ex_recall) if ex_prec + ex_recall else 0.0
+    ex_f1 = fbeta(ex_prec, ex_recall, beta=1.0)
+    r_ok = int(root_ok(str(obj.get("root") or ""), row["iast"]))
+    has_g = int(bool(gloss.strip()))
+    has_e = int(bool(pe))
+    n_unattested_cit = sum(1 for c in citations if phrase(c) not in inv_norm)
+    n_not_in_entry_cit = sum(1 for c in citations if phrase(c) in inv_norm and phrase(c) not in gc)
+    n_unmatched_ex = sum(1 for e in examples if not any(example_match(e, g) for g in ge_raw))
+    any_halluc = int(n_unattested_cit > 0 or n_not_in_entry_cit > 0 or n_unmatched_ex > 0 or not has_g or not has_e or not r_ok)
     return {
         "slp1": row["slp1"],
         "split": row["split"],
         "gloss_token_f1": set_f1(tokens(gloss), tokens(gold_gloss)),
         "gloss_chr3_f1": set_f1(grams(gloss), grams(gold_gloss)),
+        "gloss_chrf2": chrf(gloss, gold_gloss, max_n=6, beta=2.0),
         "example_f1": ex_f1,
         "example_recall": ex_recall,
         "citation_attestation": attested,
         "citation_gold_match": gold_match,
-        "root_ok": int(root_ok(str(obj.get("root") or ""), row["iast"])),
+        "citation_gold_recall": gold_recall,
+        "citation_gold_f1": gold_f1,
+        "citation_gold_f05": gold_f05,
+        "root_ok": r_ok,
         "n_citations": len(pc),
+        "n_raw_citations": len(citations),
+        "n_gold_citations": len(gc),
         "n_examples": len(pe),
-        "has_gloss": int(bool(gloss.strip())),
-        "has_examples": int(bool(pe)),
+        "n_raw_examples": len(examples),
+        "n_gold_examples": len(ge_raw),
+        "n_unattested_cit": n_unattested_cit,
+        "n_not_in_entry_cit": n_not_in_entry_cit,
+        "n_unmatched_ex": n_unmatched_ex,
+        "any_hallucination": any_halluc,
+        "has_gloss": has_g,
+        "has_examples": has_e,
         "_examples": examples,
         "_gold_examples": sorted(ge),
         "_citations": citations,
@@ -243,149 +347,83 @@ def taxonomy(rows, scored, inv_norm):
     return out
 
 
+BOOTSTRAP_METRICS = [
+    "gloss_token_f1",
+    "gloss_chr3_f1",
+    "gloss_chrf2",
+    "example_f1",
+    "example_recall",
+    "citation_attestation",
+    "citation_gold_match",
+    "citation_gold_recall",
+    "citation_gold_f1",
+    "citation_gold_f05",
+    "root_ok",
+]
+
+
+def bootstrap_ci(vals, n_boot=2000, seed=6253):
+    """Deterministic percentile 95% bootstrap CI."""
+    return _shared_bootstrap_ci(vals, n_boot=n_boot, seed=seed, digits=4)
+
+
+def paired_comparison(vals_a, vals_b, n_boot=2000, seed=6253):
+    """Paired delta (A - B), 95% bootstrap CI, and two-sided sign-flip permutation p-value."""
+    return _shared_paired_comparison(vals_a, vals_b, n_boot=n_boot, seed=seed, digits=4)
+
+
 def aggregate(scored, parse_fail, rows):
     out = {}
     n_main = sum(1 for r in rows if r["split"] == "main")
+    keys = [
+        "gloss_token_f1", "gloss_chr3_f1", "gloss_chrf2",
+        "example_f1", "example_recall",
+        "citation_attestation", "citation_gold_match",
+        "citation_gold_recall", "citation_gold_f1", "citation_gold_f05",
+        "root_ok", "has_gloss", "has_examples", "any_hallucination",
+    ]
+    main_by_model = {}
     for m in MODELS:
-        main = [s for s in scored[m] if s["split"] == "main"]
+        main = sorted([s for s in scored[m] if s["split"] == "main"], key=lambda s: s["slp1"])
         assert len(main) == n_main, f"{m}: {len(main)} main rows, expected {n_main}"
-        keys = ["gloss_token_f1", "gloss_chr3_f1", "example_f1", "example_recall",
-                "citation_attestation", "citation_gold_match", "root_ok", "has_gloss", "has_examples"]
-        out[m] = {"n_main": len(main), "parse_failures": parse_fail[m],
-                  **{k: round(sum(s[k] for s in main) / len(main), 4) for k in keys}}
-    return out
-
-
-def write_outputs(data, rows, scored, tax, agg, meta_extra):
-    cols = ["slp1", "split", "gloss_token_f1", "gloss_chr3_f1", "example_f1", "example_recall",
-            "citation_attestation", "citation_gold_match", "root_ok", "n_citations", "n_examples",
-            "has_gloss", "has_examples"]
-    with open(data / "scores_per_item.tsv", "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(cols)
-        for m in MODELS:
-            for s in scored[m]:
-                w.writerow([m] + [round(s[c], 4) if isinstance(s[c], float) else s[c] for c in cols])
-    counts = Counter(t[2] for t in tax)
-    summary = {
-        "eval": "H6253 — LLM article generation vs Cologne MW gold",
-        "created": date.today().isoformat(),
-        "executor": "Hy4 flash Free (opencode-go/hy4-flash-free)",
-        "filename_tier_provenance": "OxAlpha",
-        "reference_solution": "frozen Cologne MW gold (sample.tsv, hashed inputs)",
-        "negative_class": "mutated wrong article — see --self-test (H6714)",
-        "models": {m: SHORT[m] for m in MODELS},
-        "aggregate": agg,
-        "taxonomy_counts": dict(sorted(counts.items())),
-        "taxonomy_examples": len(tax),
-        "canary": "INCONCLUSIVE — 5 articles await MG manual gold labels (human act)",
-        **meta_extra,
+        main_by_model[m] = main
+        total_raw_cit = sum(s["n_raw_citations"] for s in main)
+        total_raw_ex = sum(s["n_raw_examples"] for s in main)
+        n_unatt = sum(s["n_unattested_cit"] for s in main)
+        n_not_entry = sum(s["n_not_in_entry_cit"] for s in main)
+        n_unmatched_ex = sum(s["n_unmatched_ex"] for s in main)
+        n_root_mis = sum(1 - s["root_ok"] for s in main)
+        n_empty = sum(1 for s in main if not s["has_gloss"] or not s["has_examples"])
+        out[m] = {
+            "n_main": len(main),
+            "parse_failures": parse_fail[m],
+            **{k: round(sum(s[k] for s in main) / len(main), 4) for k in keys},
+            "ci95": {k: bootstrap_ci([s[k] for s in main]) for k in BOOTSTRAP_METRICS},
+            "denominators": {
+                "n_main": len(main),
+                "total_generated_citations": total_raw_cit,
+                "total_generated_examples": total_raw_ex,
+            },
+            "taxonomy_counts": {
+                "unattested_citation": n_unatt,
+                "citation_not_in_entry": n_not_entry,
+                "example_not_in_gold": n_unmatched_ex,
+                "root_headword_mismatch": n_root_mis,
+                "empty_field": n_empty,
+            },
+            "harm_rates": {
+                "unattested_citation_rate": round(n_unatt / total_raw_cit, 4) if total_raw_cit else 0.0,
+                "citation_not_in_entry_rate": round(n_not_entry / total_raw_cit, 4) if total_raw_cit else 0.0,
+                "example_hallucination_rate": round(n_unmatched_ex / total_raw_ex, 4) if total_raw_ex else 0.0,
+                "root_mismatch_rate": round(n_root_mis / len(main), 4),
+                "any_hallucination_item_rate": round(sum(s["any_hallucination"] for s in main) / len(main), 4),
+            },
+        }
+    paired = {
+        k: paired_comparison([s[k] for s in main_by_model["glm"]], [s[k] for s in main_by_model["deepseek"]])
+        for k in BOOTSTRAP_METRICS
     }
-    (data / "scores_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    with open(data / "hallucination_taxonomy.tsv", "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(["model", "slp1", "category", "evidence"])
-        for row in sorted(tax):
-            w.writerow(row)
-    lines = [
-        "# Article generation vs Cologne gold — metrics report",
-        "",
-        "_Created: 18-11-2026 · Last updated: 18-11-2026_",
-        "",
-        "**Executed under H6253 by Hy4 flash Free (`opencode-go/hy4-flash-free`);",
-        "filename tier OxAlpha retained as provenance (H3688).**",
-        "",
-        f"**Sample:** {agg['glm']['n_main']} main headwords × 2 models + 5 MG-canary rows.",
-        "Reference = frozen Cologne MW v02 gold; negative class = mutated wrong article.",
-        "",
-        "## Metrics (main split, csl-observatory table format)",
-        "",
-        "| Metric | GLM 5.3 Flash | DeepSeek 4.1 Flash |",
-        "|---|---:|---:|",
-    ]
-    labels = {"gloss_token_f1": "Gloss token F1", "gloss_chr3_f1": "Gloss char-3 F1",
-              "example_f1": "Example F1", "example_recall": "Example recall",
-              "citation_attestation": "Citation attestation (Cologne inventory)",
-              "citation_gold_match": "Citation gold-entry match", "root_ok": "Root–headword ok",
-              "has_gloss": "Gloss present", "has_examples": "Examples present"}
-    for k, label in labels.items():
-        lines.append(f"| {label} | {agg['glm'][k]:.4f} | {agg['deepseek'][k]:.4f} |")
-    lines += ["", f"Parse failures: GLM {agg['glm']['parse_failures']} · DeepSeek {agg['deepseek']['parse_failures']}",
-              "", "## Hallucination taxonomy", "", "| Category | Instances |", "|---|---:|"]
-    for k, v in counts.most_common():
-        lines.append(f"| {k} | {v} |")
-    lines += [
-        "",
-        "Full per-item evidence: [hallucination_taxonomy.tsv](hallucination_taxonomy.tsv).",
-        "",
-        "## Canary (MG human act)",
-        "",
-        "5 canary rows are held out. The scoring script reproduces the evaluation only after",
-        "MG fills `canary/mg_labels.tsv`; until then the canary verdict is **INCONCLUSIVE**",
-        "and no PASS is claimed.",
-        "",
-        "_Dr. Mārcis Gasūns_",
-    ]
-    (data / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return summary
-
-
-def self_test(data, rows, inv_norm):
-    """Positive control (gold-substituted article) must beat mutated negative control."""
-    bykey = {r["slp1"]: r for r in rows}
-    items = [r for r in rows if r["split"] == "main"][:10]
-    pos, neg = [], []
-    for i, r in enumerate(items):
-        good = {"slp1": r["slp1"], "gloss": to_iast(r["gold_gloss"]),
-                "examples": [to_iast(x) for x in r["gold_examples"]],
-                "citations": r["gold_citations"], "root": r["iast"]}
-        bad = {"slp1": r["slp1"], "gloss": items[(i + 1) % len(items)]["gold_gloss"],
-               "examples": ["garbage phrase xyz"], "citations": ["ZZZ."], "root": "√zzz"}
-        pos.append(score_one(r, good, inv_norm))
-        neg.append(score_one(r, bad, inv_norm))
-    pg = sum(s["gloss_token_f1"] for s in pos) / len(pos)
-    ng = sum(s["gloss_token_f1"] for s in neg) / len(neg)
-    badtax = taxonomy(rows, {"glm": neg, "deepseek": []}, inv_norm)
-    has_unattested = any(t[2] == "unattested_citation" for t in badtax)
-    ok = pg - ng > 0.2 and has_unattested
-    print(json.dumps({"control": "positive_vs_mutated", "positive_gloss_f1": round(pg, 4),
-                      "negative_gloss_f1": round(ng, 4), "negative_unattested_citation": has_unattested,
-                      "verdict": "PASS" if ok else "FAIL"}, indent=2))
-    return 0 if ok else 1
-
-
-def canary_check(data, rows, inv_norm, gen):
-    labels = data / "canary" / "mg_labels.tsv"
-    if not labels.exists():
-        print(json.dumps({"canary": "INCONCLUSIVE", "reason": "MG manual labels absent",
-                          "template": str(data / "canary" / "mg_labels_template.tsv")}, indent=2))
-        return 2
-    gold = {}
-    with open(labels, encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            gold[r["slp1"]] = r
-    bykey = {r["slp1"]: r for r in rows if r["split"] == "canary"}
-    agree, total = 0, 0
-    for m in MODELS:
-        for key, row in bykey.items():
-            if key not in gen[m]:
-                continue
-            s = score_one(row, gen[m][key], inv_norm)
-            pred = {"gloss_match": int(s["gloss_token_f1"] >= 0.15),
-                    "examples_match": int(s["example_recall"] >= 0.34),
-                    "citations_match": int(s["citation_gold_match"] > 0)}
-            lab = gold.get(key, {})
-            for k, v in pred.items():
-                if k in lab:
-                    total += 1
-                    agree += int(int(lab[k]) == v)
-    if total < 30:
-        print(json.dumps({"canary": "INCONCLUSIVE", "reason": "fewer than 30 labeled decisions", "total": total}, indent=2))
-        return 2
-    rate = agree / total
-    verdict = "PASS" if rate >= 0.8 else "FAIL"
-    print(json.dumps({"canary": verdict, "agreement": round(rate, 4), "agree": agree, "total": total}, indent=2))
-    return 0 if verdict == "PASS" else 1
+    return out, paired
 
 
 def main():
@@ -393,15 +431,17 @@ def main():
     ap.add_argument("--data", default="data/eval/articlegen")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--canary", action="store_true")
+    ap.add_argument("--allow-drift", action="store_true", help="skip fail-closed input SHA-256 check")
     args = ap.parse_args()
     data = Path(args.data)
+    verify_frozen_inputs(data, allow_drift=args.allow_drift)
     rows = read_sample(data)
     inv_norm = {phrase(x) for x in json.loads((data / "citation_inventory.json").read_text(encoding="utf-8"))}
     gen, parse_fail, recoveries = assemble(data, rows)
     if args.self_test:
-        raise SystemExit(self_test(data, rows, inv_norm))
+        raise SystemExit(self_test(data, rows, inv_norm, score_one=score_one, taxonomy=taxonomy, to_iast=to_iast))
     if args.canary:
-        raise SystemExit(canary_check(data, rows, inv_norm, gen))
+        raise SystemExit(canary_check(data, rows, inv_norm, gen, models=MODELS, score_one=score_one, cohen_kappa=cohen_kappa))
     scored = {m: [score_one(r, gen[m][r["slp1"]], inv_norm) for r in rows if r["slp1"] in gen[m]] for m in MODELS}
     missing = {m: [r["slp1"] for r in rows if r["slp1"] not in gen[m]] for m in MODELS}
     for m in MODELS:
@@ -413,7 +453,7 @@ def main():
     for m in MODELS:
         for key in missing[m]:
             tax.append((m, key, "response_parse_failure", "no JSON object for this headword"))
-    agg = aggregate(scored, parse_fail, rows)
+    agg, paired = aggregate(scored, parse_fail, rows)
     # Persist normalised, canonical-key generations for downstream consumers.
     for m in MODELS:
         with open(data / f"gen_{m}.jsonl", "w", encoding="utf-8") as f:
@@ -423,7 +463,7 @@ def main():
     extra = {"input_sha256": {"sample": sha(data / "sample.tsv"),
                               "citation_inventory": sha(data / "citation_inventory.json")},
              "missing": missing, "key_recoveries": recoveries}
-    summary = write_outputs(data, rows, scored, tax, agg, extra)
+    summary = write_outputs(data, rows, scored, tax, agg, paired, extra, MODELS, SHORT)
     print(f"PASS: {agg['glm']['n_main']} items/model scored; taxonomy instances {summary['taxonomy_examples']}")
     print(f"canary: {summary['canary']}")
 
