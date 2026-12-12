@@ -23,6 +23,7 @@ def _copy_tables(
     tables: set[str],
     *,
     present: set[str],
+    views: set[str] = frozenset(),
 ) -> list[str]:
     """Create `dest_path` with a subset of `src` tables. Returns copied names."""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,6 +63,15 @@ def _copy_tables(
             ):
                 dest.execute(idx_sql)
             copied.append(table)
+        # Views travel after their base tables (e.g. the `inflections` read
+        # view over `inflections_cells` + `inflection_dim_*`).
+        for view in sorted(views):
+            row = src.execute(
+                "SELECT sql FROM sqlite_master WHERE type='view' AND name=?",
+                (view,),
+            ).fetchone()
+            if row and row[0]:
+                dest.execute(row[0])
         dest.commit()
         return copied
     finally:
@@ -106,7 +116,11 @@ def split_monolith_to_facade(
         result = {
             "core": _copy_tables(src, Path(core_out), set(CORE_TABLES), present=present),
             "inflections": _copy_tables(
-                src, Path(inflections_out), set(INFLECTIONS_TABLES), present=present
+                src,
+                Path(inflections_out),
+                set(INFLECTIONS_TABLES),
+                present=present,
+                views={"inflections"},
             ),
             "layers": _copy_tables(
                 src, Path(layers_out), set(LAYERS_TABLES), present=present

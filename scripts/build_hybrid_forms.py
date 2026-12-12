@@ -73,6 +73,8 @@ from compare_vidyut_cologne import (
 )
 from vidyut.prakriya import Vyakarana, Pratipadika
 
+from inflection_codec import InflectionCodec
+
 CASES = ["nom", "acc", "instr", "dat", "abl", "gen", "loc", "voc"]
 NUMBERS = ["sg", "du", "pl"]
 
@@ -82,11 +84,13 @@ HYBRID_SOURCES = ("hybrid-natva-fix", "vidyut-gap-fill")
 def reset_prior_hybrid(con: sqlite3.Connection) -> tuple[int, int]:
     """Make the pass idempotent: drop this script's own prior rows and clear
     every disputed flag, so a re-run reflects the current engine exactly."""
+    codec = InflectionCodec(con)
+    src_ids = [codec.id("source", s) for s in HYBRID_SOURCES]
     n_rows = con.execute(
-        "DELETE FROM inflections WHERE source IN (?, ?)", HYBRID_SOURCES
+        "DELETE FROM inflections_cells WHERE source IN (?, ?)", src_ids
     ).rowcount
     n_flags = con.execute(
-        "UPDATE inflections SET disputed=0 WHERE disputed=1"
+        "UPDATE inflections_cells SET disputed=0 WHERE disputed=1"
     ).rowcount
     con.commit()
     return n_rows, n_flags
@@ -212,23 +216,26 @@ def build_hybrid_forms(con: sqlite3.Connection, limit: int = 0,
                   f"disp={stats['disputed_cells']})")
 
     # ---- apply mutations ---------------------------------------------------
-    con.executemany(
-        "INSERT OR IGNORE INTO inflections "
-        "(form_slp1, lemma_slp1, model, gender, gcase, number, refs, source, disputed) "
-        "VALUES (?,?,?,?,?,?,?,'hybrid-natva-fix',0)",
-        natva_rows,
+    codec = InflectionCodec(con)
+    codec.insert(
+        ("form_slp1", "lemma_slp1", "model", "gender", "gcase", "number", "refs",
+         "source", "disputed"),
+        (row + ("hybrid-natva-fix", 0) for row in natva_rows),
+    )
+    codec.insert(
+        ("form_slp1", "lemma_slp1", "model", "gender", "gcase", "number", "refs",
+         "source", "disputed"),
+        (row + ("vidyut-gap-fill", 0) for row in gapfill_rows),
     )
     con.executemany(
-        "INSERT OR IGNORE INTO inflections "
-        "(form_slp1, lemma_slp1, model, gender, gcase, number, refs, source, disputed) "
-        "VALUES (?,?,?,?,?,?,?,'vidyut-gap-fill',0)",
-        gapfill_rows,
-    )
-    con.executemany(
-        "UPDATE inflections SET disputed=1 "
+        "UPDATE inflections_cells SET disputed=1 "
         "WHERE lemma_slp1=? AND model=? AND gcase=? AND number=? "
-        "AND person IS NULL AND source='cologne_mwinflect'",
-        disputed_cells,
+        "AND person IS NULL AND source=?",
+        [
+            (lemma, codec.id("model", model), codec.id("gcase", gcase),
+             codec.id("number", number), codec.id("source", "cologne_mwinflect"))
+            for lemma, model, gcase, number in disputed_cells
+        ],
     )
     con.commit()
 
