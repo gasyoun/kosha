@@ -175,7 +175,10 @@ CREATE TABLE IF NOT EXISTS inflections (
     disputed INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (form_slp1, lemma_slp1, model, gcase, number, person, tense, voice)
 );
-CREATE INDEX IF NOT EXISTS inflections_form ON inflections(form_slp1);
+-- No standalone index on form_slp1: it is the PK's leading column, so the
+-- autoindex already serves equality/range/order on it (EXPLAIN QUERY PLAN on
+-- the reverse-lookup query picks sqlite_autoindex_inflections_1, never a
+-- separate index). The duplicate cost 159 MB on the 1.6 GiB production DB.
 CREATE INDEX IF NOT EXISTS inflections_lemma ON inflections(lemma_slp1);
 
 -- P4 Wave K2a (H181): stem-normalization bridge. `inflections` (Cologne,
