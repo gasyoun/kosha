@@ -2200,7 +2200,7 @@
         }
       ],
       "notes": "H900 roadmap Phase 2, broadened by H901 Phase 2b (14-07-2026, 17 texts), then H1492 Phase 2c (24-07-2026, +24 sastra/commentary texts → 41). Public/MIT pedagogy layer, credit Dr. Marcis Gasuns; source DCS is CC BY-SA 4.0 (Oliver Hellwig / DCS). Texts swept (difficulty order): Hitopadesa, Vetalapancavimsatika, Sukasaptati, Amarusataka, Astavakragita, Gitagovinda, Kathasaritsagara, Buddhacarita, Kumarasambhava, Kiratarjuniya, Meghaduta, Dasakumaracarita, Bharatamanjari, Satakatraya, Bhallatasataka, Ramayana, Mahabharata (full); H1492 sastra/commentary: Yogasutra, Yogasutrabhasya, Nyayasutra, Nyayabhasya, Samkhyakarika, Samkhyatattvakaumudi, Vaisesikasutra, Mimamsasutrabhasya, Tarkasamgraha, Sarvadarsanasamgraha, Manusmrti, Yajnavalkyasmrti, Arthasastra, Kamasutra, Astadhyayi, Kasikavrtti, Nirukta, Amarakosa, Natyasastra, Kavyadarsa, Carakasamhita, Susrutasamhita, Abhidharmakosabhasya, Prasannapada. Curated pedagogical core — deliberately skips the rasaśāstra / āyurveda-dīpikā flood in dcs-conllu. Per-text tables also shipped as data/sandhi/<id>_sandhi.tsv. Counts: 17→41 texts, 580,230→707,936 events, 9,840→13,012 rules; top-N-for-80% 83→82 (stable). Extends the Gita-only gita-sandhi dataset corpus-wide.",
-      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/data-v0.2.0-batch.meta.md",
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/corpus-sandhi.meta.md",
       "regen_checked": "2026-09-04 (H4046: FAIL)",
       "consumer_candidates": [
         {
