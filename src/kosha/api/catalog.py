@@ -16,6 +16,7 @@ itself already carries one.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -47,14 +48,48 @@ def default_manifest_path() -> Path:
     return ROOT / "data" / "manifest" / "datasets.json"
 
 
+#: Eager fallback for the lazy manifest surface (H8878 / E037): set this to
+#: any non-empty value other than "0"/"false" to restore one full read+parse
+#: per call (the pre-P3 behaviour).
+NO_CACHE_ENV = "KOSHA_CATALOG_NO_CACHE"
+
+#: Process-local manifest cache: resolved path -> (mtime_ns, size, parsed).
+#: The catalog is read-only, so the cached dict is returned as-is and callers
+#: must not mutate it. Keyed on mtime_ns+size so a rewritten manifest reloads.
+_CACHE: dict[Path, tuple[int, int, dict[str, Any]]] = {}
+
+
+def _cache_disabled() -> bool:
+    value = os.environ.get(NO_CACHE_ENV, "")
+    return value not in {"", "0", "false", "False"}
+
+
+def clear_manifest_cache() -> None:
+    """Drop the process-local manifest cache (tests, explicit reloads)."""
+    _CACHE.clear()
+
+
 def load_manifest(path: Path | None = None) -> dict[str, Any]:
-    """Load the canonical datasets manifest. Fail loud on a missing/broken file."""
-    manifest_path = path if path is not None else default_manifest_path()
+    """Load the canonical datasets manifest. Fail loud on a missing/broken file.
+
+    Lazy surface (P3): the first call in a process pays the read+parse; later
+    calls return the parsed dict while the file's mtime_ns and size are
+    unchanged. Trigger: first catalog request. Eager fallback:
+    ``KOSHA_CATALOG_NO_CACHE=1``.
+    """
+    manifest_path = (path if path is not None else default_manifest_path()).resolve()
     if not manifest_path.is_file():
         raise FileNotFoundError(f"datasets manifest not found: {manifest_path}")
+    stat = manifest_path.stat()
+    if not _cache_disabled():
+        cached = _CACHE.get(manifest_path)
+        if cached is not None and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
+            return cached[2]
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or not isinstance(data.get("datasets"), list):
         raise ValueError(f"datasets manifest is not a catalog object: {manifest_path}")
+    if not _cache_disabled():
+        _CACHE[manifest_path] = (stat.st_mtime_ns, stat.st_size, data)
     return data
 
 
