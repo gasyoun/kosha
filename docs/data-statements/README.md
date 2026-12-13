@@ -1,6 +1,6 @@
 # Data statements — kosha public-tier datasets
 
-_Created: 11-07-2026 · Last updated: 12-12-2026_
+_Created: 11-07-2026 · Last updated: 13-12-2026_
 
 One data statement (Bender & Friedman 2018 data-statement / Gebru et al. 2021
 datasheet form, extended with the org metadoc-v2 fields: intended use & known
@@ -40,6 +40,16 @@ The remaining `data-v0.2.0` rows still share the batch statement [data-v0.2.0-ba
 | Aṣṭādhyāyī sūtra-coverage / dark-class map | 3,983 | [paninian-sutra-coverage-map.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/paninian-sutra-coverage-map.meta.md) |
 
 Also shipped in the same cut (secondary assets): derivation_chains.tsv, panini_ambiguity_by_sutra.tsv, sutra_fire_set.tsv, build reports under data/concordance/.
+
+## Queued for the next data release (`data-v0.6.0`)
+
+The two rows that blocked the `data-v0.6.0` cut (H3788 §5 residual 1) now carry a
+statement and a `release_asset`, so the release gate has something to check:
+
+| Dataset | Rows | Statement |
+|---|---|---|
+| PWG per-sense attestation window | 53,003 | [pwg-sense-attestation-window.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md) |
+| kosha combined mastery schedule | 35,517 | [kosha-mastery-schedule.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/kosha-mastery-schedule.meta.md) |
 
 ## Out of scope this pass (queued backlog)
 

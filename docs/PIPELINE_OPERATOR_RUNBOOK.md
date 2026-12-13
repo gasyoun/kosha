@@ -1,6 +1,6 @@
 # kosha — pipeline operator runbook
 
-_Created: 10-07-2026 · Last updated: 31-07-2026_
+_Created: 10-07-2026 · Last updated: 13-12-2026_
 
 The one document that says what to run, in what order, how to know each stage
 worked, and what breaking looks like — for the whole chain: **DB build → API →
@@ -242,8 +242,16 @@ When cutting a **data release** (`data-vX.Y.Z`):
 ```sh
 python scripts/archive_senses.py                       # freeze senses → data/releases/<version>/senses.sqlite
 python scripts/build_crosswalk.py                      # old→new sense_crosswalk audit trail
+python scripts/freeze_release_manifest.py freeze --tag data-vX.Y.Z \
+    --out data/manifest/frozen/data-vX.Y.Z.datasets.json   # the release's datasets.json asset
+python scripts/freeze_release_manifest.py gate --tag data-vX.Y.Z   # GO/NO-GO: refuses a stale frozen manifest or a row without release_asset/data_statement
 python scripts/update_manifest.py refresh              # re-stat manifest rows (mechanical, safe unattended)
 ```
+
+The `gate` step is fail-closed and is re-run by CI on the tag push
+(`Data release gate` workflow) against the tagged commit itself: a release
+whose frozen manifest no longer matches its manifest, or whose released rows
+lack `release_asset`/`data_statement`, is refused.
 
 The archive is gitignored and ships as a **GitHub release asset** — that asset
 URL is what `app/cite.py` embeds in citations, so a missing upload breaks the

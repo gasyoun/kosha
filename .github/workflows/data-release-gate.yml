@@ -1,0 +1,39 @@
+name: Data release gate
+
+# W2 residual 3 (H3788 §5): a data release must not ship a STALE frozen
+# manifest. `data/manifest/frozen/<tag>.datasets.json` is uploaded as the
+# release's own `datasets.json` asset, so if it no longer matches the manifest
+# at the tagged commit, the published manifest describes rows the release does
+# not contain (the data-v0.5.0 defect: a 5-row 0.1.0 file against 114 rows).
+#
+# Why a tag trigger and not a PR check: `check`/`gate` compare the frozen file
+# against the manifest of the tree they run in, and post-release manifest edits
+# make every old frozen file drift by design. The tagged commit is the only tree
+# where the comparison is meaningful, so the job runs on the tag itself.
+#
+# Same gate as the manual step in docs/PIPELINE_OPERATOR_RUNBOOK.md §5.
+
+on:
+  push:
+    tags: ['data-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Data release tag to gate (e.g. data-v0.6.0)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  frozen-manifest:
+    name: Frozen manifest matches the tagged manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Gate
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: python3 scripts/freeze_release_manifest.py gate --tag "$TAG"
