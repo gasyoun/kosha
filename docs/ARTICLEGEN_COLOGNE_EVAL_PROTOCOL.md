@@ -1,6 +1,6 @@
 # Article generation against Cologne gold — protocol and results
 
-_Created: 18-11-2026 · Last updated: 18-11-2026_
+_Created: 18-11-2026 · Last updated: 03-12-2026_
 
 **What this is.** Executes H6253 (OxAlpha-titled; run by Hy4 flash Free,
 `opencode-go/hy4-flash-free`, provenance per H3688): generate full dictionary
@@ -47,9 +47,11 @@ from corpus evidence alone.
 
 ## Metrics (deterministic, no paid judge)
 
-- **Gloss token F1 / char-3 F1** — set overlap with the frozen Cologne gloss,
+- **Gloss token F1 / char-3 F1 / chrF2** — set overlap with the frozen Cologne gloss,
   after SLP1→IAST transliteration of the gold side (the generated side is IAST)
-  and Unicode case/diacritic folding. Comparing the two raw scripts would score
+  and Unicode case/diacritic folding (`gloss_token_f1`, `gloss_chr3_f1`), plus
+  pure-Python sentence **chrF2** (`gloss_chrf2`, character n-gram orders 1–6,
+  whitespace-stripped, β=2, 0–1 scale). Comparing raw scripts would score
   a representation mismatch, not reproduction.
 - **Example F1 / recall** — near-exact reproduction: char-3 F1 ≥ 0.5 against a
   Cologne `<s>` example after the same script normalisation (an em-dash-split
@@ -57,11 +59,20 @@ from corpus evidence alone.
 - **Citation attestation** — share of generated abbreviations found in the
   Cologne MW `<ls>` inventory (38,672 unique abbreviations); a citation outside
   it is `unattested_citation`.
-- **Citation gold-entry match** — share found in *this headword's* entry;
-  corpus-attested but entry-absent citations are `citation_not_in_entry`.
+- **Citation gold-entry precision / recall / F1 / F0.5** — `citation_gold_match`
+  (precision against *this headword's* gold `<ls>` set), paired with
+  `citation_gold_recall`, `citation_gold_f1`, and `citation_gold_f05` (β=0.5
+  weights precision 2× over recall because fabricating a wrong citation is
+  worse than omitting a rare one). Corpus-attested but entry-absent citations
+  are `citation_not_in_entry`.
 - **Root–headword ok** — heuristic: normalised inferred root shares a 3-char
   window with the IAST headword; failure is `root_headword_mismatch`, listed as
   a candidate, not a proven error.
+- **Harm rates & paired significance** — per-model hallucination rates with
+  explicit denominators (`total_generated_examples`, `total_generated_citations`,
+  `n_main`), deterministic 95% percentile bootstrap CIs (`n_boot=2000`, `seed=6253`),
+  and paired two-sided sign-flip permutation p-values (`glm − deepseek`).
+  Results table: [data/eval/articlegen/REPORT.md](../data/eval/articlegen/REPORT.md).
 
 ## Hallucination taxonomy
 
@@ -86,8 +97,9 @@ python3 scripts/articlegen_build.py \
   --mw ../csl-orig/v02/mw/mw.txt --out data/eval/articlegen
 # generation: opencode run -m <model> --auto "$(cat prompts/batch_NN.txt)" > raw/<arm>_batch_NN.txt
 python3 scripts/articlegen_score.py --self-test   # positive control vs mutated negative
-python3 scripts/articlegen_score.py               # tables + taxonomy
+python3 scripts/articlegen_score.py               # tables + taxonomy + bootstrap CIs
 python3 scripts/articlegen_score.py --canary      # MG labels required
+python3 -m pytest tests/test_articlegen_score.py  # unit + summary invariant tests
 ```
 
 ## Premortem (landing to guarded kosha main)

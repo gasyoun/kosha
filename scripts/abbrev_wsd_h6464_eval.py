@@ -36,6 +36,9 @@ import zlib
 from html import unescape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from _eval_metrics import bootstrap_ci as _shared_bootstrap_ci  # noqa: E402
+from _eval_metrics import paired_comparison as _shared_paired_comparison  # noqa: E402
 OUT_DIR = os.path.join(HERE, "..", "data", "eval", "abbrev_wsd_h6464")
 CENSUS_PATH = os.path.join(
     os.path.expanduser("~"), "Documents", "GitHub", "csl-atlas", "data", "abbrev", "abbrev_census.json")
@@ -352,6 +355,31 @@ def prf(preds, golds):
     return {"per_sense": per, "macro_f1": macro}
 
 
+def _bootstrap_ci(vals, n_boot=2000, seed=6464):
+    return _shared_bootstrap_ci(vals, n_boot=n_boot, seed=seed, digits=4)
+
+
+def _paired_comparison(vals_a, vals_b, n_boot=2000, seed=6464):
+    return _shared_paired_comparison(
+        vals_a, vals_b, n_boot=n_boot, seed=seed, digits=4,
+        delta_key="delta_vs_mfs", p_key="bootstrap_p_two_sided",
+    )
+
+
+def _bootstrap_macro_f1_ci(preds, golds, n_boot=2000, seed=6464):
+    pairs = [(p, g) for p, g in zip(preds, golds) if p is not None]
+    n = len(pairs)
+    if n == 0:
+        return [0.0, 0.0]
+    rng = random.Random(seed)
+    vals = []
+    for _ in range(n_boot):
+        sample = [pairs[rng.randrange(n)] for _ in range(n)]
+        vals.append(prf([x[0] for x in sample], [x[1] for x in sample])["macro_f1"])
+    vals.sort()
+    return [round(vals[int(0.025 * n_boot)], 4), round(vals[min(n_boot - 1, int(0.975 * n_boot))], 4)]
+
+
 def cmd_score(args, out_path=None):
     out_path = out_path or SCORES_OUT
     items = [json.loads(l) for l in open(ITEMS_OUT, encoding="utf-8")]
@@ -427,22 +455,28 @@ def cmd_score(args, out_path=None):
                                "legends": len({it["label"] for it in test})},
               "arms": {}}
     for name, preds in arms.items():
-        acc = sum(1 for p, g in zip(preds, golds) if p == g)
+        acc_vec = [1.0 if p == g else 0.0 for p, g in zip(preds, golds)]
+        acc = sum(acc_vec)
         scores["arms"][name] = {
             "n_scored": sum(1 for p in preds if p is not None),
             "n_skipped_parse": sum(1 for p in preds if p is None),
             "accuracy": round(acc / len(test), 4) if test else 0.0,
+            "accuracy_ci95": _bootstrap_ci(acc_vec),
+            "macro_f1_ci95": _bootstrap_macro_f1_ci(preds, golds),
             "prf": prf([p for p in preds if p is not None],
                        [g for p, g in zip(preds, golds) if p is not None]),
         }
+    mfs_vec = [1.0 if p == g else 0.0 for p, g in zip(arms["mfs"], golds)]
     for name in ("llm", "majority", "floor"):
         b = sum(1 for p, m, g in zip(arms[name], arms["mfs"], golds)
                 if p == g and m != g)
         c = sum(1 for p, m, g in zip(arms[name], arms["mfs"], golds)
                 if p != g and m == g)
+        arm_vec = [1.0 if p == g else 0.0 for p, g in zip(arms[name], golds)]
         scores["arms"][name]["mcnemar_vs_mfs"] = {
             "arm_right_mfs_wrong": b, "arm_wrong_mfs_right": c,
-            "p_exact_two_sided": round(mcnemar_exact(b, c), 6)}
+            "p_exact_two_sided": round(mcnemar_exact(b, c), 6),
+            **_paired_comparison(arm_vec, mfs_vec)}
     scores["arms"]["mfs"]["note"] = "reference arm; McNemar reported for the others vs MFS"
     json.dump(scores, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
 

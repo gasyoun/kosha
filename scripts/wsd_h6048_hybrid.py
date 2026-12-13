@@ -237,6 +237,17 @@ def rebuild_train(dcs_path: str) -> dict[str, collections.Counter]:
     return train
 
 
+def gold_sets_by_item(dcs_path: str) -> dict[str, set[str]]:
+    """Any-match gold sense sets per frozen item id (all m_wordsem labels mapped)."""
+    wnmw = load_wn_mw_resolved(WN_MW_MAP)
+    lid2slp = load_lemma_map(dcs_path)
+    _, test, _, _, _ = scan_join(dcs_path, wnmw, lid2slp, None)
+    return {
+        f"{t['sentence_id']}|{t['lemma_slp1']}": set(t.get("gold_set") or [t["gold"]])
+        for t in test.values()
+    }
+
+
 def item_features(train: dict, it: dict) -> dict:
     """Routing features from TRAIN-fold counters only (no gold)."""
     cnt = train.get(it["lemma_slp1"], collections.Counter())
@@ -268,7 +279,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
     )
     import zlib
 
-    from wsd_core import primary_synset
+    from wsd_core import mapped_gold_senses, primary_synset
 
     n = right = 0
     for sid, lid, ws in dcs.execute(q):
@@ -278,6 +289,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
         m = wnmw.get((primary_synset(ws), slp))
         if not m:
             continue
+        gold_set = set(mapped_gold_senses(ws, slp, wnmw)) | {m["sense_id"]}
         if (zlib.crc32(str(sid).encode()) % 5) == 0:
             continue  # test fold — never touched here
         cnt = train[slp]
@@ -286,7 +298,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
         pred = cnt.most_common(1)[0][0] if sum(cnt.values()) > 0 else None
         cnt[gold] += 1
         n += 1
-        ok = pred == gold
+        ok = pred in gold_set
         right += ok
         feat = item_features(train, {"lemma_slp1": slp})
         bg = bins_gap["<0.20" if routed_gap(feat) else ">=0.20"]
@@ -451,6 +463,7 @@ def compute_scores(items: list[dict], res: dict[str, dict], try_no: int = 1,
                    tail_tag: str | None = None, tail_model: str = "") -> dict:
     dcs_path = resolve_dcs()
     train = rebuild_train(dcs_path)
+    gold_sets = gold_sets_by_item(dcs_path)
     tail_res = load_tail(tail_tag) if tail_tag else {}
 
     n = llm_ok = mfs_ok = hyb_ok = n_routed = 0
@@ -463,17 +476,18 @@ def compute_scores(items: list[dict], res: dict[str, dict], try_no: int = 1,
         n += 1
         floor_sum += 1.0 / k
         gold = it["gold"]
+        gold_set = gold_sets.get(it["_id"], {gold})
         cand_ids = [x["sense_id"] for x in it["candidates"]]
 
         r = res.get(it["_id"])
         llm_pick = cand_ids[r["pick"] - 1] if r and r.get("ok") else None
-        llm_right = llm_pick == gold
+        llm_right = llm_pick in gold_set
 
         mfs_pred = None
         cnt = train.get(it["lemma_slp1"])
         if cnt:
             mfs_pred = cnt.most_common(1)[0][0]
-        mfs_right = mfs_pred == gold
+        mfs_right = mfs_pred in gold_set
 
         feat = item_features(train, it)
         to_llm = routed(feat)
@@ -486,7 +500,7 @@ def compute_scores(items: list[dict], res: dict[str, dict], try_no: int = 1,
         else:
             hybrid_pick = llm_pick if to_llm else mfs_pred
             hybrid_source = "llm" if to_llm else "mfs"
-        hybrid_right = hybrid_pick == gold
+        hybrid_right = hybrid_pick in gold_set
 
         llm_ok += llm_right
         mfs_ok += mfs_right
@@ -501,7 +515,7 @@ def compute_scores(items: list[dict], res: dict[str, dict], try_no: int = 1,
             c_hm += 1
         per.append({
             "sentence_id": it["sentence_id"], "lemma_slp1": it["lemma_slp1"],
-            "gold": gold, "k": k, **feat, "routed": int(to_llm),
+            "gold": gold, "gold_set": ";".join(sorted(gold_set)), "k": k, **feat, "routed": int(to_llm),
             "llm_pick": llm_pick, "llm_right": int(llm_right),
             "mfs_pred": mfs_pred, "mfs_right": int(mfs_right),
             "hybrid_pick": hybrid_pick, "hybrid_right": int(hybrid_right),
@@ -516,6 +530,7 @@ def compute_scores(items: list[dict], res: dict[str, dict], try_no: int = 1,
             bh = ch = 0
             for it in items:
                 gold = it["gold"]
+                gold_set = gold_sets.get(it["_id"], {gold})
                 cand_ids = [x["sense_id"] for x in it["candidates"]]
                 r = res.get(it["_id"])
                 llm_pick = cand_ids[r["pick"] - 1] if r and r.get("ok") else None
@@ -525,12 +540,12 @@ def compute_scores(items: list[dict], res: dict[str, dict], try_no: int = 1,
                 to_llm = f["gap"] < dg or f["n_train"] < mt
                 pick = llm_pick if to_llm else mfs_pred
                 nr += to_llm
-                hy += pick == gold
-                lm += llm_pick == gold
-                mr += mfs_pred == gold
-                if pick == gold and mfs_pred != gold:
+                hy += pick in gold_set
+                lm += llm_pick in gold_set
+                mr += mfs_pred in gold_set
+                if pick in gold_set and mfs_pred not in gold_set:
                     bh += 1
-                elif pick != gold and mfs_pred == gold:
+                elif pick not in gold_set and mfs_pred in gold_set:
                     ch += 1
             sweep.append({
                 "delta_gap": dg, "min_train": mt, "n_routed": nr,

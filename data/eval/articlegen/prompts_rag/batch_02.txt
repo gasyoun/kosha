@@ -1,0 +1,19 @@
+You are a Sanskrit lexicographer. For EVERY headword listed below, write one grounded dictionary article using ONLY your knowledge and the retrieved DCS/dhātu context below.
+Grounding rules:
+- Only include citations you are certain are attested for this headword; prefer [] over guessing.
+- Any citation must be a valid Cologne abbreviation (e.g. RV., AV., TS., VS., ŚBr., ChUp., BṛĀrUp., MBh., R., Hariv., Pur., BhP.).
+- Prefer an attested DhatuRoot candidate from the context when applicable.
+Output STRICT JSONL: exactly one JSON object per headword, in the given order, with no markdown fences.
+Keys: "slp1", "gloss" (semicolon-separated English glosses), "examples" (0-3 IAST phrases), "citations" (0-3 abbreviations), "root" (IAST root prefixed with √).
+
+HEADWORDS WITH RETRIEVED CONTEXT:
+- slp1=indradru | iast=indradru | gender=m | dcs=(count=1, rank=47379, pos=m, eras=4700:1,Epic:1) | dhatu=[√dru (class 9; forms: drutaṃ:132; drute:120; dravati:116); √ru (class 1; forms: rauti:10; rurāva:9; ruvanti:6); √idi~ (Cologne crosswalk)]
+- slp1=SamaTavipaSyanAvihArin | iast=śamathavipaśyanāvihārin | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√śam (class 9; forms: śānta:245; śāmyati:101; śāntaḥ:98)]
+- slp1=pracaRqavadana | iast=pracaṇḍavadana | gender=- | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=sUryavaktra | iast=sūryavaktra | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√sū (class 6; forms: suṣuve:84; asūta:61; sūte:51)]
+- slp1=krIqanaka | iast=krīḍanaka | gender=fmn | dcs=(count=36, rank=8940, pos=mn, eras=Epic:25,4700:19,Classic:11) | dhatu=[√krīḍ (class 1; forms: krīḍate:56; krīḍati:48; krīḍan:43); √krī (class 1; forms: krīṇāti:71; krītvā:50; krīte:23)]
+- slp1=caturyuj | iast=caturyuj | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√yuj (class 1; forms: yuktam:757; yuktaḥ:722; yuktaṃ:425); √cat (class 1; forms: cattāya:5; cattā:2; catto:1)]
+- slp1=vrIhivApa | iast=vrīhivāpa | gender=n | dcs=(unattested in DCS lemma_frequency) | dhatu=[none matched]
+- slp1=luptopamAna | iast=luptopamāna | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√lup (class 6; forms: lupta:43; lupyate:19; lupyeta:10)]
+- slp1=prArabDa | iast=prārabdha | gender=fmn | dcs=(unattested in DCS lemma_frequency) | dhatu=[√prā (class 2; forms: aprāḥ:9; paprau:9; aprā:5)]
+- slp1=dantaSARa | iast=dantaśāṇa | gender=m | dcs=(unattested in DCS lemma_frequency) | dhatu=[√dan (class 1; forms: dano:1)]
