@@ -34,8 +34,6 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-import requests
-
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
@@ -78,6 +76,8 @@ def transient(code):
 
 
 def deepseek(user, model="deepseek-chat", system=SYS):
+    import requests  # lazy: HTTP-only dependency, matches compare_sandhi_methods.py / build_subhashita_pack.py
+
     body = {"model": model, "temperature": 0,
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}]}
