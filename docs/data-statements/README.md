@@ -41,15 +41,28 @@ The remaining `data-v0.2.0` rows still share the batch statement [data-v0.2.0-ba
 
 Also shipped in the same cut (secondary assets): derivation_chains.tsv, panini_ambiguity_by_sutra.tsv, sutra_fire_set.tsv, build reports under data/concordance/.
 
-## Queued for the next data release (`data-v0.6.0`)
+## Covered (release `data-v0.6.0`, cut 13-12-2026)
 
-The two rows that blocked the `data-v0.6.0` cut (H3788 §5 residual 1) now carry a
-statement and a `release_asset`, so the release gate has something to check:
+The `data-v0.6.0` cut ships 15 datasets carrying a frozen manifest. Seven new
+statements were authored in this wave — the two rows that blocked the cut
+(H3788 §5) and five more that had none:
 
 | Dataset | Rows | Statement |
 |---|---|---|
 | PWG per-sense attestation window | 53,003 | [pwg-sense-attestation-window.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md) |
 | kosha combined mastery schedule | 35,517 | [kosha-mastery-schedule.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/kosha-mastery-schedule.meta.md) |
+| PWG work dating table | 45 works | [pwg-work-dating-table.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-work-dating-table.meta.md) |
+| DCS prefixed-verb decomposition | 6,425 | [dcs-upasarga-prefixus.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/dcs-upasarga-prefixus.meta.md) |
+| Bloomfield RV citations × Elizarenkova | 36,680 | [bloomfield-rv-x-elizarenkova-ru.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bloomfield-rv-x-elizarenkova-ru.meta.md) |
+| PW/PWG Kurzfassung cut | 200,234 | [pw-pwg-kurzfassung-cut.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pw-pwg-kurzfassung-cut.meta.md) |
+| BHS ↔ MW/PWG/DCS key2 crosswalk | 18,188 | [bhs-mw-dcs-key2-crosswalk.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md) |
+
+Every other row in the cut is covered by its own statement above or by the
+`data-v0.2.0` batch statement. **Parked, not released:**
+`sanskritgrammar-whitney-dcs-vidyut-crosswalk` — its manifest `license` is unset
+(a rights call, not a default), so the row stays `unreleased` with its fields
+filled and its statement at
+[sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md).
 
 ## Out of scope this pass (queued backlog)
 
