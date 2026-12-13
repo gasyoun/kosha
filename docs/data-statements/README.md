@@ -58,10 +58,9 @@ statements were authored in this wave — the two rows that blocked the cut
 | BHS ↔ MW/PWG/DCS key2 crosswalk | 18,188 | [bhs-mw-dcs-key2-crosswalk.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md) |
 
 Every other row in the cut is covered by its own statement above or by the
-`data-v0.2.0` batch statement. **Parked, not released:**
-`sanskritgrammar-whitney-dcs-vidyut-crosswalk` — its manifest `license` is unset
-(a rights call, not a default), so the row stays `unreleased` with its fields
-filled and its statement at
+`data-v0.2.0` batch statement. **Ships in the next data cut:**
+`sanskritgrammar-whitney-dcs-vidyut-crosswalk` — licence ruled CC BY-SA 4.0 on
+13-12-2026 (after `data-v0.6.0` was published), fields filled, statement at
 [sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md).
 
 ## Out of scope this pass (queued backlog)

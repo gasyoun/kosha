@@ -96,13 +96,15 @@ Deliverables:
 Non-goals: history/auth enablement, full RU, and full sense reconciliation.
 
 Named W2 residuals (H3788 §5): cut `data-v0.6.0` carrying a frozen manifest
-(**cut 13-12-2026**: 15 datasets, frozen manifest committed, `gate` GO; the
-`release_asset` + `data_statement` blocker for `pwg-sense-attestation-window`
-and `kosha-mastery-schedule` was cleared the same day, and the licence-unset
-`sanskritgrammar-whitney-dcs-vidyut-crosswalk` row is deliberately parked);
-renormalize the canonical checkout so it stops being a CRLF source for uploads
-(open); ~~wire `freeze_release_manifest.py check` into the release gate~~ done
-13-12-2026: the fail-closed `gate` subcommand, a tag-push CI job
+(**cut 13-12-2026**: 15 datasets, frozen manifest committed, `gate` GO and the
+tag-push CI gate green; the `release_asset` + `data_statement` blocker for
+`pwg-sense-attestation-window` and `kosha-mastery-schedule` was cleared the same
+day); renormalize the canonical checkout so it stops being a CRLF source for
+uploads (**verified clean 13-12-2026** on the Mac canonical checkout: 0 of
+62,777 tracked files carry CRLF in the worktree or index, `core.autocrlf`
+unset — nothing to renormalize; other long-lived checkouts, e.g. the MSI box,
+remain unverified); ~~wire `freeze_release_manifest.py check` into the release
+gate~~ done 13-12-2026: the fail-closed `gate` subcommand, a tag-push CI job
 (`Data release gate`) and the release-ritual step in the operator runbook.
 
 ## W3 — full sense reconciliation

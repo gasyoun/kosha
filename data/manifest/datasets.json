@@ -4252,7 +4252,8 @@
       "review_after": "2027-01-18",
       "model": null,
       "handoff": null,
-      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md"
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md",
+      "license": "CC BY-SA 4.0"
     },
     {
       "id": "nws-halle-lemmas",
