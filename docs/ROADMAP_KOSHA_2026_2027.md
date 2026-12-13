@@ -96,8 +96,10 @@ Deliverables:
 Non-goals: history/auth enablement, full RU, and full sense reconciliation.
 
 Named W2 residuals (H3788 §5): cut `data-v0.6.0` carrying a frozen manifest
-(the `release_asset` + `data_statement` blocker for `pwg-sense-attestation-window`
-and `kosha-mastery-schedule` is cleared 13-12-2026; the cut itself remains);
+(**cut 13-12-2026**: 15 datasets, frozen manifest committed, `gate` GO; the
+`release_asset` + `data_statement` blocker for `pwg-sense-attestation-window`
+and `kosha-mastery-schedule` was cleared the same day, and the licence-unset
+`sanskritgrammar-whitney-dcs-vidyut-crosswalk` row is deliberately parked);
 renormalize the canonical checkout so it stops being a CRLF source for uploads
 (open); ~~wire `freeze_release_manifest.py check` into the release gate~~ done
 13-12-2026: the fail-closed `gate` subcommand, a tag-push CI job
