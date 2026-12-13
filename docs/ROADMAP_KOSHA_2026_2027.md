@@ -1,6 +1,6 @@
 # Kosha roadmap — August 2026 to July 2027
 
-_Created: 30-07-2026 · Last updated: 02-09-2026_
+_Created: 30-07-2026 · Last updated: 13-12-2026_
 
 > **Truth-pass 02-09-2026** (H3775) — `roadmap_handoff_truth.py --check` flagged this
 > page drained but still living: **10 of 10 referenced handoffs have shipped, zero remain OPEN**.
@@ -95,11 +95,13 @@ Deliverables:
 
 Non-goals: history/auth enablement, full RU, and full sense reconciliation.
 
-Named W2 residuals (H3788 §5): cut `data-v0.6.0` carrying a frozen manifest —
-blocked on `release_asset` + `data_statement` for `pwg-sense-attestation-window`
-and `kosha-mastery-schedule`; renormalize the canonical checkout so it stops
-being a CRLF source for uploads; wire `freeze_release_manifest.py check` into
-the release gate.
+Named W2 residuals (H3788 §5): cut `data-v0.6.0` carrying a frozen manifest
+(the `release_asset` + `data_statement` blocker for `pwg-sense-attestation-window`
+and `kosha-mastery-schedule` is cleared 13-12-2026; the cut itself remains);
+renormalize the canonical checkout so it stops being a CRLF source for uploads
+(open); ~~wire `freeze_release_manifest.py check` into the release gate~~ done
+13-12-2026: the fail-closed `gate` subcommand, a tag-push CI job
+(`Data release gate`) and the release-ritual step in the operator runbook.
 
 ## W3 — full sense reconciliation
 

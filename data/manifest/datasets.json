@@ -3496,7 +3496,9 @@
       "handoff": "H3168",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "release_asset": "pwg_sense_attestation_window.jsonl",
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md"
     },
     {
       "id": "akshara-mt-benchmark-pilot",
@@ -3636,7 +3638,9 @@
       "layer_status": "active",
       "provenance_source": "path+first-commit",
       "built_at": "2026-09-01",
-      "model": null
+      "model": null,
+      "release_asset": "combined_schedule.json",
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/kosha-mastery-schedule.meta.md"
     },
     {
       "id": "cyrillic-proper-noun-slp1",

@@ -20,6 +20,14 @@ This script makes the frozen manifest a build product instead:
            against an existing frozen file. Non-zero exit on drift, so CI or a
            release gate can refuse a stale asset.
 
+  gate     The release gate itself: fail-closed GO/NO-GO for one data tag. It
+           requires the frozen file to exist and name that tag, runs the same
+           comparison as `check`, and additionally requires every public row
+           selected for the tag to carry `release_asset` and `data_statement`
+           (the two fields whose absence blocked data-v0.6.0). Wired into the
+           tag-push CI job `Data release gate` and into the release ritual in
+           docs/PIPELINE_OPERATOR_RUNBOOK.md §5.
+
 The public-tier filter is a fence, not a convenience: `tier == restricted` rows
 are rights-encumbered (LGPLLR Heritage gloss text, unpublished corpora) and a
 release asset is a publication. The script refuses to emit rather than silently
@@ -238,16 +246,14 @@ def cmd_freeze(args):
     return 0
 
 
-def cmd_check(args):
-    frozen_path = Path(args.frozen)
-    if not frozen_path.is_absolute():
-        frozen_path = REPO / frozen_path
-    if not frozen_path.is_file():
-        print("MISSING frozen manifest: {}".format(frozen_path))
-        return 1
+def compare_frozen(frozen_path, manifest, tag=None):
+    """Diff a committed frozen manifest against `manifest` for its tag.
+
+    Returns (problems, tag, n_rows); `problems` is empty when a fresh freeze
+    of `manifest` would emit exactly the frozen file.
+    """
     frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
-    manifest = json.loads(DATASETS_JSON.read_text(encoding="utf-8"))
-    tag = args.tag or frozen.get("release_tag")
+    tag = tag or frozen.get("release_tag")
     current, _crlf = build(manifest, tag)
 
     was = {r["id"]: r for r in frozen.get("datasets", [])}
@@ -266,13 +272,70 @@ def cmd_check(args):
                 continue
             if a != b:
                 problems.append("{}: {} {!r} -> {!r}".format(key, field, a, b))
+    return problems, tag, len(now)
+
+
+def cmd_check(args):
+    frozen_path = Path(args.frozen)
+    if not frozen_path.is_absolute():
+        frozen_path = REPO / frozen_path
+    if not frozen_path.is_file():
+        print("MISSING frozen manifest: {}".format(frozen_path))
+        return 1
+    manifest = json.loads(DATASETS_JSON.read_text(encoding="utf-8"))
+    problems, tag, n_rows = compare_frozen(frozen_path, manifest, args.tag)
 
     if problems:
         print("DRIFT between {} and the current manifest ({} issue(s)):".format(frozen_path.name, len(problems)))
         for p in problems:
             print("  - {}".format(p))
         return 1
-    print("OK -- {} matches the current manifest for {} ({} rows).".format(frozen_path.name, tag, len(now)))
+    print("OK -- {} matches the current manifest for {} ({} rows).".format(frozen_path.name, tag, n_rows))
+    return 0
+
+
+# The two fields whose absence blocked the data-v0.6.0 cut (H3788 §5 residual 1):
+# a public row in a release is a published asset -- it must name its asset file
+# and its data statement before the tag exists.
+REQUIRED_FOR_RELEASE = ("release_asset", "data_statement")
+
+
+def cmd_gate(args):
+    """Fail-closed GO/NO-GO for one data release tag: fresh frozen file + publishable rows."""
+    tag = args.tag
+    frozen_path = Path(args.frozen) if args.frozen else Path("data/manifest/frozen") / "{}.datasets.json".format(tag)
+    if not frozen_path.is_absolute():
+        frozen_path = REPO / frozen_path
+    manifest = json.loads(DATASETS_JSON.read_text(encoding="utf-8"))
+
+    reasons = []
+    if not frozen_path.is_file():
+        reasons.append("missing frozen manifest: {} -- run `freeze --tag {}`".format(frozen_path, tag))
+    else:
+        frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+        if frozen.get("release_tag") != tag:
+            reasons.append("frozen file names release_tag={!r}, not {!r}".format(frozen.get("release_tag"), tag))
+        problems, _tag, _n = compare_frozen(frozen_path, manifest, tag)
+        reasons.extend(problems)
+
+    selected = [r for r in manifest["datasets"] if r.get("in_release") == tag]
+    if not selected:
+        reasons.append("no manifest row carries in_release={!r} -- nothing to release".format(tag))
+    for row in selected:
+        for field in REQUIRED_FOR_RELEASE:
+            if not row.get(field):
+                reasons.append("{}: {} is missing (required for a published asset)".format(row.get("id"), field))
+
+    if reasons:
+        print("NO-GO {} -- {} problem(s):".format(tag, len(reasons)))
+        for p in reasons:
+            print("  - {}".format(p))
+        return 1
+
+    print("GO {} -- {} row(s): frozen manifest matches and every row carries {}.".format(
+        tag, len(selected), " + ".join(REQUIRED_FOR_RELEASE)))
+    for row in sorted(selected, key=lambda r: str(r.get("id"))):
+        print("  {}  {}".format(row.get("id"), row.get("release_asset")))
     return 0
 
 
@@ -300,6 +363,18 @@ def main():
     c.add_argument("--frozen", required=True)
     c.add_argument("--tag", default=None, help="defaults to the frozen file's release_tag")
     c.set_defaults(func=cmd_check)
+
+    g = sub.add_parser(
+        "gate",
+        help="fail-closed release gate: frozen manifest fresh + every released row publishable",
+    )
+    g.add_argument("--tag", required=True, help="the data release tag being cut, e.g. data-v0.6.0")
+    g.add_argument(
+        "--frozen",
+        default=None,
+        help="frozen manifest path (default data/manifest/frozen/<tag>.datasets.json)",
+    )
+    g.set_defaults(func=cmd_gate)
 
     args = ap.parse_args()
     return args.func(args)

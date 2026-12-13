@@ -137,3 +137,75 @@ def test_working_notes_are_not_carried_into_a_frozen_artifact(tmp_path, monkeypa
     assert "consumers" not in doc["datasets"][0]
     assert "rebuild" not in doc["datasets"][0]
     assert doc["datasets"][0]["sha256_source"] == "unavailable"
+
+
+def _gate_args(frozen_path, tag="data-v9.9.9"):
+    return type("A", (), {"frozen": str(frozen_path), "tag": tag})()
+
+
+def _write_manifest_and_frozen(tmp_path, monkeypatch, manifest):
+    (tmp_path / "data").mkdir(exist_ok=True)
+    for row in manifest["datasets"]:
+        (tmp_path / "data" / f"{row['id']}.tsv").write_bytes(b"x\ty\n")
+    monkeypatch.setattr(frm, "REPO", tmp_path)
+    monkeypatch.setattr(frm, "REPO_URL_TO_LOCAL", {})
+    manifest_path = tmp_path / "datasets.json"
+    with manifest_path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    monkeypatch.setattr(frm, "DATASETS_JSON", manifest_path)
+    frozen_path = tmp_path / "frozen.json"
+    doc, _ = frm.build(manifest, "data-v9.9.9")
+    with frozen_path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+    return frozen_path
+
+
+def _publishable_row(id_):
+    return _row(id_, data_statement=f"https://example.org/{id_}.meta.md")
+
+
+def test_gate_passes_a_fresh_frozen_manifest_with_publishable_rows(tmp_path, monkeypatch, capsys):
+    manifest = _manifest([_publishable_row("alpha"), _publishable_row("beta")])
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, manifest)
+
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("GO data-v9.9.9")
+    # The asset list is what the uploader needs at cut time.
+    assert "alpha.tsv" in out and "beta.tsv" in out
+
+
+def test_gate_refuses_a_row_without_a_data_statement(tmp_path, monkeypatch, capsys):
+    """The exact data-v0.6.0 blocker: a public row with no data_statement."""
+    manifest = _manifest([_publishable_row("alpha"), _row("beta")])
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, manifest)
+
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 1
+    out = capsys.readouterr().out
+    assert out.startswith("NO-GO data-v9.9.9")
+    assert "beta: data_statement is missing" in out
+
+
+def test_gate_refuses_a_missing_frozen_manifest(tmp_path, monkeypatch, capsys):
+    manifest = _manifest([_publishable_row("alpha")])
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "alpha.tsv").write_bytes(b"x\ty\n")
+    monkeypatch.setattr(frm, "REPO", tmp_path)
+    monkeypatch.setattr(frm, "REPO_URL_TO_LOCAL", {})
+    manifest_path = tmp_path / "datasets.json"
+    with manifest_path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    monkeypatch.setattr(frm, "DATASETS_JSON", manifest_path)
+
+    assert frm.cmd_gate(_gate_args(tmp_path / "absent.json")) == 1
+    assert "missing frozen manifest" in capsys.readouterr().out
+
+
+def test_gate_refuses_drift_like_check(tmp_path, monkeypatch):
+    manifest = _manifest([_publishable_row("alpha")])
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, manifest)
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 0
+
+    # The source bytes move: a frozen file cut before them must not ship.
+    (tmp_path / "data" / "alpha.tsv").write_bytes(b"x\ty\nz\tw\n")
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 1
