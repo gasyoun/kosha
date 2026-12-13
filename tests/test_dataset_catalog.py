@@ -191,3 +191,56 @@ def test_schema_stability_rejects_a_dropped_required_field(fixture_manifest):
     missing = dict(rec)
     del missing["locator"]
     assert any(key not in missing for key in RECORD_REQUIRED_KEYS)
+
+
+# ---------------------------------------------------------------------------
+# H8878 / E037 P3 — lazy manifest surface: process-local cache
+# ---------------------------------------------------------------------------
+
+
+def test_load_manifest_caches_until_the_file_changes(tmp_path, monkeypatch):
+    path = tmp_path / "datasets.json"
+    path.write_text(json.dumps({"datasets": []}), encoding="utf-8")
+    catalog.clear_manifest_cache()
+    reads = {"n": 0}
+    real_read_text = Path.read_text
+
+    def counting(self, *args, **kwargs):
+        reads["n"] += 1
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", counting)
+
+    first = load_manifest(path)
+    second = load_manifest(path)
+    assert reads["n"] == 1, "second call must be served from the cache"
+    assert first is second
+
+    path.write_text(json.dumps({"datasets": [{"id": "changed"}]}), encoding="utf-8")
+    third = load_manifest(path)
+    assert reads["n"] == 2, "a rewritten manifest must reload"
+    assert third["datasets"][0]["id"] == "changed"
+
+
+def test_load_manifest_no_cache_env_restores_eager_reads(tmp_path, monkeypatch):
+    path = tmp_path / "datasets.json"
+    path.write_text(json.dumps({"datasets": []}), encoding="utf-8")
+    catalog.clear_manifest_cache()
+    monkeypatch.setenv(catalog.NO_CACHE_ENV, "1")
+    reads = {"n": 0}
+    real_read_text = Path.read_text
+
+    def counting(self, *args, **kwargs):
+        reads["n"] += 1
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", counting)
+    load_manifest(path)
+    load_manifest(path)
+    assert reads["n"] == 2
+
+
+def test_load_manifest_still_fails_loud_on_a_missing_file(tmp_path):
+    catalog.clear_manifest_cache()
+    with pytest.raises(FileNotFoundError):
+        load_manifest(tmp_path / "absent.json")
