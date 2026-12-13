@@ -115,7 +115,10 @@ W1/W2 operations.
 
 Deliverables:
 
-- preregistered stratified human-validation sample and thresholds;
+- preregistered stratified human-validation sample and thresholds — ✅
+  preregistered 13-12-2026:
+  [PREREGISTRATION_KOSHA_SENSE_RECONCILIATION_W3.md](https://github.com/gasyoun/kosha/blob/main/docs/PREREGISTRATION_KOSHA_SENSE_RECONCILIATION_W3.md)
+  (the human vote itself remains open);
 - reuse of PWG sense loci, cross-dictionary pilot, sense frequency, DCS
   evidence, and existing text crosswalks;
 - separate mechanical, model-derived, and human-adjudicated provenance tiers;
