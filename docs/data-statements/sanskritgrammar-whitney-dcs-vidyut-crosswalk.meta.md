@@ -6,9 +6,9 @@ Data statement (Bender & Friedman 2018 / Gebru et al. 2021 datasheet form) for t
 `sanskritgrammar-whitney-dcs-vidyut-crosswalk` dataset registered in the kosha data-hub.
 Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
-**Not queued for `data-v0.6.0`**: the row's `license` field is unset and the rights call is
-open (see *License*). The fields below are filled so the row is one decision away from a
-release.
+**Not in `data-v0.6.0`**: that cut was published before the licence ruling (13-12-2026), so
+this row ships in the next data cut. Its fields are filled and its licence is now settled
+(see *License*).
 
 ## Composition & counts
 
@@ -65,11 +65,10 @@ class.
 
 ## License
 
-**Open item.** The hosting repo SanskritGrammar is MIT, but the join consumes DCS data
-(CC BY-SA 4.0) and kosha's own `dhatu_crosswalk` (CC BY-SA 4.0), so the combined table's
-rights are a real call, not a default. The manifest row's `license` is deliberately left
-unset until a human rules; the candidate conservative answer is CC BY-SA 4.0. Until then
-this row is not released.
+CC BY-SA 4.0 for this table (MG ruling 13-12-2026). The hosting repo
+[SanskritGrammar](https://github.com/gasyoun/SanskritGrammar) is MIT and the inputs are
+consumed read-only: DCS data (CC BY-SA 4.0) and kosha's own `dhatu_crosswalk` (CC BY-SA
+4.0). The ShareAlike side does not permit adding a non-commercial restriction.
 
 ## Maintenance & sunset plan
 
@@ -78,7 +77,7 @@ publishes a stable root-id registry, this crosswalk is re-keyed from it.
 
 ## Deprecation status
 
-`active` (unreleased, parked on the licence decision).
+`active` (unreleased; ships in the next data cut).
 
 ## Citation
 
