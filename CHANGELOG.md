@@ -1,4 +1,4 @@
-_Created: 02-07-2026 · Last updated: 30-11-2026_
+_Created: 02-07-2026 · Last updated: 13-12-2026_
 
 # Changelog
 
@@ -17,6 +17,167 @@ sense citations pin to `data_version`, not to repo tags.
 ## [Unreleased]
 <!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
 
+## [0.117.20] - 2026-12-13
+
+- **2026-10-06 — H6053 Zaliznyak token distribution (A55/A56 index)**
+  Added `scripts/zaliznyak_token_distribution.py` plus committed artifacts:
+  `data/zaliznyak/zaliznyak_token_distribution.tsv` (342 tokens; coverage
+  guarantee — sum = 98,639 rows), `zaliznyak_markup_anomalies.tsv` (census: 0
+  empty tokens, 0 gender contradictions, 28 `-inI` fem_fold orphans, 9 doubled
+  lex abbreviations, 53 singleton tokens, 38+28 paradigm_classes drift),
+  summary JSON, and 4 SVG charts (`docs/charts/h6053_*.svg`). Headline for the
+  A56 revision: the data-v0.4.0 deposit carries **342** tokens (manifest/paper
+  say 335); 99% checkpoint is **153** tokens (paper: 154); 50%=6 and 80%=26
+  confirmed. Source-dictionary join: mean n_dicts 4.72/15, 42% of rows in ≥5
+  dictionaries. Report:
+  docs/H6053_ZALIZNYAK_TOKEN_DISTRIBUTION_REPORT_06.10.26.md. Manifest row
+  `zaliznyak-token-distribution` + data statement added.
+- **2026-10-30 — zaliznyak-grammar-index token count repinned to the deposited data-v0.4.0 asset**
+  Manifest keying, the data statement (counts + citation) and both roadmap
+  mentions now say **342** tokens (H6053 recount of the deposited asset:
+  6,025,400 B, MD5 f659bc88); the false "identical `data-v0.1.0` content"
+  citation note is corrected — v0.1.0 froze 335 tokens, so the re-cut content is
+  not identical. NEXT_UP row 144 (owner=drain, trivial). Frozen manifest
+  `frozen/data-v0.4.0.datasets.json` intentionally left as frozen; it records
+  what the source manifest said at freeze time (01-09-2026, before the recount).
+- **2026-11-27 — manifest: two planned-wording consumer rows relabeled (H8162)**
+  Per ESTATE_CONTRADICTIONS_TRIAGE_25-09-2026 (`manifest:planned-consumer-in-live-list:*`):
+  `cyrillic-proper-noun-slp1` consumer "SamudraManthanam name glossaries" relabeled
+  to live wording ("live since 18-09-2026, PR #358 merged" — the edge is landed, the
+  queued->live bookkeeping wording left the live consumers array);
+  `amarakosa-mw-pwg-sense-crosswalk` candidate-shortlist consumer "sense-alignment
+  follow-ups (needs gold + adjudication per H1670)" moved out of `consumers` into
+  `consumer_candidates` (repo: SanskritLexicography, confidence: low) — it records no
+  landed edge. No dataset bytes changed; sizes/sha256 unaffected. Acceptance: JSON
+  parses, grep over both consumers arrays shows no planned/candidate/queued/shortlist
+  wording. NEXT_UP row (owner=drain, trivial).
+- **2026-12-03 — eval/nlp: ACL field-standard metrics uplift, CONTEXT.md, ADR 0001, and RAG prompts**
+  Added shared `scripts/_eval_metrics.py` (`fbeta`, `cohen_kappa`, `bootstrap_ci`,
+  `paired_comparison`) and uplifted four committed evaluation scripts
+  (`articlegen_score.py`, `wsd_iscls9_eval.py`, `abbrev_wsd_h6464_eval.py`,
+  `defgen_score.py`) plus their protocol docs with 95% bootstrap CIs, paired
+  sign-flip permutation tests, citation F0.5/recall, per-model hallucination
+  denominators, and fail-closed input SHA-256 verification. Added `CONTEXT.md`,
+  `docs/adr/0001-nlp-grounding-and-segmentation.md`, deterministic `zlib.crc32`
+  fold + multi-label `all_synsets()` in `scripts/wsd_core.py`, attested dhātu
+  fallback in `root_ok()`, and gold-free RAG prompt builder
+  `scripts/articlegen_rag_prompts.py`.
+  Multi-label any-match wiring (09-12-2026): added `mapped_gold_senses()` to
+  `wsd_core.py`; `wsd_iscls9_eval.py` and `wsd_h6048_hybrid.py` now score
+  LLM/MFS/hybrid picks against the full `m_wordsem` sense set instead of the
+  first synset only. Re-derived: ISCLS-9 llm `0.5500` / mfs `0.8467` (was
+  `0.5433` / `0.8433`); H6048 llm 62.7% / mfs 84.7% / hybrid 83.3%. `validate`
+  PASS on both lanes.
+  Dependency hygiene (11-12-2026): the eval/NLP scripts no longer import the
+  undeclared `indic_transliteration`; `wsd_core`, `articlegen_score` and
+  `articlegen_rag_prompts` use the canonical pinned `sanskrit_util`
+  transliteration instead (equivalence measured on 84k SLP1 and 20k IAST
+  strings). ArticleGen scores regenerated (gloss chr3/chrF2 shift ≤ 0.004,
+  paired p 0.009→0.022); WSD scores numerically unchanged; `validate` PASS on
+  both WSD lanes.
+- **2026-12-06 — H8811 receipt corrections after independent verification**
+  Follow-up to #764 (H8811), landed because the independent verifier flagged three unbacked
+  details in the receipt/exercise:
+  1. **12/13, not 13/13.** The 13-token Pages sweep was quoted from a partial check. Swept one by
+     one, `https://gasyoun.github.io/kosha/w/samaveta.html` is **404** and `git ls-tree -r
+     origin/main w/` holds no `samaveta*` page — a build-set gap, while the live host serves
+     `{sslip}/w/samaveta` **200** (16 836 B). New receipt **§5c**; the exercise now sends the
+     learner to the SSR URL for that one word.
+  2. **Fallback build label.** `build 2026-12-01` was a remembered date; Pages `Last-Modified`
+     is `Sun, 06 Dec 2026 10:09:45 GMT` after the merge-day rebuild. The label template is now
+     `build <served Last-Modified>` so it cannot drift.
+  3. **Scan page nuance.** The `akurvata` quote sits at the **p. 300/301 turn** in the digitized
+     text (the CSL metadata names the entry opening, p. 300 col. 3), not on the opening line.
+  Also recorded: independent verification by **GLM-5.3 (`zai-coding-plan`)** — 6/6 falsifiable
+  checks PASS, verdict `pass`, with the SSH-only rows marked not-re-runnable from a public
+  vantage and the app-build pin (`4248b6d19`) labelled as host-read provenance.
+  Acceptance: `python3 -m json.tool` green on the manifest; re-sweep of the doc URLs against the
+  corrected text (branded 502 and the two 404 findings are expected non-green rows). Docs only —
+  no product code, no data bytes.
+- **2026-12-06 — W1 branded acceptance receipt + Gītā 1.1 Friday exercise (H8811)**
+  Two review artifacts, no product code, no data bytes:
+  - `docs/W1_BRANDED_ACCEPTANCE_RECEIPT_H8811_06.12.26.md` — re-probed the
+    [W1 checklist](https://github.com/gasyoun/kosha/blob/main/docs/MG_LIVE_SMOKE_PACKET_W1E.md)
+    on 06-12-2026 from three vantages. Unbranded gates green (`/ready` 200,
+    `0.1.0-dev`, citation `mw.54148.1@0.1.0-dev` `resolved_from: live`, typed 404 miss,
+    all 13 verse-1.1 Pages token pages 200 with `data-version` meta). Branded route
+    **FAIL**: `samskrtam.ru/health` → 502 `kosha upstream unreachable` (external
+    vantage) while WP root is 200; on the serving box the brand-proxy vhost answers 200
+    on loopback and its `allow 192.168.200.95` list explains a 403 from any other peer.
+    Fault localised to the `.95`→`.92:8002` hop, which needs `.95` panel access.
+    Rollback recipe/identities verified present; the Part IV drill was not re-run
+    (stops the prod unit — MG only). Sign-off table left for MG.
+  - `docs/GITA_1_1_FRIDAY_EXERCISE_H8811_06.12.26.md` +
+    `docs/exercises/GITA_1_1_H8811/manifest.json` — one teacher-reviewable exercise on
+    BhG 1.1 (`akurvata`, √kṛ, 3 pl. imperfect ātmanepada) for Ivan's Friday 20:00 group
+    (session #86, 11-12-2026), in the shared item schema, with all four Q105 pins
+    (app build `4248b6d19`, data `0.1.0-dev`, locus BhG 1.1, revision `h8811.1`),
+    teacher key with accepted alternatives, a lookup time/click readout template (Q111)
+    and the Q112 version-match gate that keeps assessed submission closed.
+  Third result — a **new finding** (receipt §5b): the live sense response mints
+  `cite.resolution_url = https://gasyoun.github.io/kosha/api/v1/sense/mw.54148.1@0.1.0-dev`,
+  but Pages serves **no** `api/` tree (`/kosha/api/` is 404), and `cite.release_asset` is null
+  while the only published data release is tagged `data-v0.1.0`. The citation therefore resolves
+  **only on the production host** — the RISKS **R5** host-only shape. Durable half today = sense
+  id + version-labelled word page. Fix is not attempted here (a receipt pass); it is asked in §5b.
+  Acceptance: `python3 -m json.tool` green on the manifest; every citation in both docs
+  re-probed 06-12-2026 (statuses in the receipt §3) — 22 URLs + 2 negative controls, the only
+  non-200 expected rows are the branded 502 and the R5 404 above. No learner data committed.
+- **2026-12-12 — corpus-sandhi data statement authored and wired into the manifest row**
+  `docs/data-statements/corpus-sandhi.meta.md` added (Bender & Friedman / Gebru
+  datasheet form + the org metadoc-v2 fields): schema, headline numbers, method
+  quality (96.3 % Gītā-gold frequency mass), intended use, known misuse,
+  limitations, consumers, rights (row CC BY-SA 4.0; upstream DCS CC BY 3.0 with
+  attribution), maintenance and deprecation status. The `corpus-sandhi` manifest
+  row's `data_statement` now points at it instead of the stale
+  `data-v0.2.0-batch.meta.md` (which still says 17 texts / 9,840 rules); the
+  data-statements index has a new data-v0.2.0 section. Counts re-verified from the
+  committed files: the 41 per-text tables union exactly to the merged 13,012 rules
+  and sum exactly to 707,936 events; size matches the manifest. The row's
+  `regen_checked` stays `H4046: FAIL` — the audit's root cause is the builder's
+  hardcoded Windows DCS path (no env override), recorded in the statement as a
+  builder portability defect, not a data defect. Closes the `corpus-sandhi`
+  roadmap residual (data-statement checkbox) in
+  `ROADMAP_CORPUS_SANDHI_PEDAGOGY_2026_2027.md`.
+- **2026-12-12 — drop the redundant `inflections_form` index (159 MB)**
+  `inflections_form (form_slp1)` duplicated the leading column of the `inflections`
+  primary key, so `sqlite_autoindex_inflections_1` already serves every equality /
+  range / order query on `form_slp1` — EXPLAIN QUERY PLAN on the reverse-lookup
+  query picks the PK covering index, never the standalone one. dbstat on the
+  production DB (12-12-2026): the index held 159.1 MB of 1,685.6 MB; after
+  `DROP INDEX` the btree total was 1,526.4 MB with the same query plan. Removed
+  from [scripts/build_db.py](https://github.com/gasyoun/kosha/blob/main/scripts/build_db.py)
+  so the next rebuild ships without it; the lookup-path table in
+  [docs/KOSHA_DB_COMPLETENESS_AUDIT.md](https://github.com/gasyoun/kosha/blob/main/docs/KOSHA_DB_COMPLETENESS_AUDIT.md)
+  now points at the PK prefix. Regression:
+  [tests/test_inflections_index.py](https://github.com/gasyoun/kosha/blob/main/tests/test_inflections_index.py)
+  asserts the standalone index is absent and the form lookup plans through the PK.
+  No data bytes changed; every read path keeps its covering index.
+- **2026-12-12 — normalize `inflections`: −453 MB of btree pages (27%)**
+  The 6.9M-row paradigm inventory repeated its labels as TEXT on every row
+  (`source` alone was 112 MB of identical `cologne_mwinflect`, `refs` 115 MB over
+  191,277 distinct values). It now lives in `inflections_cells` (metadata as
+  INTEGER ids) plus nine `inflection_dim_*` dictionaries, and `inflections` is a
+  VIEW projecting the original TEXT columns back — every reader
+  (`app/paradigm.py`, `app/reverse_lookup.py`, audit scripts) keeps its SQL
+  unchanged.
+  Measured on the production DB (dbstat, 12-12-2026): **1,685.6 MB → 1,232.2 MB**
+  of btree pages; the file goes **1.6 GiB → 1.1 GiB** after `VACUUM`
+  (integrity_check ok). All **6,930,902 rows** are preserved, with per-column
+  count / distinct / total-length parity on all 12 columns against the legacy
+  table. The served lookups keep their plans: form → PK autoindex
+  `sqlite_autoindex_inflections_cells_1`, lemma → `inflections_cells_lemma`.
+  `build_db.connect()` migrates a legacy DB in place once (idempotent; `inflections`
+  is a view afterwards) and vacuums it, so a stale local checkout keeps working
+  instead of a stage writing to `inflections_cells` while reads hit the old table.
+  Writers encode through [scripts/inflection_codec.py](https://github.com/gasyoun/kosha/blob/main/scripts/inflection_codec.py)
+  (`build_inflections`, `build_hybrid_forms`, `build_pronoun_corrections`); the
+  storage split copies the dimensions and the view with the inflections file
+  (`src/kosha/query/split.py`).
+  Acceptance: fixture build + `tests/test_inflections_index.py`,
+  `test_db_layers.py`, `test_storage_facade.py`, `test_build_dag.py` 42 passed /
+  1 skipped; full suite 692 passed with only the pre-existing `httpx2`-missing
+  environment errors. No data values changed.
 ## [0.117.19] - 2026-11-30
 
 # 2026-11-18 — H6253 article-generation eval against Cologne MW gold
