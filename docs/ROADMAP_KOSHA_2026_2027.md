@@ -100,10 +100,11 @@ Named W2 residuals (H3788 §5): cut `data-v0.6.0` carrying a frozen manifest
 tag-push CI gate green; the `release_asset` + `data_statement` blocker for
 `pwg-sense-attestation-window` and `kosha-mastery-schedule` was cleared the same
 day); renormalize the canonical checkout so it stops being a CRLF source for
-uploads (**verified clean 13-12-2026** on the Mac canonical checkout: 0 of
-62,777 tracked files carry CRLF in the worktree or index, `core.autocrlf`
-unset — nothing to renormalize; other long-lived checkouts, e.g. the MSI box,
-remain unverified); ~~wire `freeze_release_manifest.py check` into the release
+uploads (**verified clean 13-12-2026** on BOTH long-lived checkouts: the Mac
+canonical one has 0 of 62,777 tracked files carrying CRLF in the worktree or
+index with `core.autocrlf` unset, and the MSI box has 0 of 62,748 with
+`core.autocrlf=true` overridden by `.gitattributes` `eol=lf` — nothing to
+renormalize anywhere); ~~wire `freeze_release_manifest.py check` into the release
 gate~~ done 13-12-2026: the fail-closed `gate` subcommand, a tag-push CI job
 (`Data release gate`) and the release-ritual step in the operator runbook.
 
