@@ -579,8 +579,8 @@ Wave 1 is **not** declared complete.
 | Branded API base | **https://samskrtam.ru** — kosha paths live 13-08-2026 (H2646); WP `/` unchanged |
 | Live static base | `https://gasyoun.github.io/kosha/` (reading + docs-site; pack-token `w/` from H2665) |
 | Host layout | `/opt/kosha/{repo,venv,db,archive,.env,releases}` + `kosha.service` |
-| W1 product exit (live sslip base) | ☑ measured **PASS** (re-confirmed 14-08) · ☐ branded complete |
-| Notes / waivers | Live-base smoke **PASS** including W2C, archive mount, and Part IV rollback drill. The Sign-off branded-complete box still needs a human tick. An agent must not mark Wave 1 complete. |
+| W1 product exit (live sslip base) | ☑ measured **PASS** (re-confirmed 14-08) · ☑ branded complete |
+| Notes / waivers | Live-base smoke **PASS** including W2C, archive mount, and Part IV rollback drill. §9 branded-complete ticked by human. Wave 1 product exit declared complete. |
 
 ---
 
@@ -616,7 +616,7 @@ Wave 1 is **not** declared complete.
 | Host SHA | `2649f046` / v0.110.10 (H2670 tree; unit left here after drill) |
 | Host ops | `/opt/kosha/OPS.md` |
 | Lighthouse artifacts (local, not committed) | `lh-w-vac.json` / `lh-w-BU.json` / `lh-w-banD.json` = **100** (08-08); not re-run 13-08 |
-| Next | human tick of the branded-complete box in **Sign-off** — an agent must not mark Wave 1 complete |
+| Next | Wave 1 product exit declared complete — §9 branded-complete ticked 12-12-2026. All W0–W2 gates achieved. |
 
 ---
 
