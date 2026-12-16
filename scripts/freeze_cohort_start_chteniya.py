@@ -189,6 +189,8 @@ def lemma_rows(hito: dict, sub: dict) -> list[dict]:
 
     Split out of build() by H5399 so the TSV can be re-derived from the
     already-committed pins without re-freezing the whole manifest.
+    H9096: the subhashita half walks only sayings[].lines[].chunks[] —
+    gloss-entry dicts are not chunk rows (see the loop comment below).
     """
     rows: list[dict] = []
     seen: set[tuple[str, str]] = set()
@@ -217,28 +219,44 @@ def lemma_rows(hito: dict, sub: dict) -> list[dict]:
             )
 
     gloss_by_lemma = subhashita_gloss_index(sub)
-    for tok in walk_dicts(sub):
-        if "lemma_slp1" not in tok and "lemma" not in tok:
-            continue
-        pairs = aligned_pairs(tok)
-        if not pairs:
-            continue
-        lemma = pairs[0][0]
-        surface = as_str(tok.get("t") or tok.get("form") or tok.get("surface"))
-        key = ("subhashita-beginner", lemma)
-        if key in seen:
-            continue
-        seen.add(key)
-        rows.append(
-            {
-                "pack": "subhashita-beginner",
-                "lemma_slp1": lemma,
-                "surface": surface,
-                "gloss_ru": gloss_by_lemma.get(lemma, ""),
-                "gloss_en": "",
-                "locus": "",
-            }
-        )
+    # H9096: walk the schema-true chunk path ONLY (sayings[].lines[].chunks[]).
+    # The old `for tok in walk_dicts(sub)` also yielded gloss-entry dicts —
+    # the {"surface": …, "lemma": …} slots nested inside chunk gloss_ru lists.
+    # aligned_pairs() read their scalar `lemma` VALUE (the Russian dictionary
+    # form, e.g. "дхарма") as a chunk lemma, spawning 415 phantom TSV rows
+    # (~32% of the feed) keyed by Russian gloss VALUES, all with empty
+    # gloss_ru. Worse, those phantoms fed the shared `seen` dedup set, so any
+    # gloss-slot edit renamed the whole phantom population — a refreeze after
+    # a gloss edit could silently DROP a real deck row whose lemma_slp1
+    # matched a renamed gloss value (kosha PR #795 had to edit pins surgically
+    # for exactly this reason). Row identity must derive from entry identity
+    # (real chunk dicts), never from gloss VALUES.
+    for s in sub.get("sayings", []):
+        for line in s.get("lines", []):
+            for tok in line.get("chunks", []):
+                if not isinstance(tok, dict):
+                    continue
+                if "lemma_slp1" not in tok and "lemma" not in tok:
+                    continue
+                pairs = aligned_pairs(tok)
+                if not pairs:
+                    continue
+                lemma = pairs[0][0]
+                surface = as_str(tok.get("t") or tok.get("form") or tok.get("surface"))
+                key = ("subhashita-beginner", lemma)
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows.append(
+                    {
+                        "pack": "subhashita-beginner",
+                        "lemma_slp1": lemma,
+                        "surface": surface,
+                        "gloss_ru": gloss_by_lemma.get(lemma, ""),
+                        "gloss_en": "",
+                        "locus": "",
+                    }
+                )
 
     return rows
 
