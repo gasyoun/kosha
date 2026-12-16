@@ -51,7 +51,7 @@ Source (consumed in place, never copied into kosha — F33):
   ../SanskritLexicography/IndischeSprueche/data/indische_sprueche.jsonl
 
 Usage:
-  python scripts/build_subhashita_difficulty.py [--limit N]
+  python scripts/build_subhashita_difficulty.py [--limit N --out PREVIEW.tsv]
 """
 import argparse
 import csv
@@ -184,7 +184,14 @@ def score_saying(iast, seg, ranks, grammar, maxrank, w1b):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0, help="score only the first N sayings")
+    ap.add_argument("--out", type=Path, default=OUT_TSV, help="output TSV")
     args = ap.parse_args()
+    if args.limit < 0:
+        ap.error("--limit must be nonnegative")
+    if args.limit and args.out.resolve() == OUT_TSV.resolve():
+        ap.error("--limit requires a separate --out FILE")
+    if args.out.resolve() == SPRUECHE.resolve():
+        ap.error("--out must differ from the source JSONL")
 
     if not SPRUECHE.exists():
         sys.exit(f"Indische Sprüche JSONL not found at {SPRUECHE} (F33 — clone SanskritLexicography)")
@@ -228,14 +235,16 @@ def main():
             if len(rows) % 1000 == 0:
                 print(f"  scored {len(rows)} sayings")
 
-    OUT_TSV.parent.mkdir(parents=True, exist_ok=True)
-    with OUT_TSV.open("w", encoding="utf-8", newline="") as f:
+    if not rows:
+        sys.exit("no sayings to score; existing output not replaced")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("w", encoding="utf-8", newline="") as f:
         wtr = csv.DictWriter(f, fieldnames=list(rows[0].keys()), delimiter="\t")
         wtr.writeheader()
         wtr.writerows(rows)
 
     ranked = sorted(rows, key=lambda r: r["difficulty"])
-    print(f"scored {len(rows)} sayings -> {OUT_TSV}")
+    print(f"scored {len(rows)} sayings -> {args.out}")
     print(f"weights: vocab={w_vocab:.4f} fusion={w_fusion:.4f} (reduced from {WEIGHTS_JSON.name})")
     print("easiest 10:")
     for r in ranked[:10]:
