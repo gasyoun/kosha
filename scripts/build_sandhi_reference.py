@@ -14,7 +14,7 @@ dumped: 3,794 consonant rules would drown the page).
 Output: reading/sandhi/reference/index.html (theme-aware, self-contained).
 
 Public/MIT, credit Dr. Mārcis Gasūns.
-Usage: python scripts/build_sandhi_reference.py [--top 50]
+Usage: python scripts/build_sandhi_reference.py [--top 50] [--corpus SAMPLE --out PREVIEW]
 """
 import argparse
 import csv
@@ -40,8 +40,14 @@ CLASS_ORDER = [
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=50, help="rows shown per class")
-    ap.add_argument("--corpus", default=str(CORPUS))
+    ap.add_argument("--corpus", type=Path, default=CORPUS)
+    ap.add_argument("--out", type=Path, default=OUT_HTML,
+                    help="output HTML (use a separate file for custom input)")
     args = ap.parse_args()
+    if args.out.resolve() == args.corpus.resolve():
+        ap.error("--out must differ from --corpus")
+    if args.corpus.resolve() != CORPUS.resolve() and args.out.resolve() == OUT_HTML.resolve():
+        ap.error("custom --corpus requires a separate --out FILE")
 
     by_cat = defaultdict(list)
     grand = 0
@@ -88,10 +94,10 @@ def main():
     page = _PAGE.format(nrules=total_rules, total=grand,
                         nav=" · ".join(nav), sections="\n".join(sections),
                         top=args.top)
-    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    OUT_HTML.write_text(page, encoding="utf-8", newline="\n")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(page, encoding="utf-8", newline="\n")
     print("wrote %s — %d rules across %d classes (top %d shown per class)"
-          % (OUT_HTML, total_rules, len(sections), args.top))
+          % (args.out, total_rules, len(sections), args.top))
 
 
 _PAGE = """<!doctype html>

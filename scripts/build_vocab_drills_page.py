@@ -16,7 +16,7 @@ quotes), so every user-facing string is escaped at DOM insertion via esc()
 from the sibling shells.
 
 Public/MIT, credit Dr. Mārcis Gasūns. Usage:
-  python scripts/build_vocab_drills_page.py [--seed 20260714]
+  python scripts/build_vocab_drills_page.py [--seed 20260714] [--source SAMPLE --out PREVIEW]
 """
 import argparse
 import json
@@ -60,11 +60,11 @@ def build_payload(items, seed):
     return out
 
 
-def write_html(payload, n_total):
+def write_html(payload, n_total, out=OUT_HTML):
     items_json = json.dumps(payload, ensure_ascii=False)
     page = _PAGE.format(n=n_total, items_json=items_json)
-    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    OUT_HTML.write_text(page, encoding="utf-8", newline="\n")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8", newline="\n")
 
 
 _PAGE = """<!doctype html>
@@ -177,16 +177,22 @@ applyFilters();
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20260714)
-    ap.add_argument("--source", default=str(SRC_JSON))
+    ap.add_argument("--source", type=Path, default=SRC_JSON)
+    ap.add_argument("--out", type=Path, default=OUT_HTML,
+                    help="output HTML (use a separate file for custom input)")
     args = ap.parse_args()
+    if args.out.resolve() == args.source.resolve():
+        ap.error("--out must differ from --source")
+    if args.source.resolve() != SRC_JSON.resolve() and args.out.resolve() == OUT_HTML.resolve():
+        ap.error("custom --source requires a separate --out FILE")
 
-    data = json.loads(Path(args.source).read_text(encoding="utf-8"))
+    data = json.loads(args.source.read_text(encoding="utf-8"))
     items = data["items"]
     payload = build_payload(items, args.seed)
-    write_html(payload, len(payload))
+    write_html(payload, len(payload), args.out)
 
     print("wrote %d items" % len(payload))
-    print("  %s" % OUT_HTML)
+    print("  %s" % args.out)
 
 
 if __name__ == "__main__":
