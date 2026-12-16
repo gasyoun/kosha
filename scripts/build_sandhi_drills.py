@@ -29,6 +29,7 @@ Outputs:
 
 Public/MIT, credit Dr. Mārcis Gasūns. Usage:
   python scripts/build_sandhi_drills.py [--max-lesson 9] [--seed 20260714]
+  Custom inputs, lesson limits or seeds require a separate --out-root PREVIEW.
 """
 import argparse
 import csv
@@ -46,6 +47,8 @@ OUT_JSON = ROOT / "data" / "sandhi" / "sandhi_drills.json"
 OUT_TSV = ROOT / "data" / "sandhi" / "sandhi_drills.tsv"
 OUT_APKG = ROOT / "data" / "sandhi" / "sandhi_drills.apkg"
 OUT_HTML = ROOT / "reading" / "sandhi" / "drills" / "index.html"
+DEFAULT_MAX_LESSON = 9
+DEFAULT_SEED = 20260714
 
 CATEGORIES = ["anusvāra / nasal", "visarga", "vowel coalescence", "consonant / other"]
 
@@ -146,15 +149,17 @@ def build_items(curriculum_rows, corpus_by_rule, max_lesson, seed):
     return items
 
 
-def write_json(items, max_lesson):
+def write_json(items, max_lesson, path=OUT_JSON, *, corpus=CORPUS, curriculum=CURRICULUM):
     n_rules = len({i["rule"] for i in items})
     out = {
         "title": "Sanskrit sandhi drills",
         "description": "Corpus-attested sandhi practice items (join / split / identify-class), "
                         "graded by curriculum lesson, with same-class multiple-choice distractors.",
         "source": {
-            "corpus": "data/sandhi/corpus_sandhi.tsv (17 texts, ~580k junctions)",
-            "curriculum": "data/sandhi/sandhi_curriculum.tsv (H902 graded syllabus)",
+            "corpus": ("data/sandhi/corpus_sandhi.tsv (17 texts, ~580k junctions)"
+                       if corpus.resolve() == CORPUS.resolve() else corpus.name),
+            "curriculum": ("data/sandhi/sandhi_curriculum.tsv (H902 graded syllabus)"
+                           if curriculum.resolve() == CURRICULUM.resolve() else curriculum.name),
             "scope": "lessons 1..%d (%d rules)" % (max_lesson, n_rules),
             "builder": "scripts/build_sandhi_drills.py",
             "license": "public/MIT; source DCS is CC BY-SA 4.0 (Oliver Hellwig / DCS)",
@@ -166,12 +171,13 @@ def write_json(items, max_lesson):
         },
         "items": items,
     }
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
 
 
-def write_tsv(items):
-    with open(OUT_TSV, "w", encoding="utf-8", newline="") as f:
+def write_tsv(items, path=OUT_TSV):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["id", "type", "rule", "category", "lesson", "difficulty",
                     "question", "answer", "choices", "context"])
@@ -181,7 +187,7 @@ def write_tsv(items):
                         " | ".join(i["choices"]), i["context"]])
 
 
-def write_apkg(items):
+def write_apkg(items, path=OUT_APKG):
     import genanki
     model = genanki.Model(
         ANKI_MODEL_ID, "Sandhi drill (H918)",
@@ -211,16 +217,16 @@ def write_apkg(items):
                     i["rule"], i["category"], str(i["lesson"]), i["context"]],
             tags=anki_tags,
         ))
-    OUT_APKG.parent.mkdir(parents=True, exist_ok=True)
-    genanki.Package(deck).write_to_file(str(OUT_APKG))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    genanki.Package(deck).write_to_file(str(path))
 
 
-def write_html(items, max_lesson):
+def write_html(items, max_lesson, path=OUT_HTML):
     payload = json.dumps(items, ensure_ascii=False)
     n_rules = len({i["rule"] for i in items})
     page = _PAGE.format(n=len(items), rules=n_rules, lessons=max_lesson, items_json=payload)
-    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    OUT_HTML.write_text(page, encoding="utf-8", newline="\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(page, encoding="utf-8", newline="\n")
 
 
 _PAGE = """<!doctype html>
@@ -331,28 +337,41 @@ applyFilters();
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-lesson", type=int, default=9)
-    ap.add_argument("--seed", type=int, default=20260714)
-    ap.add_argument("--corpus", default=str(CORPUS))
-    ap.add_argument("--curriculum", default=str(CURRICULUM))
+    ap.add_argument("--max-lesson", type=int, default=DEFAULT_MAX_LESSON)
+    ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--corpus", type=Path, default=CORPUS)
+    ap.add_argument("--curriculum", type=Path, default=CURRICULUM)
+    ap.add_argument("--out-root", type=Path, default=ROOT,
+                    help="Write data/ and reading/ under this root (required for a custom run)")
     args = ap.parse_args()
 
-    corpus_rows = list(csv.DictReader(open(args.corpus, encoding="utf-8"), delimiter="\t"))
-    corpus_by_rule = {r["rule"]: r for r in corpus_rows}
-    curriculum_rows = list(csv.DictReader(open(args.curriculum, encoding="utf-8"), delimiter="\t"))
+    root = args.out_root.resolve()
+    custom = (args.corpus.resolve() != CORPUS.resolve()
+              or args.curriculum.resolve() != CURRICULUM.resolve()
+              or args.max_lesson != DEFAULT_MAX_LESSON
+              or args.seed != DEFAULT_SEED)
+    if root == ROOT and custom:
+        ap.error("custom inputs, lesson limits or seeds require a separate --out-root")
 
+    outputs = tuple(root / path.relative_to(ROOT) for path in (OUT_JSON, OUT_TSV, OUT_APKG, OUT_HTML))
+    out_json, out_tsv, out_apkg, out_html = outputs
+
+    with args.corpus.open(encoding="utf-8", newline="") as corpus:
+        corpus_by_rule = {r["rule"]: r for r in csv.DictReader(corpus, delimiter="\t")}
+    with args.curriculum.open(encoding="utf-8", newline="") as curriculum:
+        curriculum_rows = list(csv.DictReader(curriculum, delimiter="\t"))
     items = build_items(curriculum_rows, corpus_by_rule, args.max_lesson, args.seed)
-    write_json(items, args.max_lesson)
-    write_tsv(items)
-    write_apkg(items)
-    write_html(items, args.max_lesson)
+    if not items:
+        ap.error("no drills for the requested lessons; previous results left in place")
+    write_json(items, args.max_lesson, out_json, corpus=args.corpus, curriculum=args.curriculum)
+    write_tsv(items, out_tsv)
+    write_apkg(items, out_apkg)
+    write_html(items, args.max_lesson, out_html)
 
     n_rules = len({i["rule"] for i in items})
     print("wrote %d items over %d rules (lessons 1..%d)" % (len(items), n_rules, args.max_lesson))
-    print("  %s" % OUT_JSON)
-    print("  %s" % OUT_TSV)
-    print("  %s" % OUT_APKG)
-    print("  %s" % OUT_HTML)
+    for path in outputs:
+        print("  %s" % path)
 
 
 if __name__ == "__main__":
