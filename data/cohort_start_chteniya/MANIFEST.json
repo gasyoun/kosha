@@ -125,16 +125,16 @@
       "kind": "lemma_tsv",
       "source_path": "derived from hitopadesa-0 + subhashita-beginner pins",
       "pin_path": "data/cohort_start_chteniya/lemmas_for_srs.tsv",
-      "sha256": "0a9ba31dca10e67c37e77bc021e8ae6bb8beac4d985cfa581942db8e39ceca80",
-      "bytes": 98250,
+      "sha256": "1e7d062e5231eb413e9c046a4c1a8534018a02f4e250ecf577f9c4ecdaf98dda",
+      "bytes": 77092,
       "built_source": "2026-12-16",
       "schema": "TSV pack|lemma_slp1|surface|gloss_ru|gloss_en|locus — unique lemma per pack",
       "adapter_note": "Optional SRS import feed for H2106; not a full koloda seed.",
-      "gloss_ru_coverage": "855/1286 rows have gloss_ru",
+      "gloss_ru_coverage": "855/870 rows have gloss_ru",
       "stats": {
-        "unique_lemmas": 1286,
+        "unique_lemmas": 870,
         "hitopadesa_0": 448,
-        "subhashita_beginner": 838
+        "subhashita_beginner": 422
       }
     }
   ],
