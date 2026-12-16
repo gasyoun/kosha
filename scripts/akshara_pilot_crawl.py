@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 """H3455 lane A step 2 - polite bounded crawl of akshara.ru dict=all card pages.
 
-Robots discipline (verified 24-08-2026): ONLY /kosha?q=<slp1>&dict=all&script=slp1
-HTML pages (allowed for User-agent: *); fenced endpoints (/kosha/card|words|suggest,
-/showasset, /internal-scans/) are never requested - enforced by a URL regex guard.
-
-Politeness: identified UA with contact, >=2 s throttle + jitter, exponential backoff,
-checkpointed JSONL manifest with resume-from-last-offset, one retry class only.
+Network requires owner authorization, live robots rules and successful access.
+No retry on denial or challenge. Existing URL scope and append-only log retained.
 
 Usage:
-  python scripts/akshara_pilot_crawl.py            # resume crawl to completion
-  python scripts/akshara_pilot_crawl.py --limit 3  # smoke run
+  python scripts/akshara_pilot_crawl.py --cache-dir NEW_CACHE --limit 1
+Requires documented owner authorization and successful current robots checks.
 """
 from __future__ import annotations
 
@@ -22,9 +18,11 @@ import re
 import sys
 import time
 import urllib.parse
-import urllib.request
+from urllib.error import HTTPError
 from datetime import datetime, timezone
 from pathlib import Path
+
+from akshara_access import AccessStopped, fetch_allowed, require_owner_authorization
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "data" / "akshara_pilot" / "sample_manifest.jsonl"
@@ -34,33 +32,16 @@ RAW_DIR = ROOT / "data" / "raw_akshara_pilot"
 
 RU_DICTS = ("mw_ru", "apte_ru", "pwg_ru")
 
-UA = "kosha-research-bot/0.1 (bounded lexical benchmark pilot; contact: hello@samskrtam.ru)"
 ALLOWED_URL = re.compile(r"^https://akshara\.ru/kosha\?q=[^&]+&dict=(all|mw_ru|apte_ru|pwg_ru)&script=slp1$")
 THROTTLE_S = 2.0
 JITTER_S = 1.0
-MAX_RETRY = 3
 
 
 def guarded_fetch(url: str) -> tuple[int, bytes]:
-    """Fetch with the allow-list guard; returns (http_status, body)."""
-    if not ALLOWED_URL.match(url):
-        raise RuntimeError(f"ROBOTS GUARD: url outside allowed pattern: {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
-    last = None
-    for attempt in range(1, MAX_RETRY + 1):
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return resp.status, resp.read()
-        except urllib.error.HTTPError as e:
-            last = e
-            if e.code in (429, 500, 502, 503):
-                time.sleep(min(60, THROTTLE_S * (2 ** attempt)))
-                continue
-            raise
-        except Exception as e:  # transient network
-            last = e
-            time.sleep(min(60, THROTTLE_S * (2 ** attempt)))
-    raise RuntimeError(f"fetch failed after {MAX_RETRY} tries: {last}")
+    """Only the documented historical card route is in scope."""
+    if not ALLOWED_URL.fullmatch(url):
+        raise AccessStopped("URL outside the supported card route")
+    return 200, fetch_allowed(url, ("text/html",))
 
 
 def done_keys(log: Path) -> set[str]:
@@ -81,17 +62,28 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="smoke-run cap")
     ap.add_argument("--ru", action="store_true",
                     help="second pass: fetch dict=mw_ru|apte_ru|pwg_ru per headword")
+    ap.add_argument("--cache-dir", type=Path, help="separate append-only cache")
     args = ap.parse_args()
 
+    try:
+        require_owner_authorization()
+    except AccessStopped as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+    if (args.cache_dir is None or args.cache_dir.resolve().is_relative_to(RAW_DIR.resolve())
+            or args.cache_dir.resolve().is_relative_to(CRAWL_LOG.parent.resolve())):
+        ap.error("--cache-dir must name a separate cache outside the historical dataset")
+    cache = args.cache_dir
     rows = [json.loads(l) for l in open(MANIFEST, encoding="utf-8")]
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    cache.mkdir(parents=True, exist_ok=True)
 
     if not args.ru:
-        log = CRAWL_LOG
+        log = cache / CRAWL_LOG.name
         done = done_keys(log)
         todo = [(r["slp1"], "all", r["url"]) for r in rows if r["slp1"] not in done]
     else:
-        log = CRAWL_LOG_RU
+        log = cache / CRAWL_LOG_RU.name
         done = done_keys(log)
         todo = []
         for r in rows:
@@ -111,9 +103,17 @@ def main() -> int:
         safe = re.sub(r"[^A-Za-z0-9_.~-]", "_", slp1)[:80] or "_"
         fname = f"{safe}.html" if not dictpart else f"{safe}.{dictpart}.html"
         t0 = time.monotonic()
+        halted = False
         try:
             status, body = guarded_fetch(url)
-            (RAW_DIR / fname).write_bytes(body)
+            raw = cache / fname
+            if not raw.exists():
+                tmp = raw.with_suffix(".part")
+                tmp.write_bytes(body)
+                raw.hardlink_to(tmp)
+                tmp.unlink()
+            elif raw.read_bytes() != body:
+                raise OSError("Existing raw preserved; archive differs, use a new cache run")
             rec = {
                 "slp1": key, "stratum": next(r["stratum"] for r in rows if r["slp1"] == slp1),
                 "dict": dictpart or "all", "url": url,
@@ -122,13 +122,18 @@ def main() -> int:
                 "sha256": hashlib.sha256(body).hexdigest(),
             }
             ok += 1
-        except Exception as e:
+        except (AccessStopped, HTTPError, OSError) as e:
+            halted = isinstance(e, AccessStopped)
             rec = {"slp1": key, "stratum": "", "dict": dictpart or "all", "url": url,
                    "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                   "http": 0, "bytes": 0, "error": repr(e)[:200]}
+                   "http": getattr(e, "http", getattr(e, "code", 0)),
+                   "bytes": 0, "error": str(e)[:200]}
             fail += 1
         with open(log, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        if halted:
+            print(rec["error"], file=sys.stderr)
+            return 2
         if i % 10 == 0 or i == len(todo):
             print(f"[{i}/{len(todo)}] ok={ok} fail={fail} last={rec['http']} {key}", flush=True)
         time.sleep(THROTTLE_S + random.uniform(0, JITTER_S))

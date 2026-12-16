@@ -11,7 +11,8 @@ Output: data/akshara_pilot/parsed_corpus.jsonl        (RESTRICTED tier)
 
 Markup contract (site v20260820-v3.7-rc3): each dictionary block is
   <article class="dict-entry" data-dict="<code>"> ... </article>
-Articles do not nest. Absent dictionaries / absent MT pages are recorded as null.
+Panel attributes may appear in any order. Preserve duplicate panels in document
+order; do not interpret unknown markup or empty input as proof of absence.
 
 Usage:
   python scripts/akshara_pilot_parse.py [--selftest]
@@ -23,18 +24,13 @@ import hashlib
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw_akshara_pilot"
 OUT = ROOT / "data" / "akshara_pilot" / "parsed_corpus.jsonl"
 MANIFEST = ROOT / "data" / "akshara_pilot" / "sample_manifest.jsonl"
-
-ARTICLE_RE = re.compile(
-    r'<article class="dict-entry" data-dict="([a-z_]+)"[^>]*>(.*?)</article>',
-    re.DOTALL,
-)
-STRIP_RE = re.compile(r"<(script|style|noscript)\b.*?</\1>", re.DOTALL)
 
 ORIG_DICTS = ("likh", "mw", "apte", "mac", "pwg")
 MT_DICTS = ("mw_ru", "apte_ru", "pwg_ru")
@@ -44,14 +40,90 @@ def safe_name(slp1: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.~-]", "_", slp1)[:80] or "_"
 
 
+class _CardParser(HTMLParser):
+    """Find panels by parsed HTML attributes, not raw attribute order."""
+    _IGNORED = {"script", "style", "noscript", "template"}
+    _CODE = re.compile(r"[a-z][a-z0-9_-]{0,47}")
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.articles: dict[str, list[str]] = {}
+        self.heads: set[str] = set()
+        self.depth = 0
+        self.active: tuple[str, int] | None = None
+        self.parts: list[str] = []
+        self.ignored: list[str] = []
+
+    def _append(self, value: str) -> None:
+        if self.active and not self.ignored:
+            self.parts.append(value)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self._IGNORED:
+            self.ignored.append(tag)
+        if self.ignored:
+            return
+        attributes = dict(attrs)
+        head = attributes.get("data-q-slp1")
+        if head:
+            self.heads.add(head)
+        if tag == "article":
+            self.depth += 1
+            code = attributes.get("data-dict") or ""
+            if (self.active is None and "dict-entry" in (attributes.get("class") or "").split()
+                    and self._CODE.fullmatch(code)):
+                self.active = code, self.depth
+                self.parts = []
+                return
+        self._append(self.get_starttag_text() or "")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag not in self._IGNORED:
+            self._append(self.get_starttag_text() or "")
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.ignored:
+            if self.ignored[-1] == tag:
+                self.ignored.pop()
+            return
+        if tag == "article":
+            if self.active and self.depth == self.active[1]:
+                frag = "".join(self.parts).strip()
+                if frag:
+                    self.articles.setdefault(self.active[0], []).append(frag)
+                self.active = None
+                self.parts = []
+                self.depth = max(0, self.depth - 1)
+                return
+            self.depth = max(0, self.depth - 1)
+        self._append(f"</{tag}>")
+
+    def handle_data(self, value: str) -> None:
+        self._append(value)
+
+    def handle_entityref(self, name: str) -> None:
+        self._append(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self._append(f"&#{name};")
+
+
+def extract_card(html: str) -> tuple[dict[str, str], str]:
+    """(Dictionary panel fragments, unambiguous served SLP1 head or empty).
+
+    Fragments are archival input, not sanitized HTML for rendering. A missing,
+    truncated, or unrecognized panel does not prove a dictionary head absent.
+    """
+    parser = _CardParser()
+    parser.feed(html)
+    parser.close()
+    return ({code: "\n".join(blocks) for code, blocks in parser.articles.items()},
+            next(iter(parser.heads)) if len(parser.heads) == 1 else "")
+
+
 def extract_articles(html: str) -> dict[str, str]:
-    """data-dict code -> cleaned inner HTML fragment."""
-    out: dict[str, str] = {}
-    for code, inner in ARTICLE_RE.findall(STRIP_RE.sub("", html)):
-        frag = inner.strip()
-        if frag:
-            out[code] = frag
-    return out
+    """Compatibility for the pilot and downstream benchmark callers."""
+    return extract_card(html)[0]
 
 
 def sha(body: bytes) -> str:
@@ -66,7 +138,8 @@ def parse_one(slp1: str) -> dict:
     if p_all.exists():
         body = p_all.read_bytes()
         row["provenance"]["all"] = sha(body)
-        for code, frag in extract_articles(body.decode("utf-8", "replace")).items():
+        arts, served = extract_card(body.decode("utf-8", "replace"))
+        for code, frag in (arts if not served or served == slp1 else {}).items():
             if code in ORIG_DICTS:
                 row["originals"][code] = frag
 
@@ -76,9 +149,9 @@ def parse_one(slp1: str) -> dict:
             continue
         body = p.read_bytes()
         row["provenance"][d] = sha(body)
-        arts = extract_articles(body.decode("utf-8", "replace"))
+        arts, served = extract_card(body.decode("utf-8", "replace"))
         # MT page carries exactly its own dict block; keep it whole.
-        if d in arts:
+        if d in arts and (not served or served == slp1):
             row["mt"][d] = arts[d]
     return row
 

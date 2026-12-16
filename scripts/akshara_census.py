@@ -23,9 +23,10 @@ import hashlib
 import json
 import re
 import sys
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+
+from akshara_access import AccessStopped, fetch_allowed, require_owner_authorization
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "akshara_full"
@@ -39,13 +40,10 @@ SITEMAPS = (
 LOC_RE = re.compile(r"<loc>\s*(https://akshara\.ru/kosha/w/([^<<?]+))\s*</loc>")
 HEAD_PATH_RE = re.compile(r"^[A-Za-z0-9_.~+-]+$")
 
-UA = "kosha-research-bot/0.2 (kosha full census H3597; contact: hello@samskrtam.ru)"
-
-
 def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return resp.read()
+    if url not in SITEMAPS:
+        raise AccessStopped("URL outside the supported sitemap set")
+    return fetch_allowed(url, ("application/xml", "text/xml"))
 
 
 def parse_sitemap(body: bytes) -> list[str]:
@@ -72,11 +70,22 @@ def main() -> int:
         print(f"census check OK: {c['heads']} heads, frozen {c['frozen_ts']}")
         return 0
 
+    try:
+        require_owner_authorization()
+    except AccessStopped as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if CENSUS.exists() or MANIFEST.exists():
+        ap.error("Frozen census is retained; use --check. Create any approved new census separately.")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     seen: dict[str, str] = {}
     src_stats = []
     for url in SITEMAPS:
-        body = fetch(url)
+        try:
+            body = fetch(url)
+        except AccessStopped as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
         heads = parse_sitemap(body)
         src_stats.append({
             "url": url, "sha256": hashlib.sha256(body).hexdigest(),
@@ -88,7 +97,7 @@ def main() -> int:
               f"cumulative unique {len(seen)}", flush=True)
 
     rows = sorted(seen)
-    with open(MANIFEST, "w", encoding="utf-8", newline="\n") as f:
+    with open(MANIFEST, "x", encoding="utf-8", newline="\n") as f:
         for h in rows:
             f.write(json.dumps({"slp1": h}, ensure_ascii=False) + "\n")
 
