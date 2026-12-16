@@ -1,6 +1,6 @@
 # Kosha roadmap — August 2026 to July 2027
 
-_Created: 30-07-2026 · Last updated: 13-12-2026_
+_Created: 30-07-2026 · Last updated: 16-12-2026_
 
 > **Truth-pass 02-09-2026** (H3775) — `roadmap_handoff_truth.py --check` flagged this
 > page drained but still living: **10 of 10 referenced handoffs have shipped, zero remain OPEN**.
@@ -40,9 +40,9 @@ Unblocked by: nothing. Exit is defined in
 ## W1 — public-product readiness
 
 **Window:** months 1–3. **State:** every agent-measurable gate PASSES (audited
-01-09-2026, H3788); the only open item is the human §9 branded-complete tick,
-which does **not** gate W2 — the packet records the W2 unlock condition as met
-on 08-08-2026. Evidence:
+01-09-2026, H3788); the human §9 branded-complete sign-off was recorded on
+14-12-2026 ([#794](https://github.com/gasyoun/kosha/pull/794)). The earlier W2 unlock remained independent of this signature;
+the packet records it as met on 08-08-2026. Evidence:
 [CITABLE_V1_RECORD_KOSHA_01.09.26.md](https://github.com/gasyoun/kosha/blob/main/docs/CITABLE_V1_RECORD_KOSHA_01.09.26.md) §2.
 
 Deliverables:
