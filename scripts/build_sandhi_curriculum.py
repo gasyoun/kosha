@@ -19,7 +19,7 @@ Outputs:
   * reading/sandhi/curriculum/index.html      theme-aware graded-syllabus page
 
 Public/MIT, credit Dr. Mārcis Gasūns. Usage:
-  python scripts/build_sandhi_curriculum.py [--weights data/sandhi/difficulty_weights.json]
+  python scripts/build_sandhi_curriculum.py [--corpus FILE] [--weights FILE] [--out-root PREVIEW]
 """
 import argparse
 import csv
@@ -52,7 +52,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--weights", default=str(WEIGHTS))
     ap.add_argument("--corpus", default=str(CORPUS))
+    ap.add_argument("--out-root", type=Path, default=ROOT,
+                    help="Write data/ and reading/ under this root (required for custom inputs)")
     args = ap.parse_args()
+
+    root = args.out_root.resolve()
+    if root == ROOT and (Path(args.corpus).resolve() != CORPUS.resolve()
+                         or Path(args.weights).resolve() != WEIGHTS.resolve()):
+        ap.error("custom --corpus or --weights requires a separate --out-root")
+    out_tsv = root / OUT_TSV.relative_to(ROOT)
+    out_html = root / OUT_HTML.relative_to(ROOT)
 
     w = json.loads(Path(args.weights).read_text(encoding="utf-8"))
     freq_exp = w.get("frequency_exponent", 1.0)
@@ -64,6 +73,8 @@ def main():
     rows = [r for r in csv.DictReader(open(args.corpus, encoding="utf-8"), delimiter="\t")
             if int(r["global_count"]) >= min_count]
     total = sum(int(r["global_count"]) for r in rows)
+    if total <= 0:
+        ap.error("no usable sandhi counts; previous results left in place")
 
     fam = Counter(family_key(r["rule"]) for r in rows)
     for r in rows:
@@ -96,8 +107,8 @@ def main():
             lesson += 1
             lesson_target += step
 
-    OUT_TSV.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT_TSV, "w", encoding="utf-8", newline="") as f:
+    out_tsv.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_tsv, "w", encoding="utf-8", newline="") as f:
         wtr = csv.writer(f, delimiter="\t", lineterminator="\n")
         wtr.writerow(["rank", "rule", "category", "count", "pct", "cumulative_pct",
                       "family_size", "priority", "lesson"])
@@ -105,17 +116,17 @@ def main():
             wtr.writerow([o["rank"], o["rule"], o["category"], o["count"], o["pct"],
                           o["cumulative_pct"], o["family_size"], o["priority"], o["lesson"]])
 
-    _write_html(out_rows, total, len(rows), step)
+    _write_html(out_rows, total, len(rows), step, out_html)
 
     # milestones: rules needed to reach 50/80/90 %
     for target in (50, 80, 90):
         n = next((o["rank"] for o in out_rows if o["cumulative_pct"] >= target), len(out_rows))
         print("learn %3d rules → read %d%% of all corpus sandhi" % (n, target))
     print("wrote %s (%d rules, %d lessons) and %s"
-          % (OUT_TSV, len(out_rows), out_rows[-1]["lesson"] if out_rows else 0, OUT_HTML))
+          % (out_tsv, len(out_rows), out_rows[-1]["lesson"] if out_rows else 0, out_html))
 
 
-def _write_html(rows, total, n_rules, step):
+def _write_html(rows, total, n_rules, step, out_html=OUT_HTML):
     lessons = {}
     for o in rows:
         lessons.setdefault(o["lesson"], []).append(o)
@@ -171,8 +182,8 @@ def _write_html(rows, total, n_rules, step):
         "<b>%d rules</b> → %d%%" % (
             next((o["rank"] for o in rows if o["cumulative_pct"] >= t), len(rows)), t)
         for t in (50, 80, 90))
-    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    OUT_HTML.write_text(page.format(n=n_rules, t=total, step=int(step * 100),
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    out_html.write_text(page.format(n=n_rules, t=total, step=int(step * 100),
                                     miles=miles, blocks="\n".join(blocks)),
                         encoding="utf-8", newline="\n")
 
