@@ -1,11 +1,11 @@
-// Run with: node --test tests/word-page-entry-links.test.mjs
+// @vitest-environment node
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import test from 'node:test';
+import { test } from 'vitest';
 import vm from 'node:vm';
 
-const template = readFileSync(new URL('../app/word_page.py', import.meta.url), 'utf8');
-const pageHtml = readFileSync(new URL('../w/gam.html', import.meta.url), 'utf8');
+const template = readFileSync(new URL('../../app/word_page.py', import.meta.url), 'utf8');
+const pageHtml = readFileSync(new URL('../../w/gam.html', import.meta.url), 'utf8');
 const pageJs = template.match(/PAGE_JS = """\n([\s\S]*?)\n"""/)[1];
 const pageCss = template.match(/PAGE_CSS = """\n([\s\S]*?)\n"""/)[1];
 const mw = 'e-mw-63409', apte = 'e-ap90-12317', mw2 = 'e-mw-63409.1';
