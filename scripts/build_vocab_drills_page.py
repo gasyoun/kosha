@@ -110,6 +110,7 @@ _PAGE = """<!doctype html>
 <script>
 const ALL_ITEMS = {items_json};
 let pool = [], pos = 0, right = 0, answered = 0;
+let advanceTimer = null;
 
 function esc(s){{return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){{
   return {{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c];}});}}
@@ -123,6 +124,9 @@ function shuffle(a) {{
 }}
 
 function applyFilters() {{
+  // A queued advance belongs to the previous round, not the new pool.
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
   const t = document.getElementById('typeFilter').value;
   const rmax = parseInt(document.getElementById('rankFilter').value, 10);
   pool = shuffle(ALL_ITEMS.filter(it => (!t || it.type === t) && it.rank <= rmax));
@@ -162,7 +166,11 @@ function onAnswer(btn, it) {{
   answered++;
   if (chosen === it.answer) right++;
   updateScore();
-  setTimeout(() => {{ pos++; renderCard(); }}, 700);
+  advanceTimer = setTimeout(() => {{
+    advanceTimer = null;
+    pos++;
+    renderCard();
+  }}, 700);
 }}
 
 document.getElementById('typeFilter').addEventListener('change', applyFilters);
