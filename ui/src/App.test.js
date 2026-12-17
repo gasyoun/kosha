@@ -62,6 +62,25 @@ describe('word-page inflection links', () => {
     const { container } = render(App);
     await waitFor(() => expect(container.querySelector('.hw-key')?.textContent).toBe('[rAma]'));
   });
+
+  it('restores the linked paradigm when Back removes a word hash', async () => {
+    window.history.replaceState(null, '', '?lemma=gam');
+    const App = (await import('./App.svelte')).default;
+    const { container } = render(App);
+    const tableCount = () => container.querySelectorAll('.paradigm table').length;
+    await waitFor(() => expect(tableCount()).toBe(12));
+
+    window.location.hash = '#/w/rAma';
+    await waitFor(() => expect(container.querySelector('.hw-key')?.textContent).toBe('[rAma]'));
+
+    window.history.back();
+    await waitFor(() => {
+      expect(window.location.hash).toBe('');
+      expect(window.location.search).toBe('?lemma=gam');
+      expect(container.querySelector('.p-head .key')?.textContent).toBe('gam');
+      expect(tableCount()).toBe(12);
+    });
+  });
 });
 
 describe('forward flow (exit check 1)', () => {

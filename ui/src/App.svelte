@@ -30,11 +30,15 @@
     const h = wordHash(slp1);
     if (location.hash !== h) location.hash = h;   // triggers hashchange, but goWord is idempotent
   }
-  function syncFromHash() {
+  function syncFromLocation() {
     const slp1 = parseWordHash(location.hash);
-    if (!slp1) return false;
-    wordSlp1 = slp1; mode = 'word';
-    return true;
+    if (slp1) {
+      wordSlp1 = slp1; mode = 'word';
+      return;
+    }
+    // Read the linked SLP1 lemma both on entry and when Back removes a hash.
+    const lemma = new URLSearchParams(location.search).get('lemma')?.trim();
+    if (lemma) showForms(lemma);
   }
   function onCommand(kind, value) {
     if (kind === 'sandhi') { reverseSeed = value; mode = 'reverse'; }
@@ -45,12 +49,9 @@
     lookups = [...lookups.filter((l) => l.slp1 !== meta.slp1), meta];
   }
   onMount(() => {
-    // A word-page “all forms” link supplies an SLP1 lemma. Read it only on
-    // entry so switching tabs later does not restart the initial lookup.
-    const lemma = new URLSearchParams(location.search).get('lemma')?.trim();
-    if (!syncFromHash() && lemma) showForms(lemma);
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    syncFromLocation();
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => window.removeEventListener('hashchange', syncFromLocation);
   });
 
   async function loadForward(slp1) {
