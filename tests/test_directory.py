@@ -49,15 +49,18 @@ def _normalise_release_path(value: str) -> str:
     return posixpath.normpath("/" + decoded).lstrip("/")
 
 
-def _release_relative_asset(url: str) -> str:
-    """Drop scheme/repository/release tag, retaining the full asset subpath."""
+def _release_target(url: str) -> tuple[str, str]:
+    """Return the GitHub release tag and single uploaded asset filename."""
     path = urlsplit(url).path
     marker = "releases/download/"
     assert marker in path, f"not a release download URL: {url}"
-    after_marker = path.split(marker, 1)[1]
-    _, separator, asset = after_marker.partition("/")
-    assert separator and asset, f"release download has no asset path: {url}"
-    return _normalise_release_path(asset)
+    tag, separator, asset = path.split(marker, 1)[1].partition("/")
+    assert separator and tag, f"release download has no tag or filename: {url}"
+    name = unquote(asset)
+    assert name not in ("", ".", "..") and "/" not in name and "\\" not in name, (
+        f"release downloads use a flat filename: {url}"
+    )
+    return tag, name
 
 
 def test_page_renders(page):
@@ -150,15 +153,16 @@ def test_id_spine_present(page):
 
 
 def test_no_restricted_download_leak(page, datasets):
-    """Every releases/download URL in the page must belong to a public row."""
+    """Every download must match a public (release tag, uploaded filename) pair."""
     released_assets = {
-        _normalise_release_path(d["release_asset"])
+        (d["in_release"], posixpath.basename(_normalise_release_path(d["release_asset"])))
         for d in datasets
-        if d.get("tier") == "public" and d.get("release_asset")
+        if d.get("tier") == "public"
+        and RELEASE_TAG_RE.fullmatch(d.get("in_release") or "")
+        and d.get("release_asset")
     }
     for url in re.findall(r"releases/download/[^\"'< ]+", page):
-        asset = _release_relative_asset(url)
-        assert asset in released_assets, f"non-public asset linked: {url}"
+        assert _release_target(url) in released_assets, f"non-public asset linked: {url}"
 
 
 def test_only_public_single_file_releases_get_a_download_button():
@@ -178,6 +182,7 @@ def test_only_public_single_file_releases_get_a_download_button():
         {"in_release": "unreleased"},
         {"in_release": "not-applicable"},
         {"release_asset": "a.tsv ... z.tsv"},
+        {"release_asset": "reading/data/"},
         {"release_asset": "a.tsv\tz.tsv"},
     ):
         pending = dict(row, **changes)
@@ -205,13 +210,18 @@ def test_built_and_published_directory_never_download_placeholder_tags(page, dat
         assert sense["distribution"]["contentUrl"] == download
 
 
+def test_nested_manifest_path_links_to_flat_uploaded_filename(page, datasets):
+    row = next(d for d in datasets if d["id"] == "dcs-reading-pack-nala-1")
+    download = f"{bd.GITHUB}/releases/download/data-v0.2.0/nala-1.json"
+    assert bd.release_asset_url(row) == download
+    published = (REPO / "directory" / "index.html").read_text(encoding="utf-8")
 
-def test_release_asset_normalization_preserves_subdirectories():
-    url = (
-        "https://github.com/gasyoun/kosha/releases/download/v0.40.0/"
-        "reading%2Fdata/./nala-1.json?download=1"
-    )
-    assert _release_relative_asset(url) == "reading/data/nala-1.json"
+    for html_page in (page, published):
+        assert f'href="{download}">Download ↓' in html_page
+        for url in re.findall(r"releases/download/[^\"'< ]+", html_page):
+            _release_target(url)
+        dataset = next(n for n in _jsonld(html_page)["@graph"] if n.get("name") == row["title"])
+        assert dataset["distribution"]["contentUrl"] == download
 
 
 def test_no_local_or_gitignored_paths(page):

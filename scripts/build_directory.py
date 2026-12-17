@@ -28,6 +28,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parent.parent
 MANIFEST_DIR = REPO / "data" / "manifest"
@@ -72,7 +73,11 @@ def release_asset_url(ds: dict) -> str | None:
         and asset
         and not any(ch.isspace() for ch in asset)
     ):
-        return f"{GITHUB}/releases/download/{rel}/{asset}"
+        # The manifest can name a file by its checkout path. GitHub releases
+        # expose the uploaded filename, not the checkout's directory layout.
+        name = asset.rsplit("/", 1)[-1]
+        if name not in ("", ".", ".."):
+            return f"{GITHUB}/releases/download/{rel}/{quote(name, safe='')}"
     return None
 
 
