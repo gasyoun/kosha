@@ -314,6 +314,8 @@ def main():
 
     core_rows = load_core_rows(Path(args.freq))
     rows, dropped = build_curriculum(core_rows, Path(args.cards_dir), args.lesson_size)
+    if not rows:
+        ap.error(f"no matching dictionary cards in {args.cards_dir!r}; check --cards-dir and --freq")
     write_tsv(rows)
     items = build_drills(rows, args.seed)
     write_apkg(rows)
