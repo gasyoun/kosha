@@ -184,7 +184,7 @@ a{color:var(--accent)}
 <div id="leaf"><p class="na">Loading…</p></div>
 <footer>PWG column = Böhtlingk-Roth Spalte; a leaf = columns 2P−1 (LEFT) + 2P (RIGHT). MW/Apte show the columns of one physical page. <b>Caveat:</b> the source records column numbers, not the book's printed page number, so left/right <i>column</i> is exact but recto/verso of the physical leaf is not derivable here. Every head-word links to its kosha entry; 🖼 opens the Cologne scan. Built by <a href="https://github.com/gasyoun/kosha/blob/main/scripts/build_colocation_page.py">build_colocation_page.py</a> (H441).</footer>
 <script>
-var DICTS=__DICTS__, LABELS=__LABELS__, cur='pwg', idx=0;
+var DICTS=__DICTS__, LABELS=__LABELS__, cur='pwg', idx=0, selection=0;
 // kosha lemma link — the live lemma UI is deploy-gated; until it is up we point
 // head-words back into this browser at their own column (deep link), which IS live.
 function lemmaHref(dict,slp1,col){return '#'+dict+'/'+encodeURIComponent(col)+'?w='+encodeURIComponent(slp1);}
@@ -220,13 +220,22 @@ function renderLeaf(hlWord){
  leafEl.innerHTML=h+'</div>';
  if(hlWord){var e=leafEl.querySelector('.w.hl');if(e)e.scrollIntoView({block:'center'});}
 }
-function ensure(cb){if(window.COLOC_DATA[cur]){cb();return;}
+function inDictionary(dict,render){
+ var changed=dict!==cur, loading=!window.COLOC_DATA[dict], request=++selection;
+ cur=dict;syncTabs();if(changed)clearSearchResults();
+ function ready(){
+  // A late response is still cached, but must not change the newer view.
+  if(request!==selection)return;
+  render(data());
+  if(changed||loading)refreshSearch();
+ }
+ if(!loading){ready();return;}
  leafEl.innerHTML='<p class="na">Loading '+esc(LABELS[cur])+'…</p>';
- var sc=document.createElement('script');sc.src='data/'+cur+'.js';
- sc.onload=cb;sc.onerror=function(){leafEl.innerHTML='<p class="na">Failed to load '+esc(cur)+' data.</p>';};
+ var sc=document.createElement('script');sc.src='data/'+dict+'.js';
+ sc.onload=ready;sc.onerror=function(){if(request===selection)leafEl.innerHTML='<p class="na">Failed to load '+esc(cur)+' data.</p>';};
  document.head.appendChild(sc);}
-function go(dict,leafIdx,hlWord){cur=dict;syncTabs();ensure(function(){
- var D=data();idx=Math.max(0,Math.min(leafIdx,D.leaves.length-1));renderLeaf(hlWord);
+function go(dict,leafIdx,hlWord){inDictionary(dict,function(D){
+ idx=Math.max(0,Math.min(leafIdx,D.leaves.length-1));renderLeaf(hlWord);
  writeHash();});}
 function writeHash(){var D=data(),lv=D.leaves[idx];if(!lv||!lv.cols.length)return;
  var col=lv.cols[0].c;history.replaceState(null,'','#'+cur+'/'+encodeURIComponent(col));}
@@ -237,9 +246,11 @@ document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')re
 jump.onchange=function(){var k=jump.value.trim();var D=data();
  if(k in D.index){go(cur,D.index[k]);}else{whereEl.textContent='no column '+k;}};
 // global search across the loaded dict's words
-q.oninput=function(){var f=q.value.trim().toLowerCase();
- var old=document.querySelector('.results');if(old)old.remove();
- if(f.length<2)return;var D=data(),hits=[],seen={};
+function clearSearchResults(){var old=document.querySelector('.results');if(old)old.remove();}
+function refreshSearch(){
+ clearSearchResults();
+ var dict=cur,f=q.value.trim().toLowerCase();
+ if(f.length<2||!window.COLOC_DATA[dict])return;var D=data(),hits=[],seen={};
  for(var i=0;i<D.leaves.length&&hits.length<60;i++){var lv=D.leaves[i];
   for(var j=0;j<lv.cols.length;j++){var c=lv.cols[j];
    for(var k=0;k<c.words.length;k++){var w=c.words[k];
@@ -248,13 +259,15 @@ q.oninput=function(){var f=q.value.trim().toLowerCase();
  var box=document.createElement('div');box.className='results';
  box.innerHTML='<b>'+esc(hits.length)+(hits.length>=60?'+':'')+'</b> matches — click to open its leaf: ';
  hits.forEach(function(hit){var a=document.createElement('a');a.href='#';a.className='';a.style.fontStyle='italic';
-  a.textContent=hit.w.iast+' ('+hit.col+')';a.onclick=function(ev){ev.preventDefault();go(cur,hit.leaf,hit.w.slp1);};box.appendChild(a);});
+  a.textContent=hit.w.iast+' ('+hit.col+')';a.onclick=function(ev){ev.preventDefault();
+   if(cur===dict)go(dict,hit.leaf,hit.w.slp1);};box.appendChild(a);});
  leafEl.parentNode.insertBefore(box,leafEl);
-};
+}
+q.oninput=refreshSearch;
 function fromHash(){var m=/^#([a-z0-9]+)\/([^?]+)(?:\?w=(.*))?$/.exec(location.hash||'');
  if(!m)return false;var d=m[1];if(DICTS.indexOf(d)<0)return false;
  var col=decodeURIComponent(m[2]),w=m[3]?decodeURIComponent(m[3]):null;
- cur=d;syncTabs();ensure(function(){var D=data();var li=(col in D.index)?D.index[col]:0;idx=li;renderLeaf(w);});return true;}
+ inDictionary(d,function(D){var li=(col in D.index)?D.index[col]:0;idx=li;renderLeaf(w);});return true;}
 window.addEventListener('hashchange',fromHash);
 syncTabs();if(!fromHash())go('pwg',0);
 </script></body></html>
