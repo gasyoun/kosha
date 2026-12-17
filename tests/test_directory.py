@@ -161,6 +161,51 @@ def test_no_restricted_download_leak(page, datasets):
         assert asset in released_assets, f"non-public asset linked: {url}"
 
 
+def test_only_public_single_file_releases_get_a_download_button():
+    row = {
+        "id": "example-frequencies",
+        "title": "Example frequencies",
+        "tier": "public",
+        "in_release": "data-v0.6.0",
+        "release_asset": "example.tsv",
+        "source_repo": "https://github.com/gasyoun/kosha",
+    }
+    direct = f"{bd.GITHUB}/releases/download/data-v0.6.0/example.tsv"
+    assert bd.download_url(row) == direct
+    assert f'href="{direct}">Download ↓' in bd.dataset_card(row)
+
+    for changes in (
+        {"in_release": "unreleased"},
+        {"in_release": "not-applicable"},
+        {"release_asset": "a.tsv ... z.tsv"},
+        {"release_asset": "a.tsv\tz.tsv"},
+    ):
+        pending = dict(row, **changes)
+        assert bd.download_url(pending) == row["source_repo"]
+        card = bd.dataset_card(pending)
+        assert f'href="{row["source_repo"]}">In source repo ↗' in card
+        assert "Download ↓" not in card
+        assert "releases/download/" not in bd.jsonld([pending])
+
+    restricted = dict(row, tier="restricted")
+    assert bd.download_url(restricted) is None
+    assert "href=" not in bd.dataset_card(restricted)
+
+
+def test_built_and_published_directory_never_download_placeholder_tags(page, datasets):
+    row = next(d for d in datasets if d["id"] == "kosha-sense-frequency")
+    download = bd.release_asset_url(row)
+    assert download is not None
+    published = (REPO / "directory" / "index.html").read_text(encoding="utf-8")
+    for html_page in (page, published):
+        assert not re.search(r"releases/download/(unreleased|not-applicable)/", html_page)
+        assert f'href="{download}">Download ↓' in html_page
+        datasets_ld = [n for n in _jsonld(html_page)["@graph"] if n["@type"] == "Dataset"]
+        sense = next(n for n in datasets_ld if n["name"] == row["title"])
+        assert sense["distribution"]["contentUrl"] == download
+
+
+
 def test_release_asset_normalization_preserves_subdirectories():
     url = (
         "https://github.com/gasyoun/kosha/releases/download/v0.40.0/"

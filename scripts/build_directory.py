@@ -38,6 +38,7 @@ ORG_ID = f"{SITE}/#org"
 WEBSITE_ID = f"{SITE}/#website"
 GITHUB = "https://github.com/gasyoun/kosha"
 DATA_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
+RELEASE_TAG = re.compile(r"data-v[0-9]+\.[0-9]+\.[0-9]+")
 
 
 def esc(s: object) -> str:
@@ -56,20 +57,30 @@ def human_size(n: int | None) -> str:
     return f"{n}"
 
 
-def download_url(ds: dict) -> str | None:
-    """Public released dataset -> direct release-asset URL; public discovery-only
-    dataset -> its source repo; restricted -> None (never linked)."""
+def release_asset_url(ds: dict) -> str | None:
+    """Return a direct download only for a public, single-file data release."""
     if ds.get("tier") != "public":
         return None
     rel = ds.get("in_release")
     asset = ds.get("release_asset")
-    # a release_asset naming a *range* of files (e.g. "gita-1.js ... gita-18.js") is a
-    # human-authored summary, not a single downloadable path -- never build a broken
-    # multi-file href from it (real filenames/paths never contain whitespace).
-    if rel and asset and " " not in asset:
+    # The manifest also uses "unreleased" and "not-applicable". They are
+    # statuses, not GitHub tags. An asset range is not a single filename.
+    if (
+        isinstance(rel, str)
+        and RELEASE_TAG.fullmatch(rel)
+        and isinstance(asset, str)
+        and asset
+        and not any(ch.isspace() for ch in asset)
+    ):
         return f"{GITHUB}/releases/download/{rel}/{asset}"
-    # public but not a single kosha release asset -> already public in its source repo
-    return ds.get("source_repo")
+    return None
+
+
+def download_url(ds: dict) -> str | None:
+    """Direct release or public source repository; never link a restricted row."""
+    if ds.get("tier") != "public":
+        return None
+    return release_asset_url(ds) or ds.get("source_repo")
 
 
 # --------------------------------------------------------------------------- #
@@ -137,7 +148,8 @@ def jsonld(datasets: list[dict]) -> str:
 # --------------------------------------------------------------------------- #
 def dataset_card(ds: dict) -> str:
     public = ds.get("tier") == "public"
-    url = download_url(ds)
+    release_url = release_asset_url(ds)
+    url = release_url or (ds.get("source_repo") if public else None)
     meta = []
     if ds.get("rows"):
         meta.append(f"{ds['rows']:,} rows")
@@ -147,8 +159,8 @@ def dataset_card(ds: dict) -> str:
         meta.append(esc(ds["format"].upper()))
     meta_html = " · ".join(esc(m) for m in meta)
 
-    if public and url and ds.get("release_asset"):
-        action = f'<a class="dl" href="{esc(url)}">Download ↓</a>'
+    if release_url:
+        action = f'<a class="dl" href="{esc(release_url)}">Download ↓</a>'
         badge = '<span class="badge pub">public</span>'
     elif public and url:
         action = f'<a class="dl ghost" href="{esc(url)}">In source repo ↗</a>'
