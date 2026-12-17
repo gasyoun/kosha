@@ -2,14 +2,10 @@
 // committed demo shards (static path, no KOSHA_API). Verifies the Svelte wiring
 // end-to-end — SearchBox -> getParadigm -> ParadigmTable renders Devanagari by
 // default; ReverseAnalyze -> analyzeForm shows provenance + lemma cross-links.
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const REPO = join(here, '..', '..');
+import { pagesFile } from '../test/pages-file.js';
 
 // tiny stand-in for the 13 MB lemmas.json so autocomplete stays fast in-test
 const LEMMA_INDEX = JSON.stringify({
@@ -17,23 +13,73 @@ const LEMMA_INDEX = JSON.stringify({
   rows: [['rAga', 'rāga', 'MW'], ['rAma', 'rāma', 'MW'], ['rAmAyaRa', 'rāmāyaṇa', 'MW']],
 });
 
-function urlToPath(url) {
-  if (url.startsWith('/kosha/inflect/data/'))
-    return join(REPO, 'docs', 'inflect', url.slice('/kosha/inflect/'.length));
-  if (url.startsWith('/kosha/cards/')) return join(REPO, 'docs', url.slice('/kosha/'.length));
-  return null;
-}
-
 beforeAll(() => {
   vi.stubGlobal('fetch', async (url) => {
-    if (url === '/kosha/js/data/lemmas.json')
+    const path = pagesFile(url);
+    if (path === pagesFile('../js/data/lemmas.json'))
       return { ok: true, status: 200, json: async () => JSON.parse(LEMMA_INDEX) };
-    const path = urlToPath(url);
     try {
-      return { ok: true, status: 200, json: async () => JSON.parse(readFileSync(path, 'utf8')) };
+      const body = readFileSync(path, 'utf8');
+      return { ok: true, status: 200, json: async () => JSON.parse(body) };
     } catch {
       return { ok: false, status: 404 };
     }
+  });
+});
+
+beforeEach(() => window.history.replaceState(null, '', '/kosha/docs/inflect/'));
+
+describe('word-page inflection links', () => {
+  it('opens the full gam present-system table with variants and passive forms', async () => {
+    window.history.replaceState(null, '', '?lemma=gam');
+    const App = (await import('./App.svelte')).default;
+    const { container, getByRole } = render(App);
+    await fireEvent.click(getByRole('radio', { name: 'IAST' }));
+    await waitFor(() => expect(container.querySelector('.p-head')?.textContent).toContain('gam'));
+    const tableText = [...container.querySelectorAll('table')].map(t => t.textContent).join(' ');
+    expect(tableText).toContain('gacchati / gamati');
+    expect(tableText).toContain('gamyemahi');
+  });
+
+  it('opens a published paradigm from the SLP1 query, without a second search', async () => {
+    window.history.replaceState(null, '', '?lemma=rAma');
+    const App = (await import('./App.svelte')).default;
+    const { container } = render(App);
+    await waitFor(() => expect(container.querySelector('table')?.textContent).toContain('रामेण'));
+  });
+
+  it('names a missing lemma rather than showing a blank search', async () => {
+    window.history.replaceState(null, '', '?lemma=missing');
+    const App = (await import('./App.svelte')).default;
+    const { container } = render(App);
+    await waitFor(() => expect(container.querySelector('.err')?.textContent)
+      .toContain('static edition has no inflection table for “missing”'));
+  });
+
+  it('keeps an explicit word hash ahead of a stale lemma query', async () => {
+    window.history.replaceState(null, '', '?lemma=missing#/w/rAma');
+    const App = (await import('./App.svelte')).default;
+    const { container } = render(App);
+    await waitFor(() => expect(container.querySelector('.hw-key')?.textContent).toBe('[rAma]'));
+  });
+
+  it('restores the linked paradigm when Back removes a word hash', async () => {
+    window.history.replaceState(null, '', '?lemma=gam');
+    const App = (await import('./App.svelte')).default;
+    const { container } = render(App);
+    const tableCount = () => container.querySelectorAll('.paradigm table').length;
+    await waitFor(() => expect(tableCount()).toBe(12));
+
+    window.location.hash = '#/w/rAma';
+    await waitFor(() => expect(container.querySelector('.hw-key')?.textContent).toBe('[rAma]'));
+
+    window.history.back();
+    await waitFor(() => {
+      expect(window.location.hash).toBe('');
+      expect(window.location.search).toBe('?lemma=gam');
+      expect(container.querySelector('.p-head .key')?.textContent).toBe('gam');
+      expect(tableCount()).toBe(12);
+    });
   });
 });
 
