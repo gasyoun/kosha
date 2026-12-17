@@ -4,32 +4,13 @@
 // static half of K2b-2; the API half is covered by tests/test_paradigms.py.
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const REPO = join(here, '..', '..', '..'); // ui/src/lib -> repo root
-
-// vite.config sets base '/kosha/inflect/', so datasource computes
-// SITE_ROOT='/kosha/', DATA='/kosha/inflect/data/'. Map those onto the on-disk
-// static tier (docs/inflect/data, docs/cards, docs/js/data).
-function urlToPath(url) {
-  if (url.startsWith('/kosha/inflect/data/'))
-    return join(REPO, 'docs', 'inflect', url.slice('/kosha/inflect/'.length));
-  if (url.startsWith('/kosha/cards/'))
-    return join(REPO, 'docs', url.slice('/kosha/'.length));
-  if (url === '/kosha/js/data/lemmas.json')
-    return join(REPO, 'docs', 'js', 'data', 'lemmas.json');
-  throw new Error(`unmapped url ${url}`);
-}
+import { pagesFile } from '../../test/pages-file.js';
 
 beforeAll(() => {
   vi.stubGlobal('window', {}); // no KOSHA_API -> static path
   vi.stubGlobal('fetch', async (url) => {
-    let path;
-    try { path = urlToPath(url); } catch { return { ok: false, status: 404 }; }
     try {
-      const text = readFileSync(path, 'utf8');
+      const text = readFileSync(pagesFile(url), 'utf8');
       return { ok: true, status: 200, json: async () => JSON.parse(text) };
     } catch {
       return { ok: false, status: 404 };
@@ -42,6 +23,23 @@ let ds;
 beforeAll(async () => { ds = await import('./datasource.js'); });
 
 describe('forward paradigm (static)', () => {
+  it('retains every (voice, tense, person, number, form) in the published gam concordance', async () => {
+    const source = readFileSync(pagesFile('../../concordance/morphology/data/kwic_g_1.js'), 'utf8');
+    // The concordance wraps JSON in a single registration call. Read it as data.
+    const payload = JSON.parse(source.match(/^window\.MORPH_ADD\("g_1", (.+)\);$/m)[1]);
+    const expected = payload.gam.vrb.map(c => [c.v, c.te, c.p, c.n, c.f].join(':'));
+    const actual = [];
+    const p = await ds.getParadigm('gam');
+    for (const m of p.models)
+      for (const [v, tenses] of Object.entries(m.vcells))
+        for (const [te, persons] of Object.entries(tenses))
+          for (const [person, numbers] of Object.entries(persons))
+            for (const [n, forms] of Object.entries(numbers))
+              for (const f of forms) actual.push([v, te, person, n, f].join(':'));
+    expect(actual.sort()).toEqual(expected.sort());
+    expect(actual.length).toBe(180);
+  });
+
   it('renders the rAma m_a grid from the committed shard', async () => {
     const p = await ds.getParadigm('rAma');
     expect(p.lemma_iast).toBe('rāma');

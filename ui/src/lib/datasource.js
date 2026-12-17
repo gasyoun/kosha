@@ -12,12 +12,10 @@ import { cardToken, reverseBucket } from './cardToken.js';
 
 export const API = typeof window !== 'undefined' ? (window.KOSHA_API ?? null) : null;
 
-// BASE_URL is /kosha/inflect/ on Pages, / in dev. The shared autocomplete
-// index (docs/js/data/) and per-lemma cards (docs/cards/) live one level up
-// from the app, at the site root.
-const BASE = import.meta.env.BASE_URL || '/';
-const SITE_ROOT = BASE.replace(/inflect\/?$/, '');
-const DATA = BASE.replace(/\/?$/, '/') + 'data/';
+// All static URLs are relative to the built document (docs/inflect/), not the
+// domain or project root. The shared index and cards live one directory up.
+const SITE_ROOT = '../';
+const DATA = './data/';
 
 async function getJson(url) {
   const r = await fetch(url);

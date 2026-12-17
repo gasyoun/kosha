@@ -1,4 +1,5 @@
 <script>
+  import { onMount } from 'svelte';
   import SearchBox from './components/SearchBox.svelte';
   import ParadigmTable from './components/ParadigmTable.svelte';
   import ReverseAnalyze from './components/ReverseAnalyze.svelte';
@@ -31,7 +32,9 @@
   }
   function syncFromHash() {
     const slp1 = parseWordHash(location.hash);
-    if (slp1) { wordSlp1 = slp1; mode = 'word'; }
+    if (!slp1) return false;
+    wordSlp1 = slp1; mode = 'word';
+    return true;
   }
   function onCommand(kind, value) {
     if (kind === 'sandhi') { reverseSeed = value; mode = 'reverse'; }
@@ -41,11 +44,13 @@
     // de-dupe by slp1, most-recent-last
     lookups = [...lookups.filter((l) => l.slp1 !== meta.slp1), meta];
   }
-  $effect(() => {
-    syncFromHash();
-    const on = () => syncFromHash();
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+  onMount(() => {
+    // A word-page “all forms” link supplies an SLP1 lemma. Read it only on
+    // entry so switching tabs later does not restart the initial lookup.
+    const lemma = new URLSearchParams(location.search).get('lemma')?.trim();
+    if (!syncFromHash() && lemma) showForms(lemma);
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
   });
 
   async function loadForward(slp1) {
@@ -55,7 +60,9 @@
       paradigm = await getParadigm(slp1);
     } catch (e) {
       pErr = e.status === 404
-        ? `No inflection paradigm for “${fromSlp1Out(slp1, 'iast')}”. It may be a headword with no ingested inflection table.`
+        ? (API
+          ? `No inflection paradigm for “${fromSlp1Out(slp1, 'iast')}”. It may be a headword with no ingested inflection table.`
+          : `The static edition has no inflection table for “${fromSlp1Out(slp1, 'iast')}”.`)
         : e.message;
     } finally {
       pLoading = false;
@@ -159,7 +166,7 @@
   <footer>
     <p>
       Inflection data: Cologne <a href="https://github.com/sanskrit-lexicon/MWinflect" target="_blank" rel="noopener">csl-inflect</a>
-      tables, ingested verbatim (cells surfaced as-is, including known upstream caveats).
+      tables. These are generated forms; inclusion is not evidence of corpus attestation.
       Part of <a href="https://github.com/gasyoun/kosha" target="_blank" rel="noopener">kosha</a>.
     </p>
   </footer>
