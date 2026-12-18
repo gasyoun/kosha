@@ -134,6 +134,10 @@ def main():
             if metre:
                 c["metres"][metre] = c["metres"].get(metre, 0) + 1
 
+    for output in (OUT_TSV, COVERAGE_TSV):
+        if output.exists() and not output.is_file():
+            sys.exit(f"metre output is not a regular file: {output}; metre outputs unchanged")
+
     OUT_TSV.parent.mkdir(parents=True, exist_ok=True)
     cols = ["pack", "locus", "dcs", "syllables", "metre", "metre_type",
             "method", "confidence", "text"]
