@@ -37,6 +37,7 @@ DIRECTORY_URL = f"{SITE}/directory/"
 ORG_ID = f"{SITE}/#org"
 WEBSITE_ID = f"{SITE}/#website"
 GITHUB = "https://github.com/gasyoun/kosha"
+NOT_A_RELEASE = ("unreleased", "not-applicable")
 DATA_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
 
 
@@ -66,7 +67,9 @@ def download_url(ds: dict) -> str | None:
     # a release_asset naming a *range* of files (e.g. "gita-1.js ... gita-18.js") is a
     # human-authored summary, not a single downloadable path -- never build a broken
     # multi-file href from it (real filenames/paths never contain whitespace).
-    if rel and asset and " " not in asset:
+    # "not-applicable" / "unreleased" are vocabulary words, not kosha release tags:
+    # a link built from them is a 404, so those rows fall through to source_repo.
+    if rel not in NOT_A_RELEASE and rel and asset and " " not in asset:
         return f"{GITHUB}/releases/download/{rel}/{asset}"
     # public but not a single kosha release asset -> already public in its source repo
     return ds.get("source_repo")
@@ -147,7 +150,7 @@ def dataset_card(ds: dict) -> str:
         meta.append(esc(ds["format"].upper()))
     meta_html = " · ".join(esc(m) for m in meta)
 
-    if public and url and ds.get("release_asset"):
+    if public and url and "/releases/download/" in url:
         action = f'<a class="dl" href="{esc(url)}">Download ↓</a>'
         badge = '<span class="badge pub">public</span>'
     elif public and url:
