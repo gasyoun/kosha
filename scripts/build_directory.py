@@ -39,6 +39,19 @@ WEBSITE_ID = f"{SITE}/#website"
 GITHUB = "https://github.com/gasyoun/kosha"
 NOT_A_RELEASE = ("unreleased", "not-applicable")
 DATA_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
+# Row "license" values start with one of these names; other rows get the default.
+LICENSE_URLS = {
+    "CC BY-NC-SA 3.0": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "CC BY-SA 4.0": DATA_LICENSE_URL,
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "MIT": "https://opensource.org/license/mit",
+}
+
+
+def license_url(ds: dict) -> str:
+    name = ds.get("license") or ""
+    return next((u for n, u in LICENSE_URLS.items() if name.startswith(n)), DATA_LICENSE_URL)
 
 
 def esc(s: object) -> str:
@@ -111,7 +124,7 @@ def jsonld(datasets: list[dict]) -> str:
             "@type": "Dataset",
             "name": ds["title"],
             "description": (ds.get("notes") or ds.get("keying") or ds["title"]),
-            "license": DATA_LICENSE_URL,
+            "license": license_url(ds),
             "isAccessibleForFree": True,
             "creator": {"@id": ORG_ID},
             "publisher": {"@id": ORG_ID},
