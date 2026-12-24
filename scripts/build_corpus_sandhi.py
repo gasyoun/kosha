@@ -124,14 +124,20 @@ def write_per_text(tsv, counts, examples):
 
 
 def main():
+    inputs = [
+        (tid, label, sorted((DCS / directory).glob(pattern)))
+        for directory, pattern, tid, label in TEXTS
+    ]
+    if not any(files for _, _, files in inputs):
+        sys.exit(f"no matching DCS corpus files under {DCS}; sandhi outputs unchanged")
+
     OUT.mkdir(parents=True, exist_ok=True)
     global_count = Counter()
     per_text_count = defaultdict(dict)   # rule -> {text_id: n}
     global_ex = defaultdict(list)
     summary = []
 
-    for d, glob, tid, label in TEXTS:
-        files = sorted((DCS / d).glob(glob))
+    for tid, label, files in inputs:
         if not files:
             print("skip (no files): %s" % label)
             continue
