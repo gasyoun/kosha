@@ -98,8 +98,9 @@ def main():
 
     paths = sorted(glob.glob(str(PACK_DIR / "*.json")))
     seen = {Path(p).stem for p in paths}
+    # The prose viewer's lookup table is not a reading pack.
     paths += [p for p in sorted(glob.glob(str(PACK_DIR / "*.js")))
-              if Path(p).stem not in seen]
+              if Path(p).stem not in seen and Path(p).name != "gita_prose.js"]
 
     rows = []
     cov = {}  # slug -> {"n":, "high":, "medium":, "unresolved":, metres:set}
@@ -133,6 +134,9 @@ def main():
                 c["unresolved"] += 1
             if metre:
                 c["metres"][metre] = c["metres"].get(metre, 0) + 1
+
+    if not rows:
+        sys.exit(f"no reading-pack sentences found under {PACK_DIR}; metre outputs unchanged")
 
     OUT_TSV.parent.mkdir(parents=True, exist_ok=True)
     cols = ["pack", "locus", "dcs", "syllables", "metre", "metre_type",
