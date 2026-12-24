@@ -82,11 +82,14 @@ frequency claims from `token_count` without naming the DCS snapshot date.
 
 ## License
 
-CC BY-SA 4.0 for the crosswalk as released, per
+CC BY-NC-SA 3.0 for the crosswalk as released, per
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md);
 the DCS-derived columns carry CC BY attribution to Oliver Hellwig's Digital
 Corpus of Sanskrit; CDSL-derived keys attribute the Cologne Digital Sanskrit
 Dictionaries.
+
+This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
 
@@ -102,8 +105,8 @@ downloadable for reproducibility.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-SA
-4.0), asset `dcs_cdsl_xref.tsv`,
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-NC-SA
+3.0), asset `dcs_cdsl_xref.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.5.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.5.0),
 with attribution to the Digital Corpus of Sanskrit (Hellwig) and the Cologne
 Digital Sanskrit Dictionaries. Zenodo DOI [10.5281/zenodo.22105641](https://doi.org/10.5281/zenodo.22105641) (minted 26-08-2026, re-cut of the identical data-v0.1.0 content -- that release predates the GitHub-Zenodo webhook wired 14-08-2026).

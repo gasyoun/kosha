@@ -36,7 +36,7 @@ seed-42 sample re-verified via independent line-scan, PASS + 3 canaries.
 
 ## License
 
-CC BY-SA 4.0 — keys + counts only (facts), no AK prose, no dictionary gloss
+CC BY-NC-SA 3.0, as in the Cologne headers of MW and PWG — keys + counts only, no AK prose, no dictionary gloss
 text redistributed.
 
 ## Deprecation status

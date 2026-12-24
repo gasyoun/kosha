@@ -93,7 +93,7 @@ is evidence about the dictionary's citations.
 
 ## License
 
-CC BY-SA 4.0 as registered in the manifest row, inherited from the CDSL PWG digitization
+CC BY-NC-SA 3.0 as registered in the manifest row, inherited from the CDSL PWG digitization
 (`csl-orig`). Attribution: Cologne Digital Sanskrit Dictionaries (University of Cologne),
 Böhtlingk–Roth, and the kosha data release.
 

@@ -68,7 +68,7 @@ needs the full dictionary for. **Misuse:** citing the CUT share as a claim that 
 
 ## License
 
-CC BY-SA 4.0, inherited from the CDSL digitization of PW/PWG (`csl-orig`).
+CC BY-NC-SA 3.0, inherited from the CDSL digitization of PW/PWG (`csl-orig`).
 
 ## Maintenance & sunset plan
 

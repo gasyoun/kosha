@@ -127,7 +127,7 @@ def _license_for(row: dict[str, Any], manifest: dict[str, Any]) -> str:
     header = manifest.get("license_public_tier")
     if isinstance(header, str) and header.strip():
         return header.strip()
-    return "CC BY-SA 4.0 (see LICENSE-DATA.md)"
+    return "not stated (see LICENSE-DATA.md)"
 
 
 def _rights_pointer(row: dict[str, Any]) -> str:

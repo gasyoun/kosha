@@ -40,9 +40,9 @@ the literature.
 | C15 `dcs_cdsl_xref.tsv` (DCS↔CDSL crosswalk, `in_cdsl=1` rows) | DCS lemma-id resolution | [csl-apidev/simple-search/dcs_xref](https://github.com/sanskrit-lexicon/csl-apidev/blob/main/simple-search/dcs_xref/dcs_cdsl_xref.tsv) |
 | DCS 2026 `dcs_full.sqlite` (5.69M tokens, 754,726 sentences) | attestation sentences | [VisualDCS](https://github.com/gasyoun/VisualDCS) local mirror of the Digital Corpus of Sanskrit (Hellwig), CC BY 4.0 |
 
-MW gloss text is public domain (1899); DCS sentences are CC BY 4.0 (attribution: Oliver
-Hellwig, Digital Corpus of Sanskrit). The frozen sample is releasable under the kosha
-public-tier data license (CC BY-SA 4.0) with those attributions.
+The printed MW (1899) is public domain, its Cologne digital text is CC BY-NC-SA 3.0; DCS sentences are CC BY 4.0 (attribution: Oliver
+Hellwig, Digital Corpus of Sanskrit). The frozen sample is releasable under
+CC BY-NC-SA 3.0 with those attributions.
 
 ## Frozen sample
 

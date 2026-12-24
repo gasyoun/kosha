@@ -91,7 +91,7 @@ overlap; tense-based claims built on the conflated `Tense=Past`.
 DCS-derived content: CC BY, attribution to Oliver Hellwig's Digital Corpus of
 Sanskrit; the released compilation follows the public-tier terms in
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)
-(CC BY-SA 4.0 where CDSL-derived keys are joined in).
+(CC BY-SA 4.0: the file holds DCS lemmas and counts only).
 
 ## Maintenance & sunset plan
 

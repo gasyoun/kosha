@@ -108,10 +108,10 @@ from PWG XML instead of reading E31's committed derived files.
 
 ## License
 
-PWG source: Cologne CC BY-SA. This derived asset follows the public-tier
+PWG source: Cologne, CC BY-NC-SA 3.0. This derived asset follows the public-tier
 terms in
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)
-(CC BY-SA 4.0); code (`build_zaliznyak_drills.py`) is public/MIT per kosha's
+(CC BY-NC-SA 3.0); code (`build_zaliznyak_drills.py`) is public/MIT per kosha's
 two-tier licensing convention.
 
 ## Maintenance & sunset plan

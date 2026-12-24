@@ -22,7 +22,7 @@ protect that standing. Live survey behind the claims:
    signature and judgment; no agent sends outward mail or posts on M.G.'s
    behalf.
 4. **The Meyer rule: never ingest anyone's own digitization without written
-   permission.** Aggregating from Cologne is licensed reuse (CC BY-SA);
+   permission.** Aggregating from Cologne is licensed reuse (CC BY-NC-SA 3.0);
    taking another scholar's self-digitized data is not, whatever a scraper
    can technically reach.
 5. **Noise is the cardinal sin.** Cologne maintainers have pushed back on bot
@@ -197,7 +197,7 @@ engages, the GraphQL face port (P7) is the natural second touchpoint.
 - **Zaliznyak / gramdict:** the compact grammar token borrows Zaliznyak's
   *scheme* (with credit); the token **data** kosha ships is derived in-house
   from the WhitneyRoots reverse-index work. The gramdict *dataset* is
-  CC BY-NC and must not be folded into kosha's CC BY-SA data releases — see
+  CC BY-NC (no ShareAlike) and must not be folded into kosha's data releases — see
   [RISKS.md](https://github.com/gasyoun/kosha/blob/main/RISKS.md) R6.
 - **Kochergina estate:** P6 rights decision, M.G. personally
   ([IMPLEMENTATION_PLAN.md](https://github.com/gasyoun/kosha/blob/main/IMPLEMENTATION_PLAN.md)

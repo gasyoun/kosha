@@ -88,6 +88,6 @@ Read-only HTTP over the same `datasets.json` (no second registry):
 Implementation: [`src/kosha/api/catalog.py`](https://github.com/gasyoun/kosha/blob/main/src/kosha/api/catalog.py).
 Surface registry id: `api-v1-datasets`.
 
-Public-tier data license: [CC BY-SA 4.0](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+Public-tier data license: stated in each row; see [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 _Dr. Mārcis Gasūns_

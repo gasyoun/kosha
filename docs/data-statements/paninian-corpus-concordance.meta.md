@@ -92,13 +92,14 @@ ambiguous forms; ignoring `tense_caveat` on tense-sensitive claims.
 
 ## License
 
-**CC BY-SA 4.0** (A4 composition ruling, W1a): CDSL ShareAlike binds; vidyut MIT
+**CC BY-NC-SA 3.0** (A4 composition ruling, W1a, with the licence of the Cologne MW header):
+CDSL ShareAlike binds; vidyut MIT
 and DCS CC BY 4.0 compose without conflict. Attribution required:
 
 > Derivation metadata generated with [vidyut](https://github.com/ambuda-org/vidyut)
 > (Ambuda / Arun Prasad), MIT; derivation data via ashtadhyayi.com, MIT.
 > Attestation loci from the Digital Corpus of Sanskrit (Oliver Hellwig et al.),
-> CC BY 4.0. Dictionary-side form generation from Cologne CDSL, CC BY-SA 4.0.
+> CC BY 4.0. Dictionary-side form generation from Cologne CDSL, CC BY-NC-SA 3.0.
 
 See [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
