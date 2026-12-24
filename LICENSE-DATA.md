@@ -1,4 +1,4 @@
-_Created: 02-07-2026 · Last updated: 05-09-2026_
+_Created: 02-07-2026 · Last updated: 24-12-2026_
 
 # License — data releases
 
@@ -6,6 +6,13 @@ The data this project builds and redistributes is **derived from upstream
 sources whose licenses bind our releases**. The code license
 ([LICENSE.md](https://github.com/gasyoun/kosha/blob/main/LICENSE.md), CC BY-NC 4.0)
 does **not** apply to data; each dataset inherits its upstream terms:
+
+> **Open since 24-12-2026: the dictionary row below is out of date.** `csl-orig` no
+> longer has CC BY-SA 4.0 as its general licence (it did from 18-06-2026 to
+> 04-12-2026). Each dictionary states its own terms in
+> [`v02/<code>/<code>header.xml`](https://github.com/sanskrit-lexicon/csl-orig/tree/master/v02);
+> PWG, PW and SCH state **CC BY-NC-SA 3.0**. Only the `pwg-tm-canonical-v1` row has
+> been corrected so far. Check the header before reusing any other dictionary data.
 
 | Component of a kosha data release | Upstream | License we inherit |
 |---|---|---|

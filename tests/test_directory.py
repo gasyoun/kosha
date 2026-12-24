@@ -154,6 +154,16 @@ def test_one_dataset_node_per_public_dataset(page, datasets):
     assert len(ld_datasets) == len(public)
 
 
+def test_dataset_nodes_state_the_licence_of_their_row(page, datasets):
+    public = [d for d in datasets if d.get("tier") == "public"]
+    assert all(any(d["license"].startswith(n) for n in bd.LICENSE_URLS)
+               for d in public if d.get("license"))
+    nodes = {n["name"]: n["license"] for n in _jsonld(page)["@graph"] if n.get("@type") == "Dataset"}
+    assert nodes == {d["title"]: bd.license_url(d) for d in public}
+    pwg_tm = next(d for d in public if d["id"] == "pwg-tm-canonical-v1")
+    assert nodes[pwg_tm["title"]] == "https://creativecommons.org/licenses/by-nc-sa/3.0/"
+
+
 def test_id_spine_present(page):
     doc = _jsonld(page)
     ids = {n.get("@id") for n in doc["@graph"]}
