@@ -75,6 +75,9 @@ Builders and per-row curation history are in each row's manifest `builder` /
 
 ## Licensing
 
+- **Rows with Cologne dictionary data** (since 24-12-2026): `dict-corpus-concordance`,
+  `mw-defgen-eval-sample`, `vocab-curriculum` and `vocab-drills` are **CC BY-NC-SA 3.0**, as in
+  the Cologne headers. The points below cover the other rows.
 - Ancient-text-derived content (Gītā gold layer, Bloomfield index) rests on a
   public-domain source text; kosha's own annotation/curation layer is
   **CC BY-SA 4.0** (kosha's standing data-release default, inherited from

@@ -11,7 +11,7 @@ per-day detail for Phase 1 lives in
 Discipline: **no phase is ✅ until its exit check passes** (the 02-07-2026
 audit lesson); every session records its model tier + version.
 
-**Licenses (locked 02-07-2026):** code = CC BY-NC 4.0
+**Licenses (locked 02-07-2026; data terms replaced 24-12-2026, see LICENSE-DATA.md):** code = CC BY-NC 4.0
 ([LICENSE.md](https://github.com/gasyoun/kosha/blob/main/LICENSE.md)); data
 releases = CC BY-SA 4.0 inherited from Cologne
 ([LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md) —

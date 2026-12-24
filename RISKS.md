@@ -174,8 +174,8 @@ Domain renewal, hosting payments, jurisdiction, and an MG-only manual deploy
 
 ## R6 — License geometry
 
-Current geometry is sound: Cologne data CC BY-**SA** → kosha data releases
-CC BY-SA 4.0 ([LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md));
+Geometry since 24-12-2026: Cologne data CC BY-**NC-SA** 3.0 → kosha rows derived
+from it CC BY-NC-SA 3.0, other rows as stated ([LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md));
 code separately CC BY-NC 4.0 ([LICENSE.md](https://github.com/gasyoun/kosha/blob/main/LICENSE.md));
 vidyut is MIT (compatible as a consumed library). Two live edges:
 
@@ -184,8 +184,8 @@ vidyut is MIT (compatible as a consumed library). Two live edges:
    exposure — **M.G. asks Hellwig before P3 goes public**
    ([RELATIONS.md](https://github.com/gasyoun/kosha/blob/main/RELATIONS.md)
    §6, registry #5).
-2. **gramdict/Zaliznyak data is CC BY-NC** — NC data cannot be folded into a
-   BY-SA data release. Safe path (already the plan): borrow the *scheme*
+2. **gramdict/Zaliznyak data is CC BY-NC** — it must not be folded into
+   a kosha data release. Safe path (already the plan): borrow the *scheme*
    with credit; ship only in-house-derived token data (WhitneyRoots
    reverse-index work). The trap to guard in review: an executor "enriching"
    the grammar layer by importing gramdict rows directly. Import review

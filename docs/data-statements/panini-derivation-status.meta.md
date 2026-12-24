@@ -46,7 +46,7 @@ W2b can invert to a sūtra concordance without re-calling the engine.
 
 ## License
 
-**CC BY-SA 4.0** with vidyut (MIT) + DCS (CC BY 4.0) attribution — same A4
+**CC BY-NC-SA 3.0** with vidyut (MIT) + DCS (CC BY 4.0) attribution — same A4
 composition as `paninian-corpus-concordance`.
 
 ## Deprecation status

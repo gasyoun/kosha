@@ -83,7 +83,7 @@ BibTeX + CSL-JSON). *Accept:* the citation resolves in a fresh browser after
 a later data release changed the entry (P7 exit check).
 
 **UC11 — Bulk reuse.** Download the versioned data release (SQLite + dumps,
-CC BY-SA 4.0 with the attribution block) and rebuild locally. *Accept:*
+CC BY-NC-SA 3.0 with the attribution block) and rebuild locally. *Accept:*
 release assets are independently downloadable and rebuildable (P7).
 
 ## Machine consumers

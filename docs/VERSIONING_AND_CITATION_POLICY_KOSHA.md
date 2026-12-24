@@ -172,10 +172,9 @@ the next data release forward.
   it, and its data statement under
   [docs/data-statements/](https://github.com/gasyoun/kosha/tree/main/docs/data-statements).
   Verify bytes by LF-normalising first.
-- Data is CC BY-SA 4.0 ([LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md),
-  inherited from Cologne); code is CC BY-NC 4.0
+- Data is licensed per manifest row ([LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)):
+  CC BY-NC-SA 3.0 where it comes from a Cologne dictionary; code is CC BY-NC 4.0
   ([LICENSE.md](https://github.com/gasyoun/kosha/blob/main/LICENSE.md)). The two
-  tiers are not interchangeable — ShareAlike does not permit adding a
-  non-commercial restriction on top of the data.
+  tiers are not interchangeable: a derived file takes the terms of its source.
 
 _Dr. Mārcis Gasūns_

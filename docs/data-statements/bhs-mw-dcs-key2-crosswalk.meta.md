@@ -61,7 +61,7 @@ verdict, or treating `dcs_lemma_id` as a verified sense equivalence.
 
 ## License
 
-CC BY-SA 4.0, as registered in the manifest row.
+CC BY-NC-SA 3.0, as in the Cologne headers of BHS, MW and PWG.
 
 ## Maintenance & sunset plan
 

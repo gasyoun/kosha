@@ -38,11 +38,11 @@ ORG_ID = f"{SITE}/#org"
 WEBSITE_ID = f"{SITE}/#website"
 GITHUB = "https://github.com/gasyoun/kosha"
 NOT_A_RELEASE = ("unreleased", "not-applicable")
-DATA_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
-# Row "license" values start with one of these names; other rows get the default.
+DATA_LICENSE_URL = "https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md"
+# Row "license" values start with one of these names; other rows link LICENSE-DATA.md.
 LICENSE_URLS = {
     "CC BY-NC-SA 3.0": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
-    "CC BY-SA 4.0": DATA_LICENSE_URL,
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
     "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
     "MIT": "https://opensource.org/license/mit",
@@ -310,7 +310,7 @@ PAGE = """<!doctype html>
 <main class="wrap">
   <section class="cat" id="datasets">
     <h2>Our datasets</h2>
-    <p class="sub">Derived from the Cologne Digital Sanskrit Dictionaries and the DCS corpus. Public assets are CC BY-SA 4.0, downloadable from the <a href="{github}/releases">kosha data releases</a>. Rendered from <a href="{github}/blob/main/data/manifest/datasets.json">datasets.json</a> — the single machine-readable source.</p>
+    <p class="sub">Derived from the Cologne Digital Sanskrit Dictionaries and the DCS corpus. Data derived from the Cologne dictionaries is CC BY-NC-SA 3.0 (non-commercial); most other datasets are CC BY-SA 4.0. Public assets are downloadable from the <a href="{github}/releases">kosha data releases</a>. Rendered from <a href="{github}/blob/main/data/manifest/datasets.json">datasets.json</a> — the single machine-readable source.</p>
     <div class="grid">
 {public_cards}
     </div>
@@ -332,7 +332,7 @@ PAGE = """<!doctype html>
 
 <footer>
   <div class="wrap">
-    <p>Part of the <a href="{github}">Gasuns Sanskrit Dictionary (kosha)</a> — the Cologne Digital Sanskrit Dictionaries data-hub. Datasets CC BY-SA 4.0. Generated from the data manifests; do not hand-edit this page.</p>
+    <p>Part of the <a href="{github}">Gasuns Sanskrit Dictionary (kosha)</a> — the Cologne Digital Sanskrit Dictionaries data-hub. Each dataset states its own licence. Generated from the data manifests; do not hand-edit this page.</p>
     <p>Dr. Mārcis Gasūns · <a href="{site}/features/">Features Index</a> · <a href="{site}/questions/">Questions</a> · <a href="{site}/docs-site/">Docs</a></p>
   </div>
 </footer>

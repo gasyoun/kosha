@@ -88,11 +88,14 @@ lexica without re-calibration.
 
 ## License
 
-CC BY-SA 4.0 (derivative of the CDSL PWG digitization) per
+CC BY-NC-SA 3.0 (derivative of the CDSL PWG digitization) per
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 Attribution: Cologne Digital Sanskrit Dictionaries and the kosha data release;
 paradigm generation via vidyut (MIT, Ambuda project). Packaged as a FAIR data
 asset (manifest note).
+
+This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
 
@@ -108,8 +111,8 @@ grammar-token layer.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.4.0* (CC BY-SA
-4.0), asset `zaliznyak_grammar_index.tsv`,
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.4.0* (CC BY-NC-SA
+3.0), asset `zaliznyak_grammar_index.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.4.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.4.0),
 with attribution to the Cologne Digital Sanskrit Dictionaries and vidyut.
 Zenodo DOI [10.5281/zenodo.22102090](https://doi.org/10.5281/zenodo.22102090)

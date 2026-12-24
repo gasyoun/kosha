@@ -288,8 +288,8 @@ an operator manual that omitted these would be worse than none:
   outputs.
 - Citation URLs must never depend on the `samskrtam.ru` host (RISKS R5) — do
   not hardcode it in any citation-minting path.
-- Licensing is two-tier: code CC BY-NC 4.0, data releases CC BY-SA 4.0 — the
-  ShareAlike side does **not** permit adding a non-commercial restriction.
+- Licensing is two-tier: code CC BY-NC 4.0, data stated per manifest row:
+  CC BY-NC-SA 3.0 where it comes from a Cologne dictionary, CC BY-SA 4.0 for most of the rest.
 
 ## 8. Quick reference
 

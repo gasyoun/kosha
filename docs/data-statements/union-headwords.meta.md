@@ -86,9 +86,12 @@ Sanskrit lexicon" (it is the union of *digitized* dictionaries as of the build).
 
 ## License
 
-CC BY-SA 4.0 (derivative of CDSL headword lists), per
+CC BY-NC-SA 3.0 (derivative of CDSL headword lists), per
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 Attribution: Cologne Digital Sanskrit Dictionaries and the kosha data release.
+
+This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
 
@@ -105,8 +108,8 @@ would only retire into a successor union with entry-id resolution.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.4.0* (CC BY-SA
-4.0), asset `union_headwords.tsv`,
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.4.0* (CC BY-NC-SA
+3.0), asset `union_headwords.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.4.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.4.0),
 with attribution to the Cologne Digital Sanskrit Dictionaries. Zenodo DOI
 [10.5281/zenodo.22102090](https://doi.org/10.5281/zenodo.22102090) (minted

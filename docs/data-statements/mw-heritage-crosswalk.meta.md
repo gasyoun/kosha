@@ -83,11 +83,14 @@ anchors against a live Heritage build without re-validation.
 
 ## License
 
-The crosswalk as released: CC BY-SA 4.0 per
+The crosswalk as released: CC BY-NC-SA 3.0 per
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)
 (MW keys are CDSL-derived → ShareAlike). Attribution: Cologne Digital Sanskrit
 Dictionaries and the Sanskrit Heritage Platform (G. Huet, INRIA) as the
 link-target resource. The Heritage content itself is NOT redistributed here.
+
+This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
 
@@ -104,8 +107,8 @@ flipping this row to `superseded by [X]`.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-SA
-4.0), asset `mw_heritage_crosswalk.tsv`,
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-NC-SA
+3.0), asset `mw_heritage_crosswalk.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.5.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.5.0),
 with attribution to the Cologne Digital Sanskrit Dictionaries and the Sanskrit
 Heritage Platform. Zenodo DOI [10.5281/zenodo.22105641](https://doi.org/10.5281/zenodo.22105641) (minted 26-08-2026, re-cut of the identical data-v0.1.0 content -- that release predates the GitHub-Zenodo webhook wired 14-08-2026).

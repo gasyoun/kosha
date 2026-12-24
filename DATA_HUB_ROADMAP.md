@@ -105,8 +105,8 @@ index — it is a **hub that hosts the bytes**.
   the anti-"one-shot deliverable" enforcement, D-HUB-2c).
 - **Public tier only via `/publish-safety-check`** — rights-encumbered assets are
   restricted-tier, no exceptions (D-HUB-6).
-- **Release tags are `data-vX.Y.Z`**, separate from kosha code versions; data license
-  is CC BY-SA 4.0 (`LICENSE-DATA.md`), never the code license.
+- **Release tags are `data-vX.Y.Z`**, separate from kosha code versions; the data license
+  is stated per row (`LICENSE-DATA.md`), never the code license.
 - **D7 — rolling release cadence.** Every wave that adds a new `tier: public` manifest
   row cuts a `data-vX.Y.Z` release **in the same pass** — a row left at
   `in_release: "unreleased"` past the wave that created it is how the 33-row D8 backlog

@@ -15,7 +15,7 @@
 
 - **Maximum-reuse rules:** check [SHARED_CODE.md](https://github.com/gasyoun/github-spine/blob/main/SHARED_CODE.md) and [PROJECT_INTERLINKS.md](https://github.com/gasyoun/Veche/blob/main/PROJECT_INTERLINKS.md) before adding a new transcoder, normalizer, or crosswalk builder.
 - **Salt public-face split (H2768):** `/dicts/*` projects to the six C-SALT fields plus `csl`; `/api/v1`, cards, and SSR retain `kosha`. Changing either face requires updating [docs/DECISION_H2768_SALT_FACE_EXTENSION_CONTRACT.md](https://github.com/gasyoun/kosha/blob/main/docs/DECISION_H2768_SALT_FACE_EXTENSION_CONTRACT.md), the profile-derived key fixture, and the shared-field parity test in the same PR.
-- **Licensing is two-tier:** code is CC BY-NC 4.0 (`LICENSE.md`); data releases are CC BY-SA 4.0 (`LICENSE-DATA.md`, inherited from Cologne's ShareAlike — do not add a non-commercial restriction on top).
+- **Licensing is two-tier:** code is CC BY-NC 4.0 (`LICENSE.md`); data is licensed per manifest row (`LICENSE-DATA.md`): a row holding Cologne dictionary data takes the licence in that dictionary's csl-orig header (CC BY-NC-SA 3.0 for most), other rows are normally CC BY-SA 4.0.
 - **P5 static head (D4 / H1590):** `docs/w/` and `docs/browse/` are gitignored and deployed out-of-band by MG. Changing the head selector or page template requires re-running `python scripts/build_word_pages.py --coverage 0.95` and refreshing `docs/ARCHITECTURE_KOSHA_CONCORDANCE_Q3.md` §6 in the same PR.
 - **Frozen defgen eval set:** `data/eval/defgen/frozen_sample.tsv`, `attestations.jsonl`, `gen_*.jsonl`, `judge_*.jsonl` are byte-stable by design (H730/H752). Re-score freely; never rewrite in place.
 - **Eval-data sync rules (defgen):**

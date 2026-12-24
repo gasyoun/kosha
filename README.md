@@ -42,8 +42,8 @@ It is a **two-tier** store:
 - **Public tier** — openly-licensed assets (crosswalks, union headwords, MW
   roots, frequency layers) shipped as versioned `data-v*` GitHub Releases
   (first cut
-  [data-v0.1.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.1.0)), CC
-  BY-SA 4.0, each past `/publish-safety-check`. samskrtam.ru becomes the
+  [data-v0.1.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.1.0)), each
+  with its own stated licence and past `/publish-safety-check`. samskrtam.ru becomes the
   canonical host once MG opens the deploy gate.
 - **Restricted tier** — rights-encumbered or oversize single-copy data (corpus
   alignments over published translations, the Heritage mirror, private corpora)
@@ -166,7 +166,8 @@ Optimistic elapsed total to v1.0 ≈ 4–6 weeks, dominated by human-side gates
 | What | License | Why |
 |---|---|---|
 | Code | CC BY-NC 4.0 — [LICENSE.md](https://github.com/gasyoun/kosha/blob/main/LICENSE.md) | attribution required, non-commercial |
-| Data releases | CC BY-SA 4.0 — [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md) | inherited from Cologne's ShareAlike, which does not permit adding a non-commercial restriction to derived data |
+| Data from the Cologne dictionaries | CC BY-NC-SA 3.0 — [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md) | the licence stated in the header of MW, PWG, PW, AP90 and most others |
+| Other data | stated per dataset, mostly CC BY-SA 4.0 | corpus counts, reading packs, our own gold data |
 
 ## FAQ
 
@@ -276,16 +277,17 @@ not code.
 ### Licensing & reuse
 
 **Can I use the data?**
-Yes — data releases are CC BY-SA 4.0: use them, including commercially,
-with attribution and share-alike. This is inherited from Cologne's own
-licensing; a non-commercial restriction legally cannot be attached to data
-derived from BY-SA sources.
+Yes, with attribution and share-alike. Data derived from the Cologne
+dictionaries is CC BY-NC-SA 3.0, so not for commercial use: that is what the
+dictionary headers state. Most other datasets are CC BY-SA 4.0. Each
+dataset's licence is in
+[`datasets.json`](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json)
+and on the directory page.
 
-**Why is the code non-commercial but the data isn't?**
-Because the two have different ancestors. The data derives from Cologne
-(BY-SA, share-alike is contagious); the code is original work and carries
-CC BY-NC 4.0 — free for scholarship and teaching, commercial use by
-permission.
+**Why do code and data have different licences?**
+Because they have different sources. Data takes the terms of what it was
+derived from; the code is original work under CC BY-NC 4.0, free for
+scholarship and teaching, commercial use by permission.
 
 **Can I self-host it?**
 Yes — the architecture is local-first by contract (everything builds and runs

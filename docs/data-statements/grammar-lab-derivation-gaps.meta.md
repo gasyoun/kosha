@@ -32,7 +32,7 @@ via `src/kosha/transliterate.py`). No network (R12).
 
 ## License
 
-CC BY-SA 4.0 — same composition tier as `panini-derivation-status`
+CC BY-NC-SA 3.0 — same composition tier as `panini-derivation-status`
 (vidyut MIT + DCS CC BY 4.0 attribution inherited through the join).
 
 ## Deprecation status

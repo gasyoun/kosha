@@ -49,7 +49,7 @@ are the point of the deliverable (ARCHITECTURE §5; VERIFICATION 3a-3, 3a-8).
 
 ## License
 
-**CC BY-SA 4.0** with vidyut + DCS attribution (A4 composition).
+**CC BY-NC-SA 3.0** with vidyut + DCS attribution (A4 composition).
 
 ## Deprecation status
 

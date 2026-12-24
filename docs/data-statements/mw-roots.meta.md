@@ -31,7 +31,7 @@ MW 1899, file `v02/mw/mw_roots.tsv` in
 [sanskrit-lexicon/csl-orig](https://github.com/sanskrit-lexicon/csl-orig) —
 server-regenerated upstream by the Cologne project (Funderburk, Malten et al.),
 mirrored unmodified into the kosha public tier. The printed source is a
-public-domain 1899 edition; the digitization is CC BY-SA 4.0.
+public-domain 1899 edition; the digitization is CC BY-NC-SA 3.0.
 
 ## Curation rationale
 
@@ -81,10 +81,13 @@ dataset was minted to end).
 
 ## License
 
-CC BY-SA 4.0, inherited from csl-orig per
+CC BY-NC-SA 3.0, inherited from csl-orig per
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 Attribution: Cologne Digital Sanskrit Dictionaries (Univ. of Cologne) and the
 kosha data release.
+
+This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
 
@@ -100,8 +103,8 @@ copy becomes a redirect row in the manifest rather than a re-served asset.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-SA
-4.0), asset `mw_roots.tsv`,
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-NC-SA
+3.0), asset `mw_roots.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.5.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.5.0),
 with attribution to the Cologne Digital Sanskrit Dictionaries. Zenodo DOI [10.5281/zenodo.22105641](https://doi.org/10.5281/zenodo.22105641) (minted 26-08-2026, re-cut of the identical data-v0.1.0 content -- that release predates the GitHub-Zenodo webhook wired 14-08-2026).
 

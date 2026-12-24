@@ -188,7 +188,7 @@ order is untouched).
 DCS-derived content: CC BY, attribution to Oliver Hellwig's Digital Corpus of
 Sanskrit; released compilation under the public-tier terms in
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)
-(CC BY-SA 4.0 where CDSL-derived MW sense keys are joined in). WordNet glosses
+(CC BY-NC-SA 3.0, because Cologne MW sense keys are joined in). WordNet glosses
 are Princeton WordNet (WordNet 3.0 license).
 
 ## Maintenance & sunset plan
@@ -203,7 +203,7 @@ cut. Each snapshot's file stays downloadable in its release for reproducibility.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release* (CC BY-SA 4.0),
+Cite the release: *Gasuns Sanskrit Dictionary data release* (CC BY-NC-SA 3.0),
 asset `sense_frequency.tsv`, with attribution to the Digital Corpus of Sanskrit
 (Hellwig) and Princeton/Sanskrit WordNet. `CITATION.cff` + Zenodo DOI pending the
 next `/cut-release` freeze.

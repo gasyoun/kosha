@@ -8,7 +8,7 @@ _Created: 24-07-2026 · Last updated: 24-07-2026_
 | Builder | [`scripts/build_sense_crossdict_pilot.py`](https://github.com/gasyoun/kosha/blob/main/scripts/build_sense_crossdict_pilot.py) |
 | Scope | **500-headword pilot only** (H1455 list) — not full inventory |
 | Tier | public |
-| Licence | CC BY-SA 4.0 (Cologne + DCS composition as for sibling concordance) |
+| Licence | CC BY-NC-SA 3.0 (Cologne headers of PWG, MW and AP90; DCS part CC BY 4.0) |
 | Handoff | H1587 · next-programme W2 |
 | Model | Grok 4.5 (`grok-4.5`) |
 

@@ -307,7 +307,7 @@ def write_json(items, n_tokens):
             "index": "SanskritLexicography/RussianTranslation/src/headword_index.tsv + "
                       "reverse_paradigm_index.json (E31, PWG-derived)",
             "builder": "scripts/build_zaliznyak_drills.py",
-            "license": "public/MIT; data CC BY-SA 4.0 (Cologne PWG, DCS/Dr. Mārcis Gasūns)",
+            "license": "code MIT; data CC BY-NC-SA 3.0 (Cologne PWG header; DCS/Dr. Mārcis Gasūns)",
             "distinct_classes": n_tokens,
         },
         "item_types": {
