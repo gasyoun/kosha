@@ -87,6 +87,21 @@ def test_in_release_closed_vocabulary(datasets):
     assert not bad, f"rows with in_release outside the closed vocabulary: {bad}"
 
 
+def test_download_links_name_a_real_release_tag(page, datasets):
+    """No link is built from a vocabulary word ('not-applicable', 'unreleased').
+
+    Falsified by the defect found on 24-12-2026: 16 public cards offered a
+    Download button to /releases/download/not-applicable/... , which is a 404.
+    """
+    row = {"tier": "public", "release_asset": "a.tsv", "source_repo": "https://example.org/src"}
+    for word in ("not-applicable", "unreleased"):
+        assert bd.download_url({**row, "in_release": word}) == row["source_repo"]
+    assert bd.download_url({**row, "in_release": "data-v0.6.0"}).endswith(
+        "/releases/download/data-v0.6.0/a.tsv")
+    tags = set(re.findall(r"/gasyoun/kosha/releases/download/([^/\"]+)/", page))
+    assert tags and all(RELEASE_TAG_RE.match(t) for t in tags), tags
+
+
 def test_public_released_rows_require_release_asset(datasets):
     """Every public row naming a release tag has a non-empty release_asset.
 
