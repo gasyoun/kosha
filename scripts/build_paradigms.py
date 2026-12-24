@@ -69,6 +69,9 @@ DEMO_LEMMAS = [
     "rAma", "Bagavat", "Darmakzetra", "BU",
     "deva", "agni", "guru", "nadI", "Atman", "gaja", "kavi", "vAc",
 ]
+# Also publish the forward table linked by w/gam.html. The reverse tier stays
+# at its existing demo coverage; it requires analyses across the whole DB.
+DEMO_FORWARD_ONLY = ["gam"]
 
 
 def card_token(slp1: str) -> str:
@@ -214,10 +217,11 @@ def main():
     con = open_db(args.db)
     t0 = time.time()
     lemmas = select_lemmas(con, args)
-    print(f"[paradigms] {len(lemmas)} lemma(s) selected "
+    forward = lemmas + DEMO_FORWARD_ONLY if args.demo and not args.lemmas else lemmas
+    print(f"[paradigms] {len(forward)} lemma(s) selected for forward tables "
           f"({'demo' if args.demo else 'all' if args.all else 'limit/lemmas'})")
 
-    n_para = emit_paradigms(con, lemmas, args.out, args.force)
+    n_para = emit_paradigms(con, forward, args.out, args.force)
     print(f"[paradigms] wrote {n_para} paradigm shard(s) -> {args.out / 'paradigms'}")
 
     full_rev = args.all and args.full_reverse

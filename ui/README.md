@@ -8,8 +8,9 @@ Wave K2, built over Wave K2a's backend (the `inflections` / `forms` /
 `stem_bridge` tables and `/api/v1/forms/{form}/analyze`). Svelte 5 + Vite; the
 production build ships into
 [`../docs/inflect/`](https://github.com/gasyoun/kosha/tree/main/docs/inflect)
-so MG's existing GitHub Pages deploy serves it at
-`https://gasyoun.github.io/kosha/inflect/` with no new deploy path.
+on repository-root GitHub Pages. The public [inflection lookup](https://gasyoun.github.io/kosha/inflect/)
+forwards to that build, preserving deep links such as `?lemma=rAma` and
+`#/w/rAma`. Only lemmas with a published shard have a table in static mode.
 
 ## Features (H183)
 
@@ -73,6 +74,13 @@ out-of-band by MG exactly like the P2 cards tier (run `/publish-safety-check`
 first). Each paradigm shard is byte-identical to `GET /api/v1/paradigm/<slp1>` —
 parity locked by
 [`../tests/test_paradigms.py`](https://github.com/gasyoun/kosha/blob/main/tests/test_paradigms.py).
+
+The forward-only `gam` demo uses all 180 **generated** present-system rows in
+the [published morphology concordance](https://gasyoun.github.io/kosha/concordance/morphology/#gam),
+including alternate forms. They are not all corpus attestations. Its MW reference
+is [63409](https://github.com/sanskrit-lexicon/MWinflect/blob/bfc40650195ed1d7a513834122baa95d14598703/verbs/pysanskritv2/inputs/verb_cp.txt#L226).
+The regular demo build above reproduces the forward table from the full local DB;
+it does not add any reverse parses for this root.
 
 ## Reuse (maximum-reuse rules)
 
