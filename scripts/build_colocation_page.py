@@ -28,15 +28,21 @@ Output:
   colocation/data/<dict>.js    window.COLOC_DATA['<dict>'] = {leaves:[...], index:{colkey->leafIdx}}
                                (lazy-loaded per dict via <script src>, works on file://)
 
-Deterministic; no network; safe to regenerate + commit to main (Pages redeploys).
+Optional --spread-evidence binds an independently checked facing-page map and occupied-record index
+against the exact local DB digest; --pwg-reverse consumes the canonical PWG reverse TSV.
+Full spread text is rendered only for confirmed pairs, in lazy per-spread files.
+Default one-page generation is unchanged. No network or automatic publishing.
 """
 import argparse
 import collections
+import hashlib
 import io
 import json
 import os
 import sqlite3
 import sys
+
+from colocation_spread import (SpreadHold, page_key, plan_spreads, read_snapshot, _spread_payload, verify_snapshot)
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
 from scan_resolver import scan_url
@@ -131,6 +137,83 @@ def write_data(out_dir, dict_code, data):
     return os.path.getsize(path)
 
 
+
+def add_spread_projection(con, out_dir, dict_code, data, spec, reverse_bytes, render):
+    """Optional spread only: hold one read snapshot through all payload reads.
+
+    Never commit or roll back a caller-owned transaction. Legacy page mode
+    keeps its existing path. Recheck its supplied page projection inside the
+    spread snapshot before using it as the spread's navigation anchor.
+    """
+    own_snapshot = not con.in_transaction
+    if own_snapshot:
+        con.execute("BEGIN")
+    try:
+        if build_dict(con, dict_code) != data:
+            raise SpreadHold("base page projection changed before spread planning")
+        return _add_spread_projection(con, out_dir, dict_code, data, spec,
+                                      reverse_bytes, render)
+    finally:
+        if own_snapshot:
+            con.rollback()
+
+
+def _add_spread_projection(con, out_dir, dict_code, data, spec, reverse_bytes, render):
+    source = con.execute("SELECT edition,csl_orig_commit FROM sources WHERE dict=?",
+                         (dict_code,)).fetchone()
+    if source is None:
+        raise SpreadHold("dictionary source absent")
+    records, digest = read_snapshot(con, dict_code)
+    plan = plan_spreads(dict_code, records, source, digest, spec,
+                        reverse_bytes=reverse_bytes)
+    index = {}
+    page_index = {}
+    meta = {}
+    for i, leaf in enumerate(data["leaves"]):
+        if dict_code == "pwg":
+            vol, phys = leaf["p"].split("·leaf ")
+            key = page_key(int(vol), int(phys))
+        else:
+            key = page_key(None, int(leaf["p"]))
+        sid = plan["index"].get(key)
+        if sid is not None:
+            page_index[key] = i
+            for col in leaf["cols"]:
+                index[col["c"]] = sid
+    for pair in plan["pairs"]:
+        payload = _spread_payload(con, dict_code, plan, pair, render)
+        sid = pair["id"]
+        keys = [p["key"] for p in pair["pages"]]
+        anchor = next((page_index[p] for p in keys if p in page_index), None)
+        token = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                                          separators=(",", ":")).encode("utf-8")).hexdigest()
+        payload["token"] = token
+        meta[str(sid)] = {"pages": keys, "anchor": anchor, "token": token,
+                          "edition": plan["edition"], "source": plan["source"],
+                          "record_sha256": plan["record_sha256"], "prev": pair["prev"], "next": pair["next"]}
+        path = os.path.join(out_dir, "data", f"{dict_code}-spread-{sid}-{token}.js")
+        with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("window.COLOC_SPREAD=window.COLOC_SPREAD||{};window.COLOC_SPREAD[%s]="
+                    % json.dumps(f"{dict_code}:{sid}:{token}"))
+            json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+            f.write(";\n")
+    # One frame recheck, not a full dictionary scan per spread. A failed
+    # generation never returns an available manifest. Any already-written
+    # content-addressed scratch assets remain unreferenced by HOLD metadata.
+    verify_snapshot(con, dict_code, plan)
+    return {"status": "available", "index": index, "meta": meta,
+            "page_index": plan["index"]}
+
+
+def _no_duplicate_json(pairs):
+    result = {}
+    for k, v in pairs:
+        if k in result:
+            raise SpreadHold("duplicate spread manifest key")
+        result[k] = v
+    return result
+
+
 INDEX_HTML = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kosha — print co-location</title>
@@ -149,6 +232,7 @@ h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;max-width:
 .pager{display:inline-flex;gap:4px;align-items:center}
 .pager button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:15px}
 .pager button:disabled{opacity:.4;cursor:default}
+.spread-note{border:1px solid var(--line);padding:8px}.spread-scans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.spread-tile,.spread-article{border:1px solid var(--line);padding:12px;margin:8px 0}.spread-selected{background:#fff4b8;color:#111}.spread-selected a,.spread-selected button{color:#6b1919}.spread-text{white-space:pre-wrap;overflow-wrap:anywhere}.spread-select{font-weight:bold;color:var(--accent);background:transparent;border:0;cursor:pointer;text-align:left}.spread-edition,.spread-locus{font-size:13px;overflow-wrap:anywhere}.spread-article{max-width:100%}@media(max-width:680px){.spread-scans{grid-template-columns:1fr}}
 #jump,#q{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg)}
 #jump{width:120px}#q{flex:1;min-width:150px}
 #where{color:var(--mut);font-size:13px;white-space:nowrap}
@@ -173,10 +257,11 @@ footer{padding:14px 24px;color:var(--mut);font-size:12px;border-top:1px solid va
 a{color:var(--accent)}
 </style></head><body>
 <header><h1>kosha — print co-location</h1>
-<div class="sub">Which head-words were originally printed together on the same leaf of the scanned dictionary. The book sets <b>two columns per page</b>; each leaf is shown as its left + right column. Static snapshot of <code>/api/v1/page</code> — rendered from <code>kosha.db</code>, no live server.</div></header>
+<div class="sub">Which head-words were originally printed together on the same leaf of the scanned dictionary. The book sets <b>two columns per page</b>; each leaf is shown as its left + right column. Static snapshot of <code>/api/v1/page</code> — rendered from <code>kosha.db</code>, no live server. Optional spread mode requires independently checked facing-page and occupied-record evidence.</div></header>
 <div id="bar">
 <div class="tabs" id="tabs"></div>
 <span class="pager"><button id="prev" title="previous leaf">←</button><button id="next" title="next leaf">→</button></span>
+ <button id="spread-mode" type="button" aria-pressed="false">Facing-page spread</button>
 <input id="jump" placeholder="go to column, e.g. 1-0004 / 741,3 / 45a">
 <input id="q" placeholder="search a head-word (IAST or SLP1) across the whole dictionary…">
 <span id="where"></span>
@@ -185,6 +270,8 @@ a{color:var(--accent)}
 <footer>PWG column = Böhtlingk-Roth Spalte; a leaf = columns 2P−1 (LEFT) + 2P (RIGHT). MW/Apte show the columns of one physical page. <b>Caveat:</b> the source records column numbers, not the book's printed page number, so left/right <i>column</i> is exact but recto/verso of the physical leaf is not derivable here. Every head-word links to its kosha entry; 🖼 opens the Cologne scan. Built by <a href="https://github.com/gasyoun/kosha/blob/main/scripts/build_colocation_page.py">build_colocation_page.py</a> (H441).</footer>
 <script>
 var DICTS=__DICTS__, LABELS=__LABELS__, cur='pwg', idx=0, selection=0;
+var mode='page',spreadCurrent=null,spreadAttempt=0,selectedWord=null,selectedL=null;
+var spreadBtn=document.getElementById('spread-mode');window.COLOC_SPREAD=window.COLOC_SPREAD||{};
 // kosha lemma link — the live lemma UI is deploy-gated; until it is up we point
 // head-words back into this browser at their own column (deep link), which IS live.
 function lemmaHref(dict,slp1,col){return '#'+dict+'/'+encodeURIComponent(col)+'?w='+encodeURIComponent(slp1);}
@@ -220,6 +307,96 @@ function renderLeaf(hlWord){
  leafEl.innerHTML=h+'</div>';
  if(hlWord){var e=leafEl.querySelector('.w.hl');if(e)e.scrollIntoView({block:'center'});}
 }
+function node(tag,cls,txt){
+ var el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;
+}
+function showSpreadNotice(message){
+ renderLeaf(selectedWord);
+ leafEl.insertBefore(node('p','spread-note',message),leafEl.firstChild);
+ prev.disabled=next.disabled=true;spreadCurrent=null;
+}
+function renderSpreadPayload(payload){
+ leafEl.textContent='';
+ var summary=node('p','spread-note',payload.coverage==='complete'?
+   'All occupied records in the checked spread index; full rendered article text, not scan coordinates.':
+   'HOLD — known records only. '+(payload.index_complete?'':'Index completeness not verified. ')+'Unknown extents: '+payload.unknown_records+'; unrendered: '+payload.unrendered+'.');
+ leafEl.appendChild(summary);
+ leafEl.appendChild(node('p','spread-edition','Edition: '+payload.edition+' · '+payload.source));
+ var scans=node('div','spread-scans');
+ payload.pages.forEach(function(p){var tile=node('section','spread-tile');
+  tile.appendChild(node('h2','',p.side+' page '+p.key));
+  var url=safeUrl(p.scan);
+  if(url){var a=node('a','scan','Open confirmed scan');a.href=url;a.target='_blank';a.rel='noopener';tile.appendChild(a);}
+  else tile.appendChild(node('p','empty','Scan URL not verified'));
+  scans.appendChild(tile);});
+ leafEl.appendChild(scans);
+ var list=node('section','spread-articles');
+ payload.records.forEach(function(r){
+  var match=selectedL?r.L===selectedL:!!selectedWord&&r.slp1===selectedWord;
+  var a=node('article','spread-article'+(match?' spread-selected':''));
+  var title=node('button','spread-select',r.slp1+' · '+cur+' · L '+r.L);
+  title.type='button';title.onclick=function(){renderCurrent(r.slp1,r.L);writeHash();};
+  a.appendChild(title);
+  a.appendChild(node('p','spread-locus','Occupied here: '+r.occupied.join(', ')+(r.occupied.indexOf(r.start)<0?' · continues from '+(r.start||'unknown'):'')));
+  a.appendChild(node('p','spread-text',r.text||'Article text unavailable — HOLD'));
+  var href=safeUrl(r.exact_link);
+  if(href){var link=node('a','scan','Open verified exact article');link.href=href;link.target='_blank';link.rel='noopener';a.appendChild(link);}
+  list.appendChild(a);
+ });
+ leafEl.appendChild(list);
+ var chosen=leafEl.querySelector('.spread-selected');
+ if(chosen)chosen.scrollIntoView({block:'nearest'});
+}
+function spreadMeta(){var D=data();return D.spread&&D.spread.meta?D.spread.meta[String(spreadCurrent)]:null;}
+function renderSpread(){
+ var request=++spreadAttempt,D=data(),lv=D.leaves[idx],S=D.spread;
+ prev.disabled=next.disabled=true;
+ if(!S||S.status!=='available'){showSpreadNotice('HOLD — facing-page evidence not available. Showing one-page context only.');return;}
+ if(spreadCurrent===null&&lv&&lv.cols.length){
+  var sid=S.index[lv.cols[0].c];spreadCurrent=Number.isInteger(sid)?sid:null;
+ }
+ var meta=spreadMeta();
+ if(!meta){showSpreadNotice('HOLD — this page has no verified facing partner. Showing one-page context only.');return;}
+ var d=cur,id=spreadCurrent,token=meta.token,edition=meta.edition,source=meta.source,generation=meta.record_sha256;
+ var expectedPages=Array.isArray(meta.pages)?Array.from(meta.pages):null;
+ if(typeof token!=='string'||!/^[0-9a-f]{64}$/.test(token)||typeof generation!=='string'||!/^[0-9a-f]{64}$/.test(generation)||typeof edition!=='string'||!edition||typeof source!=='string'||!source||!expectedPages||expectedPages.length!==2||expectedPages.some(function(p){return typeof p!=='string'||!p;})){showSpreadNotice('HOLD — spread asset or source generation identity missing.');return;}
+ var key=d+':'+id+':'+token;
+ whereEl.textContent='spread · '+expectedPages.join(' + ');
+ prev.disabled=meta.prev===null;next.disabled=meta.next===null;
+ prev.title='previous verified consecutive spread';next.title='next verified consecutive spread';
+ var boundary=node('p','spread-note',(prev.disabled?'Previous spread unknown or boundary. ':'')+(next.disabled?'Next spread unknown or boundary.':''));
+ function ready(){
+  if(request!==spreadAttempt||mode!=='spread'||d!==cur||id!==spreadCurrent)return;
+  // A later base data generation may replace the metadata without navigation.
+  // Fence against the live metadata and the immutable requested identity, not
+  // a captured mutable object or just the payload's own old generation.
+  var liveData=data(),live=liveData&&liveData.spread&&liveData.spread.status==='available'?spreadMeta():null;
+  var payload=window.COLOC_SPREAD[key];
+  if(!live||live.token!==token||live.edition!==edition||live.source!==source||live.record_sha256!==generation||!Array.isArray(live.pages)||live.pages.length!==expectedPages.length||!expectedPages.every(function(p,i){return live.pages[i]===p;})||!payload||payload.dict!==d||payload.id!==id||payload.token!==token||payload.edition!==edition||payload.source!==source||payload.record_sha256!==generation||!Array.isArray(payload.pages)||payload.pages.length!==expectedPages.length||!expectedPages.every(function(p,i){return payload.pages[i]&&payload.pages[i].key===p;})||!Array.isArray(payload.records)){leafEl.textContent='HOLD — spread data unavailable or identity mismatch';prev.disabled=next.disabled=true;return;}
+  renderSpreadPayload(payload);leafEl.insertBefore(boundary,leafEl.firstChild);writeHash();
+ }
+ if(window.COLOC_SPREAD[key]){ready();return;}
+ leafEl.textContent='Loading verified spread…';
+ var script=document.createElement('script');script.src='data/'+d+'-spread-'+id+'-'+token+'.js';
+ script.onload=ready;script.onerror=function(){if(request===spreadAttempt&&mode==='spread'){leafEl.textContent='HOLD — spread data unavailable';prev.disabled=next.disabled=true;}};
+ document.head.appendChild(script);
+}
+function renderCurrent(word,L){
+ ++spreadAttempt;selectedWord=word||null;selectedL=L||null;
+ if(mode==='spread')renderSpread();else{prev.title='previous leaf';next.title='next leaf';renderLeaf(selectedWord);}
+}
+function setMode(nextMode){
+ if(nextMode==='page'&&spreadCurrent!==null){var m=spreadMeta();if(m&&m.anchor!==null)idx=m.anchor;}
+ mode=nextMode;spreadCurrent=null;spreadBtn.setAttribute('aria-pressed',mode==='spread'?'true':'false');
+ renderCurrent(selectedWord,selectedL);writeHash();
+}
+spreadBtn.onclick=function(){setMode(mode==='spread'?'page':'spread');};
+function moveSpread(delta){
+ var meta=spreadMeta(),sid=meta&&(delta<0?meta.prev:meta.next);
+ if(sid===null||sid===undefined)return;
+ spreadCurrent=sid;renderCurrent(null,null);writeHash();
+}
+
 function inDictionary(dict,render){
  var changed=dict!==cur, loading=!window.COLOC_DATA[dict], request=++selection;
  cur=dict;syncTabs();if(changed)clearSearchResults();
@@ -235,16 +412,18 @@ function inDictionary(dict,render){
  sc.onload=ready;sc.onerror=function(){if(request===selection)leafEl.innerHTML='<p class="na">Failed to load '+esc(cur)+' data.</p>';};
  document.head.appendChild(sc);}
 function go(dict,leafIdx,hlWord){inDictionary(dict,function(D){
- idx=Math.max(0,Math.min(leafIdx,D.leaves.length-1));renderLeaf(hlWord);
+ idx=Math.max(0,Math.min(leafIdx,D.leaves.length-1));spreadCurrent=null;renderCurrent(hlWord,null);
  writeHash();});}
-function writeHash(){var D=data(),lv=D.leaves[idx];if(!lv||!lv.cols.length)return;
- var col=lv.cols[0].c;history.replaceState(null,'','#'+cur+'/'+encodeURIComponent(col));}
-prev.onclick=function(){if(idx>0){idx--;renderLeaf();writeHash();}};
-next.onclick=function(){if(idx<data().leaves.length-1){idx++;renderLeaf();writeHash();}};
-document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;
- if(e.key==='ArrowLeft')prev.click();else if(e.key==='ArrowRight')next.click();});
+function writeHash(){var D=data(),lv=D.leaves[idx];
+ if(mode==='spread'&&spreadCurrent!==null&&spreadMeta()){var params=new URLSearchParams();if(selectedWord)params.set('w',selectedWord);if(selectedL)params.set('L',selectedL);history.replaceState(null,'','#'+cur+'/spread/'+spreadCurrent+(params.toString()?'?'+params.toString():''));return;}
+ if(!lv||!lv.cols.length)return;var col=lv.cols[0].c;history.replaceState(null,'','#'+cur+'/'+encodeURIComponent(col)+(selectedWord?'?w='+encodeURIComponent(selectedWord):''));}
+prev.onclick=function(){if(mode==='spread'){moveSpread(-1);return;}if(idx>0){idx--;renderCurrent();writeHash();}};
+next.onclick=function(){if(mode==='spread'){moveSpread(1);return;}if(idx<data().leaves.length-1){idx++;renderCurrent();writeHash();}};
+document.addEventListener('keydown',function(e){if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||e.target.isContentEditable||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'&&!prev.disabled){e.preventDefault();prev.click();}else if(e.key==='ArrowRight'&&!next.disabled){e.preventDefault();next.click();}});
 jump.onchange=function(){var k=jump.value.trim();var D=data();
- if(k in D.index){go(cur,D.index[k]);}else{whereEl.textContent='no column '+k;}};
+ if(mode==='spread'&&D.spread&&D.spread.page_index&&Number.isInteger(D.spread.page_index[k])){spreadCurrent=D.spread.page_index[k];renderCurrent();writeHash();}
+ else if(k in D.index){go(cur,D.index[k]);}else{whereEl.textContent='no column or verified spread page '+k;}};
 // global search across the loaded dict's words
 function clearSearchResults(){var old=document.querySelector('.results');if(old)old.remove();}
 function refreshSearch(){
@@ -264,10 +443,13 @@ function refreshSearch(){
  leafEl.parentNode.insertBefore(box,leafEl);
 }
 q.oninput=refreshSearch;
-function fromHash(){var m=/^#([a-z0-9]+)\/([^?]+)(?:\?w=(.*))?$/.exec(location.hash||'');
+function fromHash(){var m=/^#([a-z0-9]+)\/([^?]+)(?:\?(.*))?$/.exec(location.hash||'');
  if(!m)return false;var d=m[1];if(DICTS.indexOf(d)<0)return false;
- var col=decodeURIComponent(m[2]),w=m[3]?decodeURIComponent(m[3]):null;
- inDictionary(d,function(D){var li=(col in D.index)?D.index[col]:0;idx=li;renderLeaf(w);});return true;}
+ var params=new URLSearchParams(m[3]||''),w=params.get('w'),L=params.get('L'),sp=/^spread\/(\d+)$/.exec(m[2]);
+ if(sp){mode='spread';spreadBtn.setAttribute('aria-pressed','true');inDictionary(d,function(D){spreadCurrent=Number(sp[1]);renderCurrent(w,L);});return true;}
+ var col;try{col=decodeURIComponent(m[2]);}catch(e){return false;}
+ mode='page';spreadBtn.setAttribute('aria-pressed','false');spreadCurrent=null;
+ inDictionary(d,function(D){var li=(col in D.index)?D.index[col]:0;idx=li;renderCurrent(w,null);});return true;}
 window.addEventListener('hashchange',fromHash);
 syncTabs();if(!fromHash())go('pwg',0);
 </script></body></html>
@@ -289,7 +471,20 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default=os.path.join("data", "db", "kosha.db"))
     ap.add_argument("--out", default="colocation", help="output dir (repo-root Pages path)")
+    ap.add_argument("--spread-evidence", help="checked derived page/occupied-record JSON manifest")
+    ap.add_argument("--pwg-reverse", help="canonical PWG reverse TSV for this source (optional spread only)")
     args = ap.parse_args()
+    evidence = {}
+    reverse = None
+    if args.spread_evidence:
+        with io.open(args.spread_evidence, encoding="utf-8") as f:
+            packet = json.load(f, object_pairs_hook=_no_duplicate_json)
+        if not isinstance(packet, dict) or packet.get("schema") != 1 or not isinstance(packet.get("dictionaries"), dict):
+            raise SpreadHold("wrong spread evidence manifest schema")
+        evidence = packet["dictionaries"]
+        if args.pwg_reverse:
+            with open(args.pwg_reverse, "rb") as f:
+                reverse = f.read()
 
     con = sqlite3.connect(args.db)
     con.row_factory = sqlite3.Row
@@ -300,6 +495,14 @@ def main():
         if not data["leaves"]:
             sys.stderr.write(f"  [coloc] {d}: no located entries, skipping\n")
             continue
+        if d in evidence:
+            from kosha.api.serializer import render_sanitized
+            try:
+                os.makedirs(os.path.join(args.out, "data"), exist_ok=True)
+                data["spread"] = add_spread_projection(con, args.out, d, data, evidence[d], reverse, render_sanitized)
+            except SpreadHold as exc:
+                data["spread"] = {"status": "hold"}
+                sys.stderr.write(f"  [spread] {d}: HOLD — {exc}\n")
         size = write_data(args.out, d, data)
         present.append(d)
         nwords = sum(len(c["words"]) for lf in data["leaves"] for c in lf["cols"])
