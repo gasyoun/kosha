@@ -197,6 +197,58 @@ class SpreadTests(unittest.TestCase):
         self.assertIsNone(plan["pairs"][0]["pages"][0]["scan"])
         self.assertIsNone(plan["pairs"][0]["prev"])
 
+    def test_repeated_scan_url_within_spread_suppresses_both_not_articles(self):
+        s=copy.deepcopy(self.spec)
+        s["pages"][2]["scan_url"]=s["pages"][1]["scan_url"]
+        # Both rows still assert separate exact page identities and evidence.
+        plan=self.plan(spec=s)
+        a,b=plan["pairs"]
+        self.assertEqual([p["key"] for p in a["pages"]],["1-p0002","1-p0003"])
+        self.assertEqual([p["scan"] for p in a["pages"]],[None,None])
+        self.assertEqual([r["L"] for r in a["records"]],["1","2","3"])
+        self.assertEqual([r["L"] for r in b["records"]],["4"])
+        self.assertEqual((a["prev"],a["next"],b["prev"],b["next"]),(None,1,0,None))
+        result=spread_payload(self.db,"pwg",plan,a,lambda d,b:b)
+        self.assertEqual([p["scan"] for p in result["pages"]],[None,None])
+        self.assertEqual([r["text"] for r in result["records"]],
+                         ["Full article 1 body","Full article 2 body","Full article 3 body"])
+        self.assertEqual(result["coverage"],"complete") # article coverage, not scan coverage
+
+    def test_repeated_scan_url_cross_pair_and_unpaired_volume_suppressed(self):
+        for target in (3,7):
+            with self.subTest(target=target):
+                s=copy.deepcopy(self.spec)
+                s["pages"][3]=page(1,4,"left",True)
+                s["pages"][4]=page(1,5,"right",True)
+                p=s["pages"][target]
+                p.update(scan_url=s["pages"][1]["scan_url"],
+                         scan_evidence="fixture exact scan receipt",
+                         scan_for=page_key(p["vol"],p["page"]))
+                plan=self.plan(spec=s)
+                a,b=plan["pairs"]
+                self.assertEqual([p["key"] for p in a["pages"]],["1-p0002","1-p0003"])
+                self.assertEqual([p["key"] for p in b["pages"]],["1-p0004","1-p0005"])
+                self.assertIsNone(a["pages"][0]["scan"])
+                self.assertEqual(a["pages"][1]["scan"],s["pages"][2]["scan_url"])
+                self.assertEqual(b["pages"][0]["scan"],None if target==3 else s["pages"][3]["scan_url"])
+                self.assertEqual(b["pages"][1]["scan"],s["pages"][4]["scan_url"])
+                self.assertEqual([r["L"] for r in a["records"]],["1","2","3"])
+                self.assertEqual([r["L"] for r in b["records"]],["4"])
+                self.assertEqual((a["prev"],a["next"],b["prev"],b["next"]),(None,1,0,None))
+
+    def test_distinct_verified_scans_and_unverified_hint_do_not_alias(self):
+        s=copy.deepcopy(self.spec)
+        s["pages"][3]=page(1,4,"left",True)
+        s["pages"][4]=page(1,5,"right",True)
+        plan=self.plan(spec=s)
+        self.assertEqual([p["scan"] for pair in plan["pairs"] for p in pair["pages"]],
+                         [s["pages"][k]["scan_url"] for k in (1,2,3,4)])
+        # An unbound hint is not a second independently asserted owner.
+        s["pages"][2]["scan_url"]=s["pages"][1]["scan_url"]
+        s["pages"][2]["scan_for"]="1-p0002"
+        a=self.plan(spec=s)["pairs"][0]
+        self.assertEqual([p["scan"] for p in a["pages"]],[s["pages"][1]["scan_url"],None])
+
     def test_MW_AP90_use_actual_page_not_pwg_floor(self):
         for d in ("mw","ap90"):
             db=fixture(d)

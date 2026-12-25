@@ -158,6 +158,19 @@ def plan_spreads(dict_code, records, source, digest, spec, *, reverse_bytes=None
                       "scan": scan}
         coords[(vol, num)] = key
 
+    # Within this checked dictionary/edition map a scan URL is a single-page
+    # claim. There is no independently verified canvas/region identity here
+    # that could safely disambiguate the same URL for different physical keys.
+    # Include unpaired pages and all volumes: no first-wins scan borrowing.
+    scan_claims = {}
+    for pg in pages.values():
+        if pg["scan"] is not None:
+            scan_claims.setdefault(pg["scan"], []).append(pg)
+    for claims in scan_claims.values():
+        if len(claims) > 1:
+            for pg in claims:
+                pg["scan"] = None
+
     if dict_code == "pwg":
         if (not isinstance(reverse_bytes, bytes) or
                 hashlib.sha256(reverse_bytes).hexdigest() != spec.get("reverse_sha256")):
