@@ -1,12 +1,12 @@
 # Data statement — Pāṇinian sūtra ↔ DCS corpus concordance (`paninian-corpus-concordance`)
 
-_Created: 24-07-2026 · Last updated: 24-07-2026_
+_Created: 24-07-2026 · Last updated: 25-12-2026_
 
 Data statement for the A4 / Concordance-Q3 **W2b** public dataset served by the
 kosha data-hub. Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json)
 (`id: paninian-corpus-concordance`). Download: [`paninian_concordance.tsv` in
-release data-v0.3.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.3.0).
+release data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1).
 
 ## Composition & counts
 
@@ -101,7 +101,17 @@ and DCS CC BY 4.0 compose without conflict. Attribution required:
 > Attestation loci from the Digital Corpus of Sanskrit (Oliver Hellwig et al.),
 > CC BY 4.0. Dictionary-side form generation from Cologne CDSL, CC BY-NC-SA 3.0.
 
-See [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+
+## Citation
+
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
+3.0), asset `paninian_concordance.tsv`,
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries, vidyut
+and the Digital Corpus of Sanskrit (Hellwig).
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
 
 ## Maintenance & sunset plan
 

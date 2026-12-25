@@ -1,10 +1,10 @@
 # Data statement — Aṣṭādhyāyī sūtra-coverage / dark-class map (`paninian-sutra-coverage-map`)
 
-_Created: 24-07-2026 · Last updated: 24-07-2026_
+_Created: 24-07-2026 · Last updated: 25-12-2026_
 
 Data statement for Concordance-Q3 **W3a** (H1468) — the programme exit check.
 Manifest: `id: paninian-sutra-coverage-map`. Download:
-[`sutra_coverage_map.tsv` in data-v0.3.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.3.0).
+[`sutra_coverage_map.tsv` in data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1).
 Build report:
 [SUTRA_COVERAGE_BUILD_REPORT.md](https://github.com/gasyoun/kosha/blob/main/data/concordance/SUTRA_COVERAGE_BUILD_REPORT.md).
 
@@ -50,6 +50,18 @@ are the point of the deliverable (ARCHITECTURE §5; VERIFICATION 3a-3, 3a-8).
 ## License
 
 **CC BY-NC-SA 3.0** with vidyut + DCS attribution (A4 composition).
+
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+
+## Citation
+
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
+3.0), asset `sutra_coverage_map.tsv`,
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries, vidyut
+and the Digital Corpus of Sanskrit (Hellwig).
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
 
 ## Deprecation status
 

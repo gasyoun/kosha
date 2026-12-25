@@ -244,14 +244,19 @@ python scripts/archive_senses.py                       # freeze senses → data/
 python scripts/build_crosswalk.py                      # old→new sense_crosswalk audit trail
 python scripts/freeze_release_manifest.py freeze --tag data-vX.Y.Z \
     --out data/manifest/frozen/data-vX.Y.Z.datasets.json   # the release's datasets.json asset
-python scripts/freeze_release_manifest.py gate --tag data-vX.Y.Z   # GO/NO-GO: refuses a stale frozen manifest or a row without release_asset/data_statement
+python scripts/freeze_release_manifest.py gate --tag data-vX.Y.Z   # GO/NO-GO: refuses a stale frozen manifest or a row without release_asset/data_statement/license/in-repo file
 python scripts/update_manifest.py refresh              # re-stat manifest rows (mechanical, safe unattended)
 ```
 
 The `gate` step is fail-closed and is re-run by CI on the tag push
 (`Data release gate` workflow) against the tagged commit itself: a release
 whose frozen manifest no longer matches its manifest, or whose released rows
-lack `release_asset`/`data_statement`, is refused.
+lack `release_asset`/`data_statement`/`license`, is refused. It also refuses a row
+whose file is not in this repository: Zenodo archives the repository, not the release
+assets. For a dataset built elsewhere, copy the file to
+[`data/mirror/`](https://github.com/gasyoun/kosha/tree/main/data/mirror) and set the
+row's `archive_path`. `.zenodo.json` sets the licence label of the Zenodo record; when it
+exists, Zenodo does not read `CITATION.cff`.
 
 The archive is gitignored and ships as a **GitHub release asset** — that asset
 URL is what `app/cite.py` embeds in citations, so a missing upload breaks the

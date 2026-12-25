@@ -2,7 +2,7 @@
 
 _Created: 06-07-2026 · Last updated: 16-12-2026_
 
-> **Truth-pass 16-12-2026.** The [data-v0.6.0 release](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.0) was published on 13-12-2026 with 15 datasets and a frozen manifest ([#780](https://github.com/gasyoun/kosha/pull/780)). The Whitney crosswalk was licensed after that cut and remains outside it ([#782](https://github.com/gasyoun/kosha/pull/782)). A GitHub release is not the separate P-D4 hosting decision.
+> **Truth-pass 16-12-2026.** The [data-v0.6.0 release](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.0) was published on 13-12-2026 with 15 datasets and a frozen manifest ([#780](https://github.com/gasyoun/kosha/pull/780)). The Whitney crosswalk was licensed after that cut and remains outside it ([#782](https://github.com/gasyoun/kosha/pull/782)). A GitHub release is not the separate P-D4 hosting decision. On 25-12-2026 [data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1) published the 18 Cologne-based datasets again under CC BY-NC-SA 3.0; it adds no dataset.
 
 > **Verdict 01-10-2026 ([H5575](https://github.com/gasyoun/Uprava/blob/main/handoffs/archive/H5575-OxAlpha_kosha_roadmap-verdict-w2-kosha-five-drain-first_01.10.26.md), wave 2) — REFRESH.**
 > The hub is live (data releases `data-v0.1.0`/`data-v0.2.0`, public

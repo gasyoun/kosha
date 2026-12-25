@@ -1,20 +1,20 @@
 {
   "manifest_version": "0.4.0",
-  "generated": "2026-10-18",
+  "generated": "2026-12-25",
   "hub": "kosha (Gasuns Sanskrit Dictionary) — the Sanskrit data-hub",
   "roadmap": "https://github.com/gasyoun/kosha/blob/main/DATA_HUB_ROADMAP.md",
   "license_public_tier": "Per dataset: each row states its own. CC BY-NC-SA 3.0 for data derived from the Cologne dictionaries, CC BY-SA 4.0 for most other rows (https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)",
   "canonical_base_future": "https://samskrtam.ru/kosha/data/",
-  "interim_release": "https://github.com/gasyoun/kosha/releases/tag/data-v0.6.0",
-  "note_for_agents": "This is the ONE machine-readable list of canonical derived Sanskrit datasets across the ~85 repos. Before deriving an alignment/frequency/headword/crosswalk asset, check here. tier=public assets are downloadable from the interim_release URL; tier=restricted assets exist but are not published (rights-encumbered or unbackuped local-only) — consult their source repo; tier=intermediate is raw/working data that feeds another registered dataset — not standalone-citable, not rights-gated, just not a finished asset in its own right (excluded from the public directory page). A session that creates or changes a derived dataset MUST add/update its row here in the same pass. Optional planning fields since manifest_version 0.2.0: status (awaiting-consumer | diff-then-decide | internal-tooling) marks a row with zero consumers that is (a) open for a consumer, (b) pending a content-diff before a supersede-or-keep verdict, or (c) internal tooling with no external consumer expected; consumer_candidates [{repo,use,confidence}] are PLAN entries only — never promote a candidate into consumers until the consuming lane actually wires up, at which point the candidate entry is removed and consumers gains the repo. FAIR fields since manifest_version 0.3.0 (H4075, 04-09-2026): doi (citable Zenodo DOI when one exists — minted for the row, never placeholder), license (per-row license where established — a public row holding text, headwords, entry or sense lists, or markup of a Cologne dictionary takes the licence in that dictionary's csl-orig header, CC BY-NC-SA 3.0 for most; other public rows are normally CC BY-SA 4.0; restricted/intermediate rows carry it only when their own rights statement establishes one), data_statement (provenance README under docs/data-statements/). CRLF NOTICE (H3976, 07-09-2026): nine published TSV assets across data-v0.2.0/data-v0.3.0/data-v0.5.0 carry CRLF line endings from the upload checkout and so do not byte-match this manifest's LF-canonical size_bytes/sha256 — content is identical, only line-ending bytes differ, both byte sequences and reproducible LF-canonical checksums are recorded in docs/ERRATA_CRLF_RELEASE_ASSETS_07-09-2026.md rather than the assets being silently re-uploaded under their already-DOI-archived tags. Provenance/lifecycle fields since manifest_version 0.4.0 (H6979): made_by, model, handoff, layer_status (active|dormant|retired — NOT the planning `status` key), owner + review_after (dormant only), provenance_source, built_at. Spec: docs/LAYER_SIDECAR_SPEC.md.",
+  "interim_release": "https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1",
+  "note_for_agents": "This is the ONE machine-readable list of canonical derived Sanskrit datasets across the ~85 repos. Before deriving an alignment/frequency/headword/crosswalk asset, check here. tier=public assets are downloadable from the interim_release URL; tier=restricted assets exist but are not published (rights-encumbered or unbackuped local-only) — consult their source repo; tier=intermediate is raw/working data that feeds another registered dataset — not standalone-citable, not rights-gated, just not a finished asset in its own right (excluded from the public directory page). A session that creates or changes a derived dataset MUST add/update its row here in the same pass. Optional planning fields since manifest_version 0.2.0: status (awaiting-consumer | diff-then-decide | internal-tooling) marks a row with zero consumers that is (a) open for a consumer, (b) pending a content-diff before a supersede-or-keep verdict, or (c) internal tooling with no external consumer expected; consumer_candidates [{repo,use,confidence}] are PLAN entries only — never promote a candidate into consumers until the consuming lane actually wires up, at which point the candidate entry is removed and consumers gains the repo. FAIR fields since manifest_version 0.3.0 (H4075, 04-09-2026): doi (citable Zenodo DOI when one exists — minted for the row, never placeholder), license (per-row license where established — a public row holding text, headwords, entry or sense lists, or markup of a Cologne dictionary takes the licence in that dictionary's csl-orig header, CC BY-NC-SA 3.0 for most; other public rows are normally CC BY-SA 4.0; restricted/intermediate rows carry it only when their own rights statement establishes one), data_statement (provenance README under docs/data-statements/). archive_path (since data-v0.6.1): the released file inside this repo when source_path is not one, so the Zenodo archive of the tag contains it; the release gate requires license and an in-repo file for every released row. CRLF NOTICE (H3976, 07-09-2026): nine published TSV assets across data-v0.2.0/data-v0.3.0/data-v0.5.0 carry CRLF line endings from the upload checkout and so do not byte-match this manifest's LF-canonical size_bytes/sha256 — content is identical, only line-ending bytes differ, both byte sequences and reproducible LF-canonical checksums are recorded in docs/ERRATA_CRLF_RELEASE_ASSETS_07-09-2026.md rather than the assets being silently re-uploaded under their already-DOI-archived tags. Provenance/lifecycle fields since manifest_version 0.4.0 (H6979): made_by, model, handoff, layer_status (active|dormant|retired — NOT the planning `status` key), owner + review_after (dormant only), provenance_source, built_at. Spec: docs/LAYER_SIDECAR_SPEC.md.",
   "datasets": [
     {
       "id": "mw-roots",
       "title": "MW verbal-root inventory",
       "tier": "public",
-      "doi": "10.5281/zenodo.22105641",
+      "doi": "10.5281/zenodo.21965599",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.5.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "mw_roots.tsv",
       "format": "tsv",
       "rows": 2113,
@@ -28,7 +28,7 @@
         "csl-atlas",
         "RussianTranslation verb worklist"
       ],
-      "notes": "3 repos independently re-scanned mw.txt before this existed (got 750/809/1163) — consume this, never re-scan. Zenodo DOI 10.5281/zenodo.22105641 (minted 26-08-2026 for data-v0.5.0, a re-cut of the identical data-v0.1.0 content; data-v0.1.0 predates the GitHub-Zenodo webhook wired 14-08-2026).",
+      "notes": "3 repos independently re-scanned mw.txt before this existed (got 750/809/1163) — consume this, never re-scan. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.5.0 (10.5281/zenodo.22105641) has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/mw-roots.meta.md",
       "regen_checked": "2026-09-04 (H4046: NOT-REBUILDABLE upstream (server-regenerated))",
       "made_by": "upstream",
@@ -36,15 +36,16 @@
       "provenance_source": "builder",
       "built_at": "2026-06-26",
       "model": null,
-      "handoff": null
+      "handoff": null,
+      "archive_path": "data/mirror/mw_roots.tsv"
     },
     {
       "id": "mw-etymology",
       "title": "Headword→root derivation table (Pāṇinian, 10 dicts)",
       "tier": "public",
-      "doi": "10.5281/zenodo.22105641",
+      "doi": "10.5281/zenodo.21965599",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.5.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "mw_etymology.tsv",
       "format": "tsv",
       "rows": 9377,
@@ -57,7 +58,7 @@
         "WhitneyRoots",
         "csl-atlas"
       ],
-      "notes": "Derivations, distinct from the root inventory (mw-roots). Zenodo DOI 10.5281/zenodo.22105641 (minted 26-08-2026 for data-v0.5.0, a re-cut of the identical data-v0.1.0 content; data-v0.1.0 predates the GitHub-Zenodo webhook wired 14-08-2026).",
+      "notes": "Derivations, distinct from the root inventory (mw-roots). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.5.0 (10.5281/zenodo.22105641) has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/mw-etymology.meta.md",
       "regen_checked": "2026-09-04 (H4046: NOT-REBUILDABLE upstream (server-regenerated))",
       "made_by": "upstream",
@@ -65,19 +66,20 @@
       "provenance_source": "builder",
       "built_at": "2026-06-26",
       "model": null,
-      "handoff": null
+      "handoff": null,
+      "archive_path": "data/mirror/mw_etymology.tsv"
     },
     {
       "id": "dcs-cdsl-xref",
       "title": "DCS lemma ↔ CDSL headword crosswalk",
       "tier": "public",
-      "doi": "10.5281/zenodo.22105641",
+      "doi": "10.5281/zenodo.21965599",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.5.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "dcs_cdsl_xref.tsv",
       "format": "tsv",
-      "rows": 98606,
-      "size_bytes": 4313092,
+      "rows": 15902,
+      "size_bytes": 633294,
       "keying": "DCS lemma id ↔ CDSL headword (SLP1), 81.4% linked",
       "source_repo": "https://github.com/sanskrit-lexicon/csl-apidev",
       "source_path": "simple-search/dcs_xref/dcs_cdsl_xref.tsv",
@@ -87,7 +89,7 @@
         "csl-atlas",
         "VisualDCS"
       ],
-      "notes": "Reusable LOD linkset — never re-derive DCS↔CDSL joins. Zenodo DOI 10.5281/zenodo.22105641 (minted 26-08-2026 for data-v0.5.0, a re-cut of the identical data-v0.1.0 content; data-v0.1.0 predates the GitHub-Zenodo webhook wired 14-08-2026).",
+      "notes": "Reusable LOD linkset — never re-derive DCS↔CDSL joins. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.5.0 (10.5281/zenodo.22105641) has the same rows with the old CC BY-SA 4.0 label. Row count and size describe the released v1 file; the approved v2 re-cut (98,606 lemmas, 57.2% linked) waits for its upstream commit in data/xref/dcs_cdsl_xref_v2__pending-upstream.tsv.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/dcs-cdsl-xref.meta.md",
       "regen_checked": "2026-09-04 (H4046: VOTED re-cut applied — VOTED 04-09 — v2 re-cut built (98,606 attested lemmas, 56,377 linked 57.2%); коммит в csl-apidev ОЧЕРЕДНОЙ (Cologne fence) — стейдж data/xref/dcs_cdsl_xref_v2__pending-upstream.tsv; v1 = pre-conllu-rewrite срез)",
       "made_by": "unknown",
@@ -95,15 +97,16 @@
       "provenance_source": "path+first-commit",
       "built_at": "2026-06-11",
       "model": null,
-      "handoff": null
+      "handoff": null,
+      "archive_path": "data/mirror/dcs_cdsl_xref.tsv"
     },
     {
       "id": "union-headwords",
       "title": "Cross-dictionary union headword index",
       "tier": "public",
-      "doi": "10.5281/zenodo.22102090",
+      "doi": "10.5281/zenodo.21965599",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.4.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "union_headwords.tsv",
       "format": "tsv",
       "rows": 323422,
@@ -117,7 +120,7 @@
         "SanskritSpellCheck (union=N tags)",
         "PWG→EN pilot (94,753 subset)"
       ],
-      "notes": "THE headword master — 323k headwords across all dicts. Zenodo DOI 10.5281/zenodo.22102090 (minted 25-08-2026 for data-v0.4.0, a re-cut of the identical data-v0.1.0 content; data-v0.1.0 predates the GitHub-Zenodo webhook wired 14-08-2026).",
+      "notes": "THE headword master — 323k headwords across all dicts. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.4.0 (10.5281/zenodo.22102090) has 323,425 rows, before the refresh of 05-09-2026, with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/union-headwords.meta.md",
       "regen_checked": "2026-09-04 (H4075: refreshed over live csl-orig v02 — INM SaktreH→SaktreHputra + upstream moves since committed build; 323425→323422 rows; deterministic build_union.py rerun, SanskritLexicography PR pending; H4046 04-09 PASS)",
       "made_by": "unknown",
@@ -125,15 +128,16 @@
       "provenance_source": "path+first-commit",
       "built_at": "2026-06-26",
       "model": null,
-      "handoff": null
+      "handoff": null,
+      "archive_path": "data/mirror/union_headwords.tsv"
     },
     {
       "id": "mw-heritage-crosswalk",
       "title": "MW ↔ Heritage (INRIA) entry-level crosswalk",
       "tier": "public",
-      "doi": "10.5281/zenodo.22105641",
+      "doi": "10.5281/zenodo.21965599",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.5.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "mw_heritage_crosswalk.tsv",
       "format": "tsv",
       "rows": 185803,
@@ -146,14 +150,15 @@
         "kosha ingest (H345, kosha.db heritage_anchor table + /api/v1/lemma `heritage` witness)",
         "csl-atlas witness column (H346, delivered 08-07-2026 via csl-atlas PR #227)"
       ],
-      "notes": "Crosswalk itself is ours/publishable; the Heritage mirror data behind it is LGPLLR-pending (restricted tier). Zenodo DOI 10.5281/zenodo.22105641 (minted 26-08-2026 for data-v0.5.0, a re-cut of the identical data-v0.1.0 content; data-v0.1.0 predates the GitHub-Zenodo webhook wired 14-08-2026). History: this consumer was still marked queued until H3781 (01-09-2026) flipped the interlink edge live.",
+      "notes": "Crosswalk itself is ours/publishable; the Heritage mirror data behind it is LGPLLR-pending (restricted tier). History: this consumer was still marked queued until H3781 (01-09-2026) flipped the interlink edge live. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.5.0 (10.5281/zenodo.22105641) has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/mw-heritage-crosswalk.meta.md",
       "regen_checked": "2026-09-04 (H4046: FAIL-INPUT-DEFER)",
       "made_by": "ai",
       "handoff": "H099",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "archive_path": "data/mirror/mw_heritage_crosswalk.tsv"
     },
     {
       "id": "kosha-lemma-frequency",
@@ -189,7 +194,7 @@
       "title": "DCS per-sense frequency sidecar (3-layer: WN synset / MW sense / semdom; attested WordSem + estimated MFS)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.6.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "sense_frequency.tsv",
       "format": "tsv",
       "rows": 116788,
@@ -204,21 +209,22 @@
         "RussianTranslation mfs_baseline.py (corpus MFS)",
         "semdom-amarakosha-crosswalk A58"
       ],
-      "notes": "LEFT-JOIN sidecar — never overwrites kosha senses. Attested = WordSem gold (103,079 rows); estimated = H1588 single-witness MFS on untagged tokens (13,709 mw rows, 4.5M tokens) after ≥70% held-out gate. SCL witness fail-closed (H057). Companions: wordsem_inventory.tsv, wn_to_mw_map.tsv, wsd_fusion_report.md, wsd_heldout_eval.json, wsd_review_queue.tsv.",
+      "notes": "LEFT-JOIN sidecar — never overwrites kosha senses. Attested = WordSem gold (103,079 rows); estimated = H1588 single-witness MFS on untagged tokens (13,709 mw rows, 4.5M tokens) after ≥70% held-out gate. SCL witness fail-closed (H057). Companions: wordsem_inventory.tsv, wn_to_mw_map.tsv, wsd_fusion_report.md, wsd_heldout_eval.json, wsd_review_queue.tsv. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.6.0 (10.5281/zenodo.25152751) has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/kosha-sense-frequency.meta.md",
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "ai",
       "handoff": "H1453",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "mw-sense-dcs-join",
       "title": "MW senses x DCS citations — full-volume join (per-sense-freq axis)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.6.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "mw_sense_dcs_join.tsv.gz",
       "format": "tsv.gz",
       "rows": 303023,
@@ -231,22 +237,23 @@
         "csl-observatory research dashboards (feed mw_sense_dcs_observatory_feed.json, H6071)",
         "sense-corpus programme Q-wave"
       ],
-      "notes": "Both denominators: 143,428/303,023=47.33% of MW senses have a DCS-attested headword; 23,088/303,023=7.62% carry WordSem per-sense attested counts; 57,157/83,277=68.63% of DCS lemmas match an MW headword. Residues first-class: 159,595 dict_only senses (NOT ghost senses by default, FINDINGS 86 - corpus is lacunar), 26,120 corpus_only lemmas (sidecar TSV), 136,092 senses on homonym-collision keys (declared, corpus cannot split MW homonyms - adjudication stays human). dcs_count_all source = M9 archive.sqlite period_freq sidecar: validation cross-check vs dcs_full-2026 raw tokens shows strict lower bound (0 above in 50-sample). Validation: link 0/50 fail (IAST->SLP1 transcode probe, sanskrit-util canonical - never casefold SLP1), ws re-derivation from wn_to_mw_map 0/5 fail.",
+      "notes": "Both denominators: 143,428/303,023=47.33% of MW senses have a DCS-attested headword; 23,088/303,023=7.62% carry WordSem per-sense attested counts; 57,157/83,277=68.63% of DCS lemmas match an MW headword. Residues first-class: 159,595 dict_only senses (NOT ghost senses by default, FINDINGS 86 - corpus is lacunar), 26,120 corpus_only lemmas (sidecar TSV), 136,092 senses on homonym-collision keys (declared, corpus cannot split MW homonyms - adjudication stays human). dcs_count_all source = M9 archive.sqlite period_freq sidecar: validation cross-check vs dcs_full-2026 raw tokens shows strict lower bound (0 above in 50-sample). Validation: link 0/50 fail (IAST->SLP1 transcode probe, sanskrit-util canonical - never casefold SLP1), ws re-derivation from wn_to_mw_map 0/5 fail. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.6.0 (10.5281/zenodo.25152751) has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/mw-sense-dcs-join.meta.md",
       "regen_checked": "2026-10-06 (H6066 build+check+validate green)",
       "made_by": "ai",
       "handoff": "H6066",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "zaliznyak-grammar-index",
       "title": "Zaliznyak-style compact grammar-token index over all PWG",
       "tier": "public",
-      "doi": "10.5281/zenodo.22102090",
+      "doi": "10.5281/zenodo.21965599",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.4.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "zaliznyak_grammar_index.tsv",
       "format": "tsv",
       "rows": 98639,
@@ -260,14 +267,15 @@
         "kosha P4 grammar tokens",
         "gramdict mapping"
       ],
-      "notes": "FAIR data package; paradigms generated via vidyut, never transcribe static tables. Zenodo DOI 10.5281/zenodo.22102090 (minted 25-08-2026 for data-v0.4.0, a re-cut of the identical data-v0.1.0 content; data-v0.1.0 predates the GitHub-Zenodo webhook wired 14-08-2026).",
+      "notes": "FAIR data package; paradigms generated via vidyut, never transcribe static tables. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.4.0 (10.5281/zenodo.22102090) has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/zaliznyak-grammar-index.meta.md",
       "regen_checked": "2026-09-04 (H4075: reverse_index.py --build rerun over live csl-orig v02 — zero diff; builder located)",
       "made_by": "ai",
       "handoff": "H4075",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "archive_path": "data/mirror/zaliznyak_grammar_index.tsv"
     },
     {
       "id": "zaliznyak-token-distribution",
@@ -1190,7 +1198,7 @@
       "title": "CDSL headword ↔ DCS corpus concordance (B1, concordance core)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.2.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "dict_corpus_concordance.tsv",
       "format": "tsv",
       "rows": 74520,
@@ -1203,14 +1211,15 @@
         "concordance/dict/ static viewer",
         "Q2-Q4 concordance program"
       ],
-      "notes": "Q1 of CONCORDANCE_ROADMAP.md (concordance core: schema + tiered matcher + citable loci, reused Q2-Q4). Coverage sidecar dict_corpus_coverage.tsv (323425 rows): every union headword attested (66,257 = 20.5%) or classed absence — the 20.5% is the honest Zipf reality of a 5.7M-token corpus vs a 323k-headword union. Inputs consumed, never re-derived: dcs-cdsl-xref, union-headwords, dcs-full-sqlite. Citable loci are host-independent dcs:<sent_id> IDs (RISKS R5). DCS is CC BY 4.0; the headwords come from the Cologne dictionaries, so the file is CC BY-NC-SA 3.0.",
+      "notes": "Q1 of CONCORDANCE_ROADMAP.md (concordance core: schema + tiered matcher + citable loci, reused Q2-Q4). Coverage sidecar dict_corpus_coverage.tsv (323425 rows): every union headword attested (66,257 = 20.5%) or classed absence — the 20.5% is the honest Zipf reality of a 5.7M-token corpus vs a 323k-headword union. Inputs consumed, never re-derived: dcs-cdsl-xref, union-headwords, dcs-full-sqlite. Citable loci are host-independent dcs:<sent_id> IDs (RISKS R5). DCS is CC BY 4.0; the headwords come from the Cologne dictionaries, so the file is CC BY-NC-SA 3.0. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.2.0 has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/data-v0.2.0-batch.meta.md",
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "ai",
       "handoff": "H380",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "parallel-passage-concordance",
@@ -1705,7 +1714,7 @@
       "title": "MW definition-generation eval — frozen 500-headword sample + attestations + scored baseline outputs (H730)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.2.0",
+      "in_release": "data-v0.6.1",
       "format": "tsv+jsonl",
       "rows": 500,
       "size_bytes": 1579368,
@@ -1714,8 +1723,8 @@
       "source_path": "data/eval/defgen/ (frozen_sample.tsv + attestations.jsonl frozen; gen_*/judge_*/wsd_*/scores_* are run outputs: A-arms 11-07-2026, F1_fable_ctx 15-07-2026 H972)",
       "builder": "scripts/defgen_build_sample.py (arms: scripts/defgen_run_baselines.py, scoring: scripts/defgen_score.py)",
       "consumers": [],
-      "notes": "H730 (11-07-2026, Fable 5 claude-fable-5): first CDSL-side definition-modeling eval; joins A3 mw_en_tm x E26 lemma_frequency x C15 dcs_cdsl_xref x DCS 2026 sentences (CC BY 4.0, Hellwig). MW gloss text public domain. Judge scores gated (JUDGE-BENCH); WSD track is agreement-only pending DCS m_wordsem inventory recovery. H752 (11-07-2026): SHA-256 input digests added to frozen_sample.meta.json; this 500-headword seed-730 sample declared the single canonical frozen set (the parked rival lane's 520-headword sample was never scored and its branch deleted). H972 (15-07-2026, Fable 5 claude-fable-5): F1_fable_ctx arm added - in-session Claude generation over the gold-free inputs projection (scripts/defgen_fable_arm.py), scored + judged; leads all arms (chrF 24.35, token-F1 0.340, judge 4.60).",
-      "release_asset": "data/eval/defgen/frozen_sample.tsv",
+      "notes": "H730 (11-07-2026, Fable 5 claude-fable-5): first CDSL-side definition-modeling eval; joins A3 mw_en_tm x E26 lemma_frequency x C15 dcs_cdsl_xref x DCS 2026 sentences (CC BY 4.0, Hellwig). MW gloss text public domain. Judge scores gated (JUDGE-BENCH); WSD track is agreement-only pending DCS m_wordsem inventory recovery. H752 (11-07-2026): SHA-256 input digests added to frozen_sample.meta.json; this 500-headword seed-730 sample declared the single canonical frozen set (the parked rival lane's 520-headword sample was never scored and its branch deleted). H972 (15-07-2026, Fable 5 claude-fable-5): F1_fable_ctx arm added - in-session Claude generation over the gold-free inputs projection (scripts/defgen_fable_arm.py), scored + judged; leads all arms (chrF 24.35, token-F1 0.340, judge 4.60). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.2.0 has the same rows with the old CC BY-SA 4.0 label.",
+      "release_asset": "frozen_sample.tsv",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/data-v0.2.0-batch.meta.md",
       "regen_checked": "2026-09-04 (H4046: FAIL-INPUT-DEFER)",
       "consumer_candidates": [
@@ -1732,7 +1741,9 @@
       "built_at": "2026-07-11",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599",
+      "archive_path": "data/eval/defgen/frozen_sample.tsv"
     },
     {
       "id": "dcs-reading-pack-nala-1",
@@ -1985,8 +1996,8 @@
       "title": "Frequency-graded vocabulary curriculum — ordered teaching syllabus",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.2.0",
-      "release_asset": "data/frequency/vocab_curriculum.tsv",
+      "in_release": "data-v0.6.1",
+      "release_asset": "vocab_curriculum.tsv",
       "format": "tsv",
       "rows": 6667,
       "size_bytes": 1122775,
@@ -1999,7 +2010,7 @@
         "vocab-drills dataset",
         "Uprava stenogrammy-teaching-glossary crosswalk (H4813 Pair 13 taught-vs-corpus axis, 19-09-2026)"
       ],
-      "notes": "H947 Wave-1 pedagogy build (W1b). Public/MIT pedagogy layer, credit Dr. Marcis Gasuns. Applies the sandhi-curriculum method to words; gloss is the lemma's own dictionary card teaser (MW preferred), not DCS's lemma.meanings (only ~23% coverage on this lemma set, rejected as primary source).",
+      "notes": "H947 Wave-1 pedagogy build (W1b). Public/MIT pedagogy layer, credit Dr. Marcis Gasuns. Applies the sandhi-curriculum method to words; gloss is the lemma's own dictionary card teaser (MW preferred), not DCS's lemma.meanings (only ~23% coverage on this lemma set, rejected as primary source). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.2.0 has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/data-v0.2.0-batch.meta.md",
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
@@ -2007,15 +2018,16 @@
       "layer_status": "active",
       "provenance_source": "path+first-commit",
       "built_at": "2026-07-14",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "vocab-drills",
       "title": "Vocabulary drills — recognition/recall practice items",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.2.0",
-      "release_asset": "data/frequency/vocab_drills.json",
+      "in_release": "data-v0.6.1",
+      "release_asset": "vocab_drills.json",
       "format": "json",
       "rows": 13334,
       "size_bytes": 7336024,
@@ -2027,7 +2039,7 @@
         "vocab_curriculum.apkg (Anki deck)",
         "Systema/csl-guides quiz component (future, via the shared item schema)"
       ],
-      "notes": "H947 Wave-1 pedagogy build (W1b). Public/MIT pedagogy layer, credit Dr. Marcis Gasuns. No SRS scheduling here (deck items only, per the fence in H947 — Systema \"Saraswati\" owns scheduling).",
+      "notes": "H947 Wave-1 pedagogy build (W1b). Public/MIT pedagogy layer, credit Dr. Marcis Gasuns. No SRS scheduling here (deck items only, per the fence in H947 — Systema \"Saraswati\" owns scheduling). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.2.0 has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/data-v0.2.0-batch.meta.md",
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
@@ -2035,7 +2047,8 @@
       "layer_status": "active",
       "provenance_source": "path+first-commit",
       "built_at": "2026-07-14",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "thematic-vocabulary",
@@ -2744,7 +2757,7 @@
       "title": "vidyut-prakriya derivation harness over the AG bucket (A4, W2a)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.3.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "derivation_status.tsv",
       "format": "tsv",
       "rows": 401368,
@@ -2759,21 +2772,22 @@
         "data-v0.3.0 release asset",
         "grammar-lab-derivation-gaps join (H4795 DONE 19-09-2026 — engine-error roster by alternation class)"
       ],
-      "notes": "Full run over all 401,368 AG rows (883.8s, 454.1 forms/s, cached per-lemma vidyut derivation — 90,690 distinct lemmas). Status distribution: ok 72,764 (18.13%) · no-derivation 237,447 (59.16%) · ambiguous 86,857 (21.64%) · engine-error 4,300 (1.07%) — all four buckets always reported (2a-4), never only successes. 2,815 distinct sūtra chains recorded; chain length min 6 / median 12 / max 37 among ok rows. R-C3: engine-error is dominated by the verbal dhātu+gaṇa+lakāra mapping (new work here; the nominal mapping is E1-proven). R-C4: 256 ok rows are verb-derived AND carry tense_caveat=1 (DCS Tense=Past conflates aorist/perfect) — sūtra attribution for tense-specific rules on those rows may be off, flagged not silently counted. Full detail + 30-example sampled human-verification section: data/concordance/DERIVATION_HARNESS_BUILD_REPORT.md. Deliberately excludes W2b's sūtra->form inversion and the /concordance/panini/ web page — out of scope for this handoff. Released data-v0.3.0 (H1574 / W3b).",
+      "notes": "Full run over all 401,368 AG rows (883.8s, 454.1 forms/s, cached per-lemma vidyut derivation — 90,690 distinct lemmas). Status distribution: ok 72,764 (18.13%) · no-derivation 237,447 (59.16%) · ambiguous 86,857 (21.64%) · engine-error 4,300 (1.07%) — all four buckets always reported (2a-4), never only successes. 2,815 distinct sūtra chains recorded; chain length min 6 / median 12 / max 37 among ok rows. R-C3: engine-error is dominated by the verbal dhātu+gaṇa+lakāra mapping (new work here; the nominal mapping is E1-proven). R-C4: 256 ok rows are verb-derived AND carry tense_caveat=1 (DCS Tense=Past conflates aorist/perfect) — sūtra attribution for tense-specific rules on those rows may be off, flagged not silently counted. Full detail + 30-example sampled human-verification section: data/concordance/DERIVATION_HARNESS_BUILD_REPORT.md. Deliberately excludes W2b's sūtra->form inversion and the /concordance/panini/ web page — out of scope for this handoff. Released data-v0.3.0 (H1574 / W3b). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.3.0 has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/panini-derivation-status.meta.md",
       "regen_checked": "2026-09-04 (H4046: HEAVY-DEFER)",
       "made_by": "ai",
       "handoff": "H1368",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "paninian-corpus-concordance",
       "title": "Pāṇinian sūtra ↔ DCS corpus concordance (A4, W2b)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.3.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "paninian_concordance.tsv",
       "format": "tsv",
       "rows": 893482,
@@ -2787,14 +2801,15 @@
         "W3a sūtra-coverage map (H1468 DONE)",
         "data-v0.3.0 release asset"
       ],
-      "notes": "893,482 rows from 72,764 ok-status forms across 221 distinct sūtras (of the named 3983-sūtra vidyut enumeration (W3a)) spanning 7/8 adhyāyas (adhyāya 5: no exemplar in this build). Chain length (Ashtadhyayi-only steps) min 6 / median 12 / max 36. Per-sūtra ambiguity rate (2b-6, lemma-attributed — data/concordance/panini_ambiguity_by_sutra.tsv, 221 rows): median 27.1%, range 0.0-69.2%. tense_caveat=1 on 466 of the inverted ok forms, propagated verbatim (2b-5). PARKED GAP (documented, not hidden): exit-check 2b-1 asks for `ok`/`ambiguous` forms both inverted; W2a's shipped derivation_status.tsv carries an EMPTY chain_id for all 86,857 ambiguous rows (verified exhaustively — 0 exceptions), diverging from ARCHITECTURE_KOSHA_CONCORDANCE_Q3.md §4's stated 'records all of them' design. Re-deriving with vidyut to recover ambiguous-form chains was out of scope (W2a's output is this build's entire input per H1390). Follow-up: extend build_panini_derivations.py to record the tied candidate chain_id set for ambiguous rows so a future W2b re-run can invert them too. 165 of 52,025 derivation_chains.tsv steps (Dhatupatha/Varttika/Kaumudi, 0.32%) are excluded from the inversion — not Pāṇini's own Ashtadhyayi sūtras, don't fit anchor_id's regex. Full detail: data/concordance/PANINI_BUILD_REPORT.md. Released data-v0.3.0 (H1574 / W3b).",
+      "notes": "893,482 rows from 72,764 ok-status forms across 221 distinct sūtras (of the named 3983-sūtra vidyut enumeration (W3a)) spanning 7/8 adhyāyas (adhyāya 5: no exemplar in this build). Chain length (Ashtadhyayi-only steps) min 6 / median 12 / max 36. Per-sūtra ambiguity rate (2b-6, lemma-attributed — data/concordance/panini_ambiguity_by_sutra.tsv, 221 rows): median 27.1%, range 0.0-69.2%. tense_caveat=1 on 466 of the inverted ok forms, propagated verbatim (2b-5). PARKED GAP (documented, not hidden): exit-check 2b-1 asks for `ok`/`ambiguous` forms both inverted; W2a's shipped derivation_status.tsv carries an EMPTY chain_id for all 86,857 ambiguous rows (verified exhaustively — 0 exceptions), diverging from ARCHITECTURE_KOSHA_CONCORDANCE_Q3.md §4's stated 'records all of them' design. Re-deriving with vidyut to recover ambiguous-form chains was out of scope (W2a's output is this build's entire input per H1390). Follow-up: extend build_panini_derivations.py to record the tied candidate chain_id set for ambiguous rows so a future W2b re-run can invert them too. 165 of 52,025 derivation_chains.tsv steps (Dhatupatha/Varttika/Kaumudi, 0.32%) are excluded from the inversion — not Pāṇini's own Ashtadhyayi sūtras, don't fit anchor_id's regex. Full detail: data/concordance/PANINI_BUILD_REPORT.md. Released data-v0.3.0 (H1574 / W3b). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.3.0 has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/paninian-corpus-concordance.meta.md",
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "ai",
       "handoff": "H1390",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "ru-gloss-layer",
@@ -3048,7 +3063,7 @@
       "title": "Aṣṭādhyāyī sūtra-coverage / dark-class map (A4, W3a)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.3.0",
+      "in_release": "data-v0.6.1",
       "release_asset": "sutra_coverage_map.tsv",
       "format": "tsv",
       "rows": 3983,
@@ -3062,14 +3077,15 @@
         "concordance/panini coverage view (W4a)",
         "data-v0.3.0 release asset"
       ],
-      "notes": "Fire-set harvested over 91,027 AG lemmas (276 codes that fire). dark-engine-gap=0 not measurable from W2a empty engine-error chains (reported empty, not inflated). Full report: data/concordance/SUTRA_COVERAGE_BUILD_REPORT.md. Released data-v0.3.0 (H1574 / W3b).",
+      "notes": "Fire-set harvested over 91,027 AG lemmas (276 codes that fire). dark-engine-gap=0 not measurable from W2a empty engine-error chains (reported empty, not inflated). Full report: data/concordance/SUTRA_COVERAGE_BUILD_REPORT.md. Released data-v0.3.0 (H1574 / W3b). Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.3.0 has the same rows with the old CC BY-SA 4.0 label.",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/paninian-sutra-coverage-map.meta.md",
       "regen_checked": "2026-09-04 (H4046: FAIL-INPUT-DEFER)",
       "made_by": "ai",
       "handoff": "H1468",
       "layer_status": "active",
       "provenance_source": "builder",
-      "model": null
+      "model": null,
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "zaliznyak-drills",
@@ -3479,7 +3495,7 @@
       "title": "PWG per-sense attestation window (Ceiling C2 phase 1)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.6.0",
+      "in_release": "data-v0.6.1",
       "format": "jsonl",
       "rows": 53003,
       "size_bytes": 18114453,
@@ -3492,7 +3508,7 @@
         "Ceiling C2 phase 2 curated dating table",
         "C7 residue repair queue"
       ],
-      "notes": "Attestation windows (earliest/latest/n_dated_works/n_undated_citations) from the 45 dated works of ls_source_map.json - evidence about what PWG cites, never about sense emergence. Conservative lower bounds: C7 residue (115,354 unmapped instances / 2,607 sigla) carried in RussianTranslation/research/C2P1_ATTESTATION_WINDOW.md. Layered on pwg_sense_stratum.jsonl Renou proxy (consumed, not rewritten). TRAP (H3790, 01-09-2026): two of the 45 dated works cannot date anything - 'Spr.' is Boehtlingk's own 1863-1873 anthology and 'SKDR.' a Calcutta compilation of 1821-1858 - so 11,771 of these 43,990 windows carry a bound that says nothing about the language, and 9,082 have their 'latest' set that way. Read pwg-work-dating-table before using earliest/latest for chronology.",
+      "notes": "Attestation windows (earliest/latest/n_dated_works/n_undated_citations) from the 45 dated works of ls_source_map.json - evidence about what PWG cites, never about sense emergence. Conservative lower bounds: C7 residue (115,354 unmapped instances / 2,607 sigla) carried in RussianTranslation/research/C2P1_ATTESTATION_WINDOW.md. Layered on pwg_sense_stratum.jsonl Renou proxy (consumed, not rewritten). TRAP (H3790, 01-09-2026): two of the 45 dated works cannot date anything - 'Spr.' is Boehtlingk's own 1863-1873 anthology and 'SKDR.' a Calcutta compilation of 1821-1858 - so 11,771 of these 43,990 windows carry a bound that says nothing about the language, and 9,082 have their 'latest' set that way. Read pwg-work-dating-table before using earliest/latest for chronology. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.6.0 (10.5281/zenodo.25152751) has the same rows with the old CC BY-SA 4.0 label.",
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "ai",
       "handoff": "H3168",
@@ -3500,7 +3516,9 @@
       "provenance_source": "builder",
       "model": null,
       "release_asset": "pwg_sense_attestation_window.jsonl",
-      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md"
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md",
+      "doi": "10.5281/zenodo.21965599",
+      "archive_path": "data/mirror/pwg_sense_attestation_window.jsonl"
     },
     {
       "id": "akshara-mt-benchmark-pilot",
@@ -4092,7 +4110,7 @@
       "title": "PW × PWG Kurzfassung cut measure — sense-block diff + pwg_ru cut queue (H4805)",
       "tier": "public",
       "license": "CC BY-NC-SA 3.0",
-      "in_release": "data-v0.6.0",
+      "in_release": "data-v0.6.1",
       "format": "tsv",
       "rows": 200234,
       "size_bytes": 8668654,
@@ -4104,7 +4122,7 @@
         "pwg_ru queue prioritization (headwords whose RU translation keyed to PWG would miss PW-only content)",
         "kosha sense-alignment programme (first PW ingest; pw was the largest single absence in KOSHA_DB_COMPLETENESS_AUDIT)"
       ],
-      "notes": "H4805. 158,370 pw entries (170,556 <L> minus 12,186 {{Lbody}} stubs) → 289,813 blocks; 123,357 pwg entries → 223,437; grid 151,461 keys (45,382 pw-only, 9,774 pwg-only, 96,305 shared). CUT = 200,234 blocks = 69.1% of PW block mass over 105,410 headwords — upper-bound-flavoured (merged/reworded pairs without shared witnesses count as cut; one-to-one claim discipline). Companion grid: pw_pwg_headword_grid.tsv; report: PW_KURZFASSUNG_CUT_REPORT.md. Verify: independent recount (raw ^<L> minus stubs, raw <div occurrences, grid sums) PASS + printed canaries.",
+      "notes": "H4805. 158,370 pw entries (170,556 <L> minus 12,186 {{Lbody}} stubs) → 289,813 blocks; 123,357 pwg entries → 223,437; grid 151,461 keys (45,382 pw-only, 9,774 pwg-only, 96,305 shared). CUT = 200,234 blocks = 69.1% of PW block mass over 105,410 headwords — upper-bound-flavoured (merged/reworded pairs without shared witnesses count as cut; one-to-one claim discipline). Companion grid: pw_pwg_headword_grid.tsv; report: PW_KURZFASSUNG_CUT_REPORT.md. Verify: independent recount (raw ^<L> minus stubs, raw <div occurrences, grid sums) PASS + printed canaries. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.6.0 (10.5281/zenodo.25152751) has the same rows with the old CC BY-SA 4.0 label.",
       "regen_checked": "2026-09-19 (H4805: VERIFY PASS on build)",
       "made_by": "unknown",
       "handoff": "H4805",
@@ -4113,7 +4131,8 @@
       "built_at": "2026-09-19",
       "model": null,
       "release_asset": "pw_pwg_cut_diff.tsv",
-      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pw-pwg-kurzfassung-cut.meta.md"
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pw-pwg-kurzfassung-cut.meta.md",
+      "doi": "10.5281/zenodo.21965599"
     },
     {
       "id": "amarakosa-mw-pwg-sense-crosswalk",
@@ -4152,7 +4171,7 @@
       "id": "bhs-mw-dcs-key2-crosswalk",
       "title": "BHS (Edgerton) × MW/PWG × DCS Buddhist loci key2 crosswalk",
       "tier": "public",
-      "in_release": "data-v0.6.0",
+      "in_release": "data-v0.6.1",
       "license": "CC BY-NC-SA 3.0",
       "format": "tsv",
       "rows": 18188,
@@ -4164,7 +4183,7 @@
       "consumers": [],
       "status": "awaiting-consumer",
       "consumer_candidates": [],
-      "notes": "H4744 (sibling census B8). First crosswalk for the BHS dictionary; the retired H4808 gap measure falls out of it: MW misses 13,604/18,188 BHS headwords (74.8%), PWG 13,305 (73.2%). DCS register classes (H1000 period-map pm-excluded / bhs-hybrid / buddhist-classical) travel per-row (dcs_bhs_loci), re-cuttable without rebuild. Landed via SanskritLexicography PR #2225 (product repo, PR-only) — source_path resolves on master once merged.",
+      "notes": "H4744 (sibling census B8). First crosswalk for the BHS dictionary; the retired H4808 gap measure falls out of it: MW misses 13,604/18,188 BHS headwords (74.8%), PWG 13,305 (73.2%). DCS register classes (H1000 period-map pm-excluded / bhs-hybrid / buddhist-classical) travel per-row (dcs_bhs_loci), re-cuttable without rebuild. Landed via SanskritLexicography PR #2225 (product repo, PR-only) — source_path resolves on master once merged. Released in data-v0.6.1 under CC BY-NC-SA 3.0; data-v0.6.0 (10.5281/zenodo.25152751) has the same rows with the old CC BY-SA 4.0 label.",
       "made_by": "unknown",
       "handoff": "H4744",
       "layer_status": "dormant",
@@ -4174,7 +4193,9 @@
       "review_after": "2027-01-18",
       "model": null,
       "release_asset": "bhs_dcs_mw_key2_crosswalk.tsv",
-      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md"
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md",
+      "doi": "10.5281/zenodo.21965599",
+      "archive_path": "data/mirror/bhs_dcs_mw_key2_crosswalk.tsv"
     },
     {
       "id": "csl-observatory-a15-gh-ecosystem-inputs",

@@ -1,12 +1,12 @@
 # Data statement — Headword→root derivation table (`mw-etymology`)
 
-_Created: 11-07-2026 · Last updated: 26-08-2026_
+_Created: 11-07-2026 · Last updated: 25-12-2026_
 
 Data statement for the `mw-etymology` dataset served by the kosha data-hub.
 Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
-Download: [`mw_etymology.tsv` in release data-v0.5.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.5.0)
-(DOI [10.5281/zenodo.22105641](https://doi.org/10.5281/zenodo.22105641)).
+Download: [`mw_etymology.tsv` in release data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1)
+(DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599)).
 
 ## Composition & counts
 
@@ -86,7 +86,7 @@ CC BY-NC-SA 3.0, inherited from csl-orig per
 Attribution: Cologne Digital Sanskrit Dictionaries (Univ. of Cologne) and the
 kosha data release.
 
-This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
@@ -102,10 +102,11 @@ redirect row.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.5.0* (CC BY-NC-SA
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 3.0), asset `mw_etymology.tsv`,
-[github.com/gasyoun/kosha/releases/tag/data-v0.5.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.5.0),
-with attribution to the Cologne Digital Sanskrit Dictionaries. Zenodo DOI [10.5281/zenodo.22105641](https://doi.org/10.5281/zenodo.22105641) (minted 26-08-2026, re-cut of the identical data-v0.1.0 content -- that release predates the GitHub-Zenodo webhook wired 14-08-2026).
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries.
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599). The data is the same as in `data-v0.5.0`.
 
 ## Provenance of this statement
 

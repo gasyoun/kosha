@@ -23,8 +23,12 @@ This script makes the frozen manifest a build product instead:
   gate     The release gate itself: fail-closed GO/NO-GO for one data tag. It
            requires the frozen file to exist and name that tag, runs the same
            comparison as `check`, and additionally requires every public row
-           selected for the tag to carry `release_asset` and `data_statement`
-           (the two fields whose absence blocked data-v0.6.0). Wired into the
+           selected for the tag to carry `release_asset`, `data_statement`
+           (the two fields whose absence blocked data-v0.6.0) and `license`,
+           and to have its file inside this repo (`source_path`, or
+           `archive_path` for a file built elsewhere): Zenodo archives the repo
+           snapshot, so a file that is only a GitHub asset is missing from the
+           citable deposit (found on data-v0.4.0..0.6.0). Wired into the
            tag-push CI job `Data release gate` and into the release ritual in
            docs/PIPELINE_OPERATOR_RUNBOOK.md §5.
 
@@ -68,6 +72,7 @@ CARRIED = (
     "id",
     "title",
     "tier",
+    "license",
     "in_release",
     "release_asset",
     "format",
@@ -76,14 +81,22 @@ CARRIED = (
     "keying",
     "source_repo",
     "source_path",
+    "archive_path",
     "builder",
     "data_statement",
     "notes",
 )
 
 
+def in_repo_path(ds):
+    """The row's released file inside this repo, or None if it lives elsewhere."""
+    if ds.get("archive_path"):
+        return REPO / ds["archive_path"]
+    return local_path_for(ds, REPO, {})
+
+
 def resolve(ds):
-    return local_path_for(ds, REPO, REPO_URL_TO_LOCAL)
+    return in_repo_path(ds) or local_path_for(ds, REPO, REPO_URL_TO_LOCAL)
 
 
 def sha256_of(path):
@@ -264,11 +277,14 @@ def compare_frozen(frozen_path, manifest, tag=None):
     for added in sorted(set(now) - set(was)):
         problems.append("added to the manifest, absent from the frozen file: {}".format(added))
     for key in sorted(set(was) & set(now)):
-        for field in ("release_asset", "rows", "size_bytes", "sha256"):
+        for field in ("license", "release_asset", "rows", "size_bytes", "sha256"):
             a, b = was[key].get(field), now[key].get(field)
             # An unavailable digest never contradicts a recorded one -- the
             # sibling checkout simply is not present on this box.
             if field == "sha256" and (a is None or b is None):
+                continue
+            # Frozen files cut before data-v0.6.1 do not carry a licence.
+            if field == "license" and a is None:
                 continue
             if a != b:
                 problems.append("{}: {} {!r} -> {!r}".format(key, field, a, b))
@@ -294,10 +310,10 @@ def cmd_check(args):
     return 0
 
 
-# The two fields whose absence blocked the data-v0.6.0 cut (H3788 §5 residual 1):
-# a public row in a release is a published asset -- it must name its asset file
-# and its data statement before the tag exists.
-REQUIRED_FOR_RELEASE = ("release_asset", "data_statement")
+# A public row in a release is a published asset -- it must name its asset file,
+# its data statement (H3788 §5 residual 1) and its own licence (data-v0.6.1:
+# one release-wide label had hidden the Cologne terms) before the tag exists.
+REQUIRED_FOR_RELEASE = ("release_asset", "data_statement", "license")
 
 
 def cmd_gate(args):
@@ -325,6 +341,11 @@ def cmd_gate(args):
         for field in REQUIRED_FOR_RELEASE:
             if not row.get(field):
                 reasons.append("{}: {} is missing (required for a published asset)".format(row.get("id"), field))
+        path = in_repo_path(row)
+        if path is None or not path.is_file():
+            reasons.append(
+                "{}: no file in this repo, so the Zenodo archive would lack it -- copy it to "
+                "data/mirror/ and set archive_path".format(row.get("id")))
 
     if reasons:
         print("NO-GO {} -- {} problem(s):".format(tag, len(reasons)))

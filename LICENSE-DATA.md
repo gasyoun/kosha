@@ -1,4 +1,4 @@
-_Created: 02-07-2026 · Last updated: 24-12-2026_
+_Created: 02-07-2026 · Last updated: 25-12-2026_
 
 # License — data releases
 
@@ -12,7 +12,9 @@ does **not** apply to data; each dataset inherits its upstream terms:
 > 04-12-2026. Each dictionary states its own terms in
 > [`v02/<code>/<code>header.xml`](https://github.com/sanskrit-lexicon/csl-orig/tree/master/v02),
 > and we now follow those headers. Releases up to `data-v0.6.0` and their Zenodo
-> records still show the old label; for new use, follow the table below.
+> records still show the old label.
+> [`data-v0.6.1`](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1) (25-12-2026) publishes the 18 affected
+> datasets again under the right licence; use that release.
 
 | Component of a kosha data release | Upstream | License we inherit |
 |---|---|---|

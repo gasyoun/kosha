@@ -1,11 +1,11 @@
 # Data statement — BHS ↔ MW/PWG/DCS key2 crosswalk (`bhs-mw-dcs-key2-crosswalk`)
 
-_Created: 13-12-2026 · Last updated: 13-12-2026_
+_Created: 13-12-2026 · Last updated: 25-12-2026_
 
 Data statement (Bender & Friedman 2018 / Gebru et al. 2021 datasheet form) for the
 `bhs-mw-dcs-key2-crosswalk` dataset served by the kosha data-hub. Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
-Queued for `data-v0.6.0` (`in_release: unreleased` at authoring); release asset
+Download in [data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1) (first released in `data-v0.6.0`); release asset
 `bhs_dcs_mw_key2_crosswalk.tsv`.
 
 ## Composition & counts
@@ -63,6 +63,9 @@ verdict, or treating `dcs_lemma_id` as a verified sense equivalence.
 
 CC BY-NC-SA 3.0, as in the Cologne headers of BHS, MW and PWG.
 
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+
 ## Maintenance & sunset plan
 
 Regenerated from the sibling repo when the BHS key inventory or DCS snapshot moves; the
@@ -75,8 +78,12 @@ edition with its own ids, this crosswalk is re-keyed from it.
 
 ## Citation
 
-Not yet in a published data release. Cite the manifest row until `data-v0.6.0` ships;
-after the cut, cite the kosha data release with asset `bhs_dcs_mw_key2_crosswalk.tsv`.
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
+3.0), asset `bhs_dcs_mw_key2_crosswalk.tsv`,
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries
+and the Digital Corpus of Sanskrit (Hellwig).
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
 
 ## Provenance of this statement
 

@@ -1,6 +1,6 @@
 # Data statement — DCS per-sense frequency sidecar (`kosha-sense-frequency`)
 
-_Created: 22-07-2026 · Last updated: 24-07-2026_
+_Created: 22-07-2026 · Last updated: 25-12-2026_
 
 Data statement for the `kosha-sense-frequency` dataset served by the kosha
 data-hub. Manifest row:
@@ -191,6 +191,9 @@ Sanskrit; released compilation under the public-tier terms in
 (CC BY-NC-SA 3.0, because Cologne MW sense keys are joined in). WordNet glosses
 are Princeton WordNet (WordNet 3.0 license).
 
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+
 ## Maintenance & sunset plan
 
 Rebuilt by `build_sense_frequency_layer.py` (via Steps 1–3 of the frequency
@@ -203,10 +206,12 @@ cut. Each snapshot's file stays downloadable in its release for reproducibility.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release* (CC BY-NC-SA 3.0),
-asset `sense_frequency.tsv`, with attribution to the Digital Corpus of Sanskrit
-(Hellwig) and Princeton/Sanskrit WordNet. `CITATION.cff` + Zenodo DOI pending the
-next `/cut-release` freeze.
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
+3.0), asset `sense_frequency.tsv`,
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Digital Corpus of Sanskrit (Hellwig), the Cologne Digital Sanskrit Dictionaries
+and Princeton/Sanskrit WordNet.
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
 
 ## Provenance of this statement
 
