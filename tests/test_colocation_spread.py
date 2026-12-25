@@ -4,7 +4,7 @@ import copy
 import hashlib
 import io
 import json
-import re
+from html.parser import HTMLParser
 import shutil
 import sqlite3
 import subprocess
@@ -13,6 +13,48 @@ import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+class _SingleInlineScript(HTMLParser):
+    """Select one actual inline script from the generated fixture HTML.
+
+    This is a test extractor, not a sanitizer. HTML tag names are parsed
+    case-insensitively and script CDATA stays verbatim for native Node.
+    """
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.active = None
+        self.scripts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            if self.active is not None or attrs:
+                raise ValueError("expected a plain inline script")
+            self.active = []
+
+    def handle_startendtag(self, tag, attrs):
+        if tag == "script":
+            raise ValueError("script must have a closing tag")
+
+    def handle_data(self, data):
+        if self.active is not None:
+            self.active.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            if self.active is None:
+                raise ValueError("unmatched script closing tag")
+            self.scripts.append("".join(self.active))
+            self.active = None
+
+
+def extract_inline_script(html):
+    parser = _SingleInlineScript()
+    parser.feed(html)
+    parser.close()
+    if parser.active is not None or len(parser.scripts) != 1:
+        raise ValueError("expected exactly one complete inline script")
+    return parser.scripts[0]
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -274,7 +316,20 @@ class SpreadTests(unittest.TestCase):
         self.assertIn(".spread-selected{background:#fff4b8",html)
         self.assertIn("r.text||'Article text unavailable",html)
         self.assertNotIn("innerHTML=r.text",html)
-        script=re.search(r"<script>(.*)</script>",html,re.S).group(1)
+        script=extract_inline_script(html)
+        # Mixed/uppercase HTML tags are real script tags, not a regex
+        # mismatch. Preserve source bytes; refuse ambiguous or external
+        # script containers instead of concatenating executable fragments.
+        self.assertEqual(extract_inline_script("<ScRiPt>const x = '&amp;';</sCrIpT>"),
+                         "const x = '&amp;';")
+        self.assertEqual(extract_inline_script("<!-- <script>ignored</script> -->"
+                                               "<SCRIPT>const y = 1;</SCRIPT>"),
+                         "const y = 1;")
+        for bad in ("<script>one</script><SCRIPT>two</SCRIPT>",
+                    "<script src='external.js'></script>",
+                    "<script>unterminated", "<SCRIPT/>", "</script>"):
+            with self.subTest(script_fixture=bad), self.assertRaises(ValueError):
+                extract_inline_script(bad)
         node=shutil.which("node")
         self.assertIsNotNone(node,"Node required for synthetic UI syntax")
         p=subprocess.run([node,"--check"],input=script,text=True,capture_output=True)
@@ -282,7 +337,7 @@ class SpreadTests(unittest.TestCase):
 
     def test_synthetic_UI_full_text_selection_and_keyboard_boundaries(self):
         html=(ROOT/"colocation"/"index.html").read_text()
-        script=re.search(r"<script>(.*)</script>",html,re.S).group(1)
+        script=extract_inline_script(html)
         harness=r"""
 const assert=require('assert');
 class E {
@@ -353,7 +408,7 @@ console.log('synthetic UI: full bodies, selected L, safe text, spread arrows, bo
         harness=next(ast.literal_eval(n.value) for n in original.body if isinstance(n,ast.Assign)
                      and any(isinstance(k,ast.Name) and k.id=="harness" for k in n.targets))
         html=(ROOT/"colocation"/"index.html").read_text()
-        script=re.search(r"<script>(.*)</script>",html,re.S).group(1)
+        script=extract_inline_script(html)
         verify=r"""
 assert.equal(mode,'page');
 ids['spread-mode'].click();

@@ -416,7 +416,7 @@ function go(dict,leafIdx,hlWord){inDictionary(dict,function(D){
  writeHash();});}
 function writeHash(){var D=data(),lv=D.leaves[idx];
  if(mode==='spread'&&spreadCurrent!==null&&spreadMeta()){var params=new URLSearchParams();if(selectedWord)params.set('w',selectedWord);if(selectedL)params.set('L',selectedL);history.replaceState(null,'','#'+cur+'/spread/'+spreadCurrent+(params.toString()?'?'+params.toString():''));return;}
- if(!lv||!lv.cols.length)return;var col=lv.cols[0].c;history.replaceState(null,'','#'+cur+'/'+encodeURIComponent(col)+(selectedWord?'?w='+encodeURIComponent(selectedWord):''));}
+ if(!lv||!lv.cols.length)return;var col=lv.cols[0].c;history.replaceState(null,'','#'+cur+'/'+encodeURIComponent(col));}
 prev.onclick=function(){if(mode==='spread'){moveSpread(-1);return;}if(idx>0){idx--;renderCurrent();writeHash();}};
 next.onclick=function(){if(mode==='spread'){moveSpread(1);return;}if(idx<data().leaves.length-1){idx++;renderCurrent();writeHash();}};
 document.addEventListener('keydown',function(e){if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||e.target.isContentEditable||e.altKey||e.ctrlKey||e.metaKey)return;
