@@ -11,7 +11,7 @@
 # friends). CI installs requirements.txt and treats that difference as
 # information — but it does NOT treat a pin contradicting pyproject.toml as
 # information: `--audit` fails on that, and generation refuses to write it.
-annotated-doc==0.0.5
+annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.15.1
 certifi==2026.7.22
