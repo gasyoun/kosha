@@ -41,7 +41,7 @@ jobs:
 
       # No `publish` input by design — this repo never publishes to npm.
       - name: Version Packages PR
-        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v1 (v1.9.0)
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1 (v1.9.0) — CLI here is v2; v2 action refuses it (nightly 25-12, after #812/#753)
         with:
           commit: "chore(changesets): version packages"
           title: "chore(changesets): version packages"

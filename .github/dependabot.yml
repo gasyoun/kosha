@@ -8,6 +8,13 @@ updates:
       time: "08:00"
       timezone: Europe/Moscow
     open-pull-requests-limit: 5
+    # changesets/action v2 requires Changesets CLI v3; this repo runs CLI v2
+    # (root package.json @changesets/cli ^2). Major bumps (#812, before that
+    # #753) turn the Version Packages PR gate red on every push — ignore
+    # majors until the CLI v3 upgrade lands.
+    ignore:
+      - dependency-name: "changesets/action"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip
     directory: /
