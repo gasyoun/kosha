@@ -6,7 +6,7 @@ Data statement for the `zaliznyak-grammar-index` dataset served by the kosha
 data-hub. Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
 Download: [`zaliznyak_grammar_index.tsv` in release data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1)
-(DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599)).
+(DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734)).
 
 ## Composition & counts
 
@@ -115,7 +115,7 @@ Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 3.0), asset `zaliznyak_grammar_index.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
 with attribution to the Cologne Digital Sanskrit Dictionaries and vidyut.
-Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599). The data is the same as in `data-v0.4.0`: 342 tokens, against 335 in
+Zenodo DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734). The data is the same as in `data-v0.4.0`: 342 tokens, against 335 in
 `data-v0.1.0` (H6053 recount).
 
 ## Provenance of this statement

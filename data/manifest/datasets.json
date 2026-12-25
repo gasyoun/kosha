@@ -12,7 +12,7 @@
       "id": "mw-roots",
       "title": "MW verbal-root inventory",
       "tier": "public",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "license": "CC BY-NC-SA 3.0",
       "in_release": "data-v0.6.1",
       "release_asset": "mw_roots.tsv",
@@ -43,7 +43,7 @@
       "id": "mw-etymology",
       "title": "Headword→root derivation table (Pāṇinian, 10 dicts)",
       "tier": "public",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "license": "CC BY-NC-SA 3.0",
       "in_release": "data-v0.6.1",
       "release_asset": "mw_etymology.tsv",
@@ -73,7 +73,7 @@
       "id": "dcs-cdsl-xref",
       "title": "DCS lemma ↔ CDSL headword crosswalk",
       "tier": "public",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "license": "CC BY-NC-SA 3.0",
       "in_release": "data-v0.6.1",
       "release_asset": "dcs_cdsl_xref.tsv",
@@ -104,7 +104,7 @@
       "id": "union-headwords",
       "title": "Cross-dictionary union headword index",
       "tier": "public",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "license": "CC BY-NC-SA 3.0",
       "in_release": "data-v0.6.1",
       "release_asset": "union_headwords.tsv",
@@ -135,7 +135,7 @@
       "id": "mw-heritage-crosswalk",
       "title": "MW ↔ Heritage (INRIA) entry-level crosswalk",
       "tier": "public",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "license": "CC BY-NC-SA 3.0",
       "in_release": "data-v0.6.1",
       "release_asset": "mw_heritage_crosswalk.tsv",
@@ -217,7 +217,7 @@
       "layer_status": "active",
       "provenance_source": "builder",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "mw-sense-dcs-join",
@@ -245,13 +245,13 @@
       "layer_status": "active",
       "provenance_source": "builder",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "zaliznyak-grammar-index",
       "title": "Zaliznyak-style compact grammar-token index over all PWG",
       "tier": "public",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "license": "CC BY-NC-SA 3.0",
       "in_release": "data-v0.6.1",
       "release_asset": "zaliznyak_grammar_index.tsv",
@@ -1219,7 +1219,7 @@
       "layer_status": "active",
       "provenance_source": "builder",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "parallel-passage-concordance",
@@ -1742,7 +1742,7 @@
       "owner": "MG",
       "review_after": "2027-01-18",
       "model": null,
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "archive_path": "data/eval/defgen/frozen_sample.tsv"
     },
     {
@@ -2019,7 +2019,7 @@
       "provenance_source": "path+first-commit",
       "built_at": "2026-07-14",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "vocab-drills",
@@ -2048,7 +2048,7 @@
       "provenance_source": "path+first-commit",
       "built_at": "2026-07-14",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "thematic-vocabulary",
@@ -2780,7 +2780,7 @@
       "layer_status": "active",
       "provenance_source": "builder",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "paninian-corpus-concordance",
@@ -2809,7 +2809,7 @@
       "layer_status": "active",
       "provenance_source": "builder",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "ru-gloss-layer",
@@ -3085,7 +3085,7 @@
       "layer_status": "active",
       "provenance_source": "builder",
       "model": null,
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "zaliznyak-drills",
@@ -3517,7 +3517,7 @@
       "model": null,
       "release_asset": "pwg_sense_attestation_window.jsonl",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "archive_path": "data/mirror/pwg_sense_attestation_window.jsonl"
     },
     {
@@ -4132,7 +4132,7 @@
       "model": null,
       "release_asset": "pw_pwg_cut_diff.tsv",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pw-pwg-kurzfassung-cut.meta.md",
-      "doi": "10.5281/zenodo.21965599"
+      "doi": "10.5281/zenodo.25627734"
     },
     {
       "id": "amarakosa-mw-pwg-sense-crosswalk",
@@ -4194,7 +4194,7 @@
       "model": null,
       "release_asset": "bhs_dcs_mw_key2_crosswalk.tsv",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md",
-      "doi": "10.5281/zenodo.21965599",
+      "doi": "10.5281/zenodo.25627734",
       "archive_path": "data/mirror/bhs_dcs_mw_key2_crosswalk.tsv"
     },
     {

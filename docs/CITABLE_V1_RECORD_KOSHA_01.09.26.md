@@ -1,6 +1,6 @@
 # Citable v1 — the record, and what W0/W1 actually shipped
 
-_Created: 01-09-2026 · Last updated: 01-09-2026_
+_Created: 01-09-2026 · Last updated: 25-12-2026_
 
 [H3788](https://github.com/gasyoun/Uprava/blob/main/handoffs/archive/H3788-Opus_kosha_kosha-2026-2027-w2-citable-v1_31.08.26.md)
 asked for two things before any W2 work: establish which of W0 and W1 have
@@ -80,6 +80,10 @@ and the ones a citer is most likely to want:
 | `v0.110.13` | `10.5281/zenodo.21965600` | 2026-08-16 (first archived) |
 
 `data-v0.1.0` … `data-v0.3.0` predate the webhook and have no DOI.
+
+Added 25-12-2026: `data-v0.6.0` is `10.5281/zenodo.25152751` and `data-v0.6.1` is
+`10.5281/zenodo.25627734`. For datasets built on Cologne dictionaries, cite `data-v0.6.1`: it
+carries their licence, CC BY-NC-SA 3.0. The older data releases do not.
 
 ## 4. Defects found and repaired
 

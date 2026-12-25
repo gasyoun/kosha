@@ -6,7 +6,7 @@ Data statement for the `union-headwords` dataset served by the kosha data-hub â€
 the headword master of the ecosystem. Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
 Download: [`union_headwords.tsv` in release data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1)
-(DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599)).
+(DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734)).
 
 ## Composition & counts
 
@@ -112,7 +112,7 @@ Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 3.0), asset `union_headwords.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
 with attribution to the Cologne Digital Sanskrit Dictionaries.
-Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599). This release has 323,422 rows, three fewer than `data-v0.4.0`, after the refresh of
+Zenodo DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734). This release has 323,422 rows, three fewer than `data-v0.4.0`, after the refresh of
 05-09-2026 over the corrected Cologne texts.
 
 ## Provenance of this statement

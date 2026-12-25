@@ -4,7 +4,7 @@
   "frozen_at": "2026-12-25T10:51:21Z",
   "frozen_from_commit": "7656b76596892152d8e208b7043d01a245b54905",
   "concept_doi": "10.5281/zenodo.21965599",
-  "version_doi": null,
+  "version_doi": "10.5281/zenodo.25627734",
   "hub": "kosha (Gasuns Sanskrit Dictionary) — the Sanskrit data-hub",
   "license_public_tier": "Per dataset: each row states its own. CC BY-NC-SA 3.0 for data derived from the Cologne dictionaries, CC BY-SA 4.0 for most other rows (https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md)",
   "source_manifest": "data/manifest/datasets.json",

@@ -89,7 +89,7 @@ Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 3.0), asset `pw_pwg_cut_diff.tsv`,
 [github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
 with attribution to the Cologne Digital Sanskrit Dictionaries.
-Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
+Zenodo DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734).
 
 ## Provenance of this statement
 
