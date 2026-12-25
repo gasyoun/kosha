@@ -42,7 +42,8 @@ It is a **two-tier** store:
 - **Public tier** — openly-licensed assets (crosswalks, union headwords, MW
   roots, frequency layers) shipped as versioned `data-v*` GitHub Releases
   (first cut
-  [data-v0.1.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.1.0)), each
+  [data-v0.1.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.1.0); Cologne-based
+  datasets: [data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1)), each
   with its own stated licence and past `/publish-safety-check`. samskrtam.ru becomes the
   canonical host once MG opens the deploy gate.
 - **Restricted tier** — rights-encumbered or oversize single-copy data (corpus

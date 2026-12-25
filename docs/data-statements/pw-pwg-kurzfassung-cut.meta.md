@@ -1,11 +1,11 @@
 # Data statement — PW/PWG Kurzfassung cut (`pw-pwg-kurzfassung-cut`)
 
-_Created: 13-12-2026 · Last updated: 13-12-2026_
+_Created: 13-12-2026 · Last updated: 25-12-2026_
 
 Data statement (Bender & Friedman 2018 / Gebru et al. 2021 datasheet form) for the
 `pw-pwg-kurzfassung-cut` dataset served by the kosha data-hub. Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
-Queued for `data-v0.6.0` (`in_release: unreleased` at authoring); release asset
+Download in [data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1) (first released in `data-v0.6.0`); release asset
 `pw_pwg_cut_diff.tsv`.
 
 ## Composition & counts
@@ -70,6 +70,9 @@ needs the full dictionary for. **Misuse:** citing the CUT share as a claim that 
 
 CC BY-NC-SA 3.0, inherited from the CDSL digitization of PW/PWG (`csl-orig`).
 
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+
 ## Maintenance & sunset plan
 
 Rebuilt when csl-orig's PW or PWG text moves (`python scripts/build_pw_kurzfassung_cut.py`).
@@ -82,8 +85,11 @@ regenerated under it and the old file marked superseded.
 
 ## Citation
 
-Not yet in a published data release. Cite the manifest row until `data-v0.6.0` ships;
-after the cut, cite the kosha data release with asset `pw_pwg_cut_diff.tsv`.
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
+3.0), asset `pw_pwg_cut_diff.tsv`,
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries.
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
 
 ## Provenance of this statement
 

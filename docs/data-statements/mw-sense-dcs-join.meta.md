@@ -1,8 +1,9 @@
 # Data statement — MW senses × DCS citations, full-volume join (`mw-sense-dcs-join`)
 
-_Created: 06-10-2026 · Last updated: 06-10-2026_
+_Created: 06-10-2026 · Last updated: 25-12-2026_
 
 Manifest row: [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
+Download in [data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1) (first released in `data-v0.6.0`).
 Report: [MW_SENSE_DCS_JOIN_REPORT.md](https://github.com/gasyoun/kosha/blob/main/data/concordance/MW_SENSE_DCS_JOIN_REPORT.md).
 
 ## Composition & counts
@@ -16,6 +17,23 @@ sense, kosha.db `entries`/`senses`, dict='mw'), 18 columns: entry/locus keys
 corpus columns. Companion `mw_sense_dcs_join_corpus_only.tsv` (26,120 DCS
 lemmas with no MW headword) and `mw_sense_dcs_observatory_feed.json`
 (dashboard feed for csl-observatory H6071).
+
+## License
+
+CC BY-NC-SA 3.0, as in the Cologne header of MW; corpus counts from the Digital Corpus
+of Sanskrit (O. Hellwig).
+
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
+[LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
+
+## Citation
+
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
+3.0), asset `mw_sense_dcs_join.tsv.gz`,
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries
+and the Digital Corpus of Sanskrit (Hellwig).
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
 
 ## Source provenance
 

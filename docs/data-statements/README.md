@@ -1,6 +1,6 @@
 # Data statements — kosha public-tier datasets
 
-_Created: 11-07-2026 · Last updated: 13-12-2026_
+_Created: 11-07-2026 · Last updated: 25-12-2026_
 
 One data statement (Bender & Friedman 2018 data-statement / Gebru et al. 2021
 datasheet form, extended with the org metadoc-v2 fields: intended use & known
@@ -58,10 +58,17 @@ statements were authored in this wave — the two rows that blocked the cut
 | BHS ↔ MW/PWG/DCS key2 crosswalk | 18,188 | [bhs-mw-dcs-key2-crosswalk.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md) |
 
 Every other row in the cut is covered by its own statement above or by the
-`data-v0.2.0` batch statement. **Ships in the next data cut:**
+`data-v0.2.0` batch statement. **Ships in the next cut that adds datasets:**
 `sanskritgrammar-whitney-dcs-vidyut-crosswalk` — licence ruled CC BY-SA 4.0 on
 13-12-2026 (after `data-v0.6.0` was published), fields filled, statement at
 [sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/sanskritgrammar-whitney-dcs-vidyut-crosswalk.meta.md).
+
+## Covered (release `data-v0.6.1`, cut 25-12-2026)
+
+A licence correction. The 18 released datasets built on Cologne dictionaries are published
+again under **CC BY-NC-SA 3.0**, the licence in the dictionary headers; earlier releases
+label them CC BY-SA 4.0. Their statements are the ones listed above for each dataset.
+Datasets without Cologne data stay in the releases they were in.
 
 ## Out of scope this pass (queued backlog)
 

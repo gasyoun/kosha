@@ -1,12 +1,12 @@
 # Data statement — Cross-dictionary union headword index (`union-headwords`)
 
-_Created: 11-07-2026 · Last updated: 04-09-2026_
+_Created: 11-07-2026 · Last updated: 25-12-2026_
 
 Data statement for the `union-headwords` dataset served by the kosha data-hub —
 the headword master of the ecosystem. Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
-Download: [`union_headwords.tsv` in release data-v0.4.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.4.0)
-(DOI [10.5281/zenodo.22102090](https://doi.org/10.5281/zenodo.22102090)).
+Download: [`union_headwords.tsv` in release data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1)
+(DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599)).
 
 ## Composition & counts
 
@@ -90,7 +90,7 @@ CC BY-NC-SA 3.0 (derivative of CDSL headword lists), per
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 Attribution: Cologne Digital Sanskrit Dictionaries and the kosha data release.
 
-This page and the release said CC BY-SA 4.0 until 24-12-2026; see the note in
+Releases up to `data-v0.6.0` carry the old label, CC BY-SA 4.0. `data-v0.6.1` replaces them; see the note in
 [LICENSE-DATA.md](https://github.com/gasyoun/kosha/blob/main/LICENSE-DATA.md).
 
 ## Maintenance & sunset plan
@@ -108,13 +108,12 @@ would only retire into a successor union with entry-id resolution.
 
 ## Citation
 
-Cite the release: *Gasuns Sanskrit Dictionary data release v0.4.0* (CC BY-NC-SA
+Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 3.0), asset `union_headwords.tsv`,
-[github.com/gasyoun/kosha/releases/tag/data-v0.4.0](https://github.com/gasyoun/kosha/releases/tag/data-v0.4.0),
-with attribution to the Cologne Digital Sanskrit Dictionaries. Zenodo DOI
-[10.5281/zenodo.22102090](https://doi.org/10.5281/zenodo.22102090) (minted
-25-08-2026, re-cut of the identical `data-v0.1.0` content — that release
-predates the GitHub–Zenodo webhook wired 14-08-2026).
+[github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
+with attribution to the Cologne Digital Sanskrit Dictionaries.
+Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599). This release has 323,422 rows, three fewer than `data-v0.4.0`, after the refresh of
+05-09-2026 over the corrected Cologne texts.
 
 ## Provenance of this statement
 

@@ -160,8 +160,8 @@ def _write_manifest_and_frozen(tmp_path, monkeypatch, manifest):
     return frozen_path
 
 
-def _publishable_row(id_):
-    return _row(id_, data_statement=f"https://example.org/{id_}.meta.md")
+def _publishable_row(id_, **kw):
+    return _row(id_, data_statement=f"https://example.org/{id_}.meta.md", license="CC BY-NC-SA 3.0", **kw)
 
 
 def test_gate_passes_a_fresh_frozen_manifest_with_publishable_rows(tmp_path, monkeypatch, capsys):
@@ -209,3 +209,38 @@ def test_gate_refuses_drift_like_check(tmp_path, monkeypatch):
     # The source bytes move: a frozen file cut before them must not ship.
     (tmp_path / "data" / "alpha.tsv").write_bytes(b"x\ty\nz\tw\n")
     assert frm.cmd_gate(_gate_args(frozen_path)) == 1
+
+
+def test_gate_refuses_a_row_without_a_licence(tmp_path, monkeypatch, capsys):
+    """data-v0.6.0 shipped Cologne-derived rows under one release-wide label."""
+    row = _publishable_row("alpha")
+    del row["license"]
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, _manifest([row]))
+
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 1
+    assert "alpha: license is missing" in capsys.readouterr().out
+
+
+def test_gate_detects_a_licence_changed_after_the_freeze(tmp_path, monkeypatch, capsys):
+    manifest = _manifest([_publishable_row("alpha")])
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, manifest)
+    manifest["datasets"][0]["license"] = "CC BY-SA 4.0"
+    (tmp_path / "datasets.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 1
+    assert "alpha: license 'CC BY-NC-SA 3.0' -> 'CC BY-SA 4.0'" in capsys.readouterr().out
+
+
+def test_gate_requires_the_file_inside_the_repo(tmp_path, monkeypatch, capsys):
+    """Zenodo archives the repo: a file built elsewhere needs a mirrored copy."""
+    outside = _publishable_row("alpha", source_repo="https://github.com/example/other")
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, _manifest([outside]))
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 1
+    assert "alpha: no file in this repo" in capsys.readouterr().out
+
+    mirrored = dict(outside, archive_path="data/alpha.tsv")
+    frozen_path = _write_manifest_and_frozen(tmp_path, monkeypatch, _manifest([mirrored]))
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+    assert frozen["datasets"][0]["archive_path"] == "data/alpha.tsv"
+    assert frozen["datasets"][0]["sha256_source"] == "computed"
+    assert frm.cmd_gate(_gate_args(frozen_path)) == 0

@@ -1,0 +1,20 @@
+{
+  "title": "kosha — Gasuns Sanskrit Dictionary (Sanskrit data-hub)",
+  "upload_type": "software",
+  "description": "<p>Unified Sanskrit dictionary lookup (kosha) and the canonical data-hub for derived Sanskrit datasets: cross-dictionary union headwords, MW root and etymology tables, DCS-CDSL crosswalk, lemma frequency, MW-Heritage crosswalk, and a Zaliznyak-style grammar-token index, served as data-v* releases with per-dataset data statements under docs/data-statements/.</p><p><strong>Licence.</strong> Data built on the Cologne Digital Sanskrit Dictionaries is CC BY-NC-SA 3.0, the licence in the dictionary headers. Other datasets state their own licence in data/manifest/datasets.json, mostly CC BY-SA 4.0. The program code is CC BY-NC 4.0 (LICENSE.md). See LICENSE-DATA.md. Versions up to data-v0.6.0 were labelled differently; data-v0.6.1 corrects them.</p>",
+  "creators": [
+    {
+      "name": "Gasūns, Mārcis",
+      "orcid": "0000-0003-4513-884X"
+    }
+  ],
+  "keywords": [
+    "Sanskrit",
+    "lexicography",
+    "dictionaries",
+    "linked-data",
+    "morphology"
+  ],
+  "access_right": "open",
+  "license": "CC-BY-NC-SA-3.0"
+}
