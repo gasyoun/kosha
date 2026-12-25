@@ -1,6 +1,6 @@
 # Versioning and citation policy — kosha
 
-_Created: 01-09-2026 · Last updated: 01-09-2026_
+_Created: 01-09-2026 · Last updated: 25-12-2026_
 
 The W2 "citable v1" rung of
 [ROADMAP_KOSHA_2026_2027.md](https://github.com/gasyoun/kosha/blob/main/docs/ROADMAP_KOSHA_2026_2027.md)
@@ -44,8 +44,12 @@ GitHub tags and the software record is what the concept DOI points at.
   `10.5281/zenodo.22231444`.
 - The webhook archives **every** tag, so `data-v*` tags get version DOIs under
   the same concept as the code tags. `data-v0.4.0` → `10.5281/zenodo.22102090`,
-  `data-v0.5.0` → `10.5281/zenodo.22105641`. This is intended: one concept
-  record for the whole artifact family.
+  `data-v0.5.0` → `10.5281/zenodo.22105641`, `data-v0.6.0` →
+  `10.5281/zenodo.25152751`, `data-v0.6.1` → `10.5281/zenodo.25627734`. This is
+  intended: one concept record for the whole artifact family.
+- The licence label of a Zenodo version comes from `.zenodo.json` since
+  `data-v0.6.1`: CC BY-NC-SA 3.0, because the archive contains data built on
+  Cologne dictionaries. Older versions show CC BY-NC 4.0.
 - Tags pushed **before** 14-08-2026 have no DOI and cannot retroactively get
   one. `data-v0.1.0` through `data-v0.3.0` are in that band; where a DOI was
   needed the content was re-cut under a new tag (that is what `data-v0.4.0` and

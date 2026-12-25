@@ -6,7 +6,7 @@ Data statement for the `dcs-cdsl-xref` dataset served by the kosha data-hub.
 Manifest row:
 [data/manifest/datasets.json](https://github.com/gasyoun/kosha/blob/main/data/manifest/datasets.json).
 Download: [`dcs_cdsl_xref.tsv` in release data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1)
-(DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599)).
+(DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734)).
 
 ## Composition & counts
 
@@ -110,7 +110,7 @@ Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 [github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
 with attribution to the Digital Corpus of Sanskrit (Hellwig) and the
 Cologne Digital Sanskrit Dictionaries.
-Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599). The data is the same as in `data-v0.5.0`.
+Zenodo DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734). The data is the same as in `data-v0.5.0`.
 
 ## Provenance of this statement
 

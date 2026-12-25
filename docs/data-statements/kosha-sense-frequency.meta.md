@@ -211,7 +211,7 @@ Cite the release: *Gasuns Sanskrit Dictionary data release v0.6.1* (CC BY-NC-SA
 [github.com/gasyoun/kosha/releases/tag/data-v0.6.1](https://github.com/gasyoun/kosha/releases/tag/data-v0.6.1),
 with attribution to the Digital Corpus of Sanskrit (Hellwig), the Cologne Digital Sanskrit Dictionaries
 and Princeton/Sanskrit WordNet.
-Zenodo DOI [10.5281/zenodo.21965599](https://doi.org/10.5281/zenodo.21965599).
+Zenodo DOI [10.5281/zenodo.25627734](https://doi.org/10.5281/zenodo.25627734).
 
 ## Provenance of this statement
 

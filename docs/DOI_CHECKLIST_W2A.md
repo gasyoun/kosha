@@ -1,6 +1,6 @@
 # W2A DOI checklist — superseded by an automated mint
 
-_Created: 08-08-2026 · Last updated: 07-09-2026_
+_Created: 08-08-2026 · Last updated: 25-12-2026_
 
 Companion to [H2346](https://github.com/gasyoun/Uprava/blob/main/handoffs/archive/H2346-Grok_kosha_architecture-roadmap-w2a-immutable-sense-archives_07.08.26.md)
 (immutable sense archives). **This checklist described a world that no longer
@@ -30,7 +30,7 @@ the current state is
 |---|---|
 | Concept DOI | [`10.5281/zenodo.21965599`](https://doi.org/10.5281/zenodo.21965599) — always resolves to the latest archived version |
 | Latest version DOI | [`10.5281/zenodo.22231444`](https://doi.org/10.5281/zenodo.22231444) (`v0.117.1`, 01-09-2026) |
-| Latest data-release DOI | [`10.5281/zenodo.22105641`](https://doi.org/10.5281/zenodo.22105641) (`data-v0.5.0`, 26-08-2026) |
+| Latest data-release DOI | [`10.5281/zenodo.25627734`](https://doi.org/10.5281/zenodo.25627734) (`data-v0.6.1`, 25-12-2026) |
 | Archived deposits | 21 |
 | First archived release | `v0.110.13`, 16-08-2026 |
 | Minting | automatic, per pushed tag, since the webhook of 14-08-2026 |
