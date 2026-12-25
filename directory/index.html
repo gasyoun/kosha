@@ -2823,7 +2823,7 @@
     {
       "@type": "Dataset",
       "name": "PWG DE edition graph — OntoLex-Lemon + TEI Lex-0 sidecars",
-      "description": "PUBLIC, DE-ONLY: 459 entries / 11581 edition senses; 40700 citation edges, 6008 edition_rel, 2125 government, 86 non-German gloss spans, 42 form notes. Contains NO translation, review score or evidence grade — enforced by a field allowlist plus a post-serialization byte fence, not by convention. German text of the Cologne digital edition: PWG, PW, SCH CC BY-NC-SA 3.0; PWKVN CC BY 4.0. The published v1.0.0 is labelled CC-BY-SA-4.0 and still holds 432 senses (3.7%) of the Halle Nachtragswörterbuch (NWS), which has no stated licence: do not reuse those. Dataset concept DOI 10.5281/zenodo.21961709 (version 10.5281/zenodo.21961710) — distinct from repo software DOI 10.5281/zenodo.21306715. The two large artifacts are release/deposit assets, NOT repo files; the repo keeps SHA256SUMS. COVERAGE CAVEAT: the pwg_ru pipeline's frequency-biased 459-headword slice, not a random sample of PWG — do not read per-sense counts as dictionary-wide rates. 22 senses quarantined (Cyrillic contamination in DE fields); edition_rel is machine classification with a measured 10.69% inter-layer conflict rate flagged needs_human. Rebuild: python src/export_de_edition.py export --store ... then src/build_de_sidecar_pack.py build.",
+      "description": "PUBLIC, DE-ONLY: 453 entries / 11037 edition senses; 40700 citation edges, 5576 edition_rel, 2125 government, 86 non-German gloss spans, 42 form notes. Contains NO translation, review score or evidence grade — enforced by a field allowlist plus a post-serialization byte fence, not by convention. German text of the Cologne digital edition: PWG, PW, SCH CC BY-NC-SA 3.0; PWKVN CC BY 4.0. v1.0.1 (25-12-2026) corrects v1.0.0, which was labelled CC-BY-SA-4.0 and held 544 senses of the Halle Nachtragswörterbuch (NWS), which states no licence: do not reuse those from v1.0.0. Dataset concept DOI 10.5281/zenodo.21961709 (version 10.5281/zenodo.25621050) — distinct from repo software DOI 10.5281/zenodo.21306715. The two large artifacts are release/deposit assets, NOT repo files; the repo keeps SHA256SUMS. COVERAGE CAVEAT: the pwg_ru pipeline's frequency-biased 453-headword slice, not a random sample of PWG — do not read per-sense counts as dictionary-wide rates. 22 senses quarantined (Cyrillic contamination in DE fields); edition_rel is machine classification with a measured 10.69% inter-layer conflict rate flagged needs_human. Rebuild v1.0.1 from the published v1.0.0 files: python src/withhold_layer_de_sidecars.py run, then src/build_de_sidecar_pack.py build.",
       "license": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
       "isAccessibleForFree": true,
       "creator": {
@@ -4855,8 +4855,8 @@
         <span class="badge pub">public</span>
       </div>
       <p class="key">IRI under https://w3id.org/sanskrit-lexicon/repwg/ ; entry = (key1, homonym); sense = entry + edition layer + sense_tag slug</p>
-      <p class="meta">11,581 rows · 44.2 MB · TURTLE + TEI-XML + JSON</p>
-      <div class="chips"><span class="chip">csl-standards LLOD modelling</span><span class="chip">RussianTranslation SPARQL queries (release/query/*.rq)</span><span class="chip">edition-graph consumers needing PWG/PW/SCH/PWKVN/NWS sense relations</span></div>
+      <p class="meta">11,037 rows · 43.5 MB · TURTLE + TEI-XML + JSON</p>
+      <div class="chips"><span class="chip">csl-standards LLOD modelling</span><span class="chip">RussianTranslation SPARQL queries (release/query/*.rq)</span><span class="chip">edition-graph consumers needing PWG/PW/SCH/PWKVN sense relations</span></div>
       <div class="card-f"><a class="dl ghost" href="https://github.com/gasyoun/SanskritLexicography">In source repo ↗</a></div>
     </article>
     <article class="card">
