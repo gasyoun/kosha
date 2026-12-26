@@ -77,3 +77,26 @@ def test_lint_negative_fixtures_fail():
     assert "URL host" in r.stdout
     assert "no known prefix" in r.stdout
     assert "not DD-MM-YYYY" in r.stdout
+
+
+def test_lint_rejects_trailing_newline():
+    # M1 parity: Python's $ matched before trailing '\n'; \Z must reject all three fields.
+    import typed_link_lint as tll
+
+    row = {
+        "anchor_type": "whitney-root",
+        "anchor_id": "whitney-root:5\n",
+        "anchor_key_slp1": "BU",
+        "target_locus": "dcs:588488\n",
+        "link_type": "thematic",
+        "source_dataset": "x",
+        "match_method": "curated",
+        "confidence": "1.0",
+        "evidence_count": "1",
+        "date": "07-11-2026\n",
+    }
+    errs = tll.lint_row(row, lineno=2)
+    joined = "\n".join(errs)
+    assert "fails 'whitney-root' syntax" in joined
+    assert "fails 'dcs' syntax" in joined
+    assert "not DD-MM-YYYY" in joined
