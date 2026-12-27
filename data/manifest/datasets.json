@@ -4106,6 +4106,34 @@
       "model": null
     },
     {
+      "id": "reverse-dictionary-sanskrit",
+      "title": "Reverse Dictionary of Sanskrit — 266,820-headword suffix-sorted headword index (v1.1.0)",
+      "tier": "public",
+      "doi": "10.5281/zenodo.25676632",
+      "license": "Mixed — no rights asserted over the third-party headwords; public-domain majority + in-copyright lower bound 14,471/266,820 (5.4%) + unmeasured residue; published openly per ruling 2026-07-19 (LICENSE-DATA.md / RIGHTS_LEDGER.md)",
+      "in_release": "not-applicable",
+      "release_asset": "rd-v1.1.0",
+      "format": "tsv",
+      "rows": 266820,
+      "size_bytes": 4135335,
+      "keying": "2 columns, tab-separated, UTF-8 with BOM, CRLF, NFC: source_code (single letter, empty = PWK default) + headword (IAST, stem form); sorted suffix-first; every headword unique; 12 source codes",
+      "source_repo": "https://github.com/gasyoun/SanskritLexicography",
+      "source_path": "ReverseDictionary/.doc.pdf/266820-reverse-Gasuns.txt (gitignored local-only; mirror in gasyoun/pwg-ru-data durable/reverse-dictionary/)",
+      "builder": "manual editorial merge by Mārcis Gasūns over ~30 dictionaries (1822–2005); reverse sort reverse15.php (Dhaval Patel, 2013); not algorithmically reproducible end-to-end",
+      "consumers": [
+        "SanskritLexicography ReverseDictionary research (suffix/rhyme lookup, word-formation)",
+        "H4714 Sanskrityatina SCH complement join (against the 266,820 master list)"
+      ],
+      "notes": "First public release 27-12-2026 (v1.1.0) after the MG ruling of 19-07-2026 to publish the full list openly, no subtraction. GitHub release rd-v1.1.0 asset 266820-reverse-Gasuns.txt = 4,135,335 B, SHA-256 925e696f…150b9970; Zenodo concept DOI 10.5281/zenodo.25676632 (version 10.5281/zenodo.25676633); Zenodo licence field other-open. RIGHTS CAVEAT: 14,471/266,820 (5.4%) in-copyright-marked lines (Edgerton BHS 12,552 + Vettam Mani 1,919) remain by ruling; five silent in-copyright sources unmeasured; RIGHTS_LEDGER.md ships as documentation, a PD-only subset cannot be certified. Headwords only (no glosses); source_code is a priority label, not full provenance (18 of 30 declared codes never appear); 99 headwords carry encoding residue; coverage stops at 2005; legacy ç for ś (40,029 heads). The master is not a repo file — release asset + Zenodo deposit only.",
+      "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/reverse-dictionary-sanskrit.meta.md",
+      "regen_checked": "2026-12-27 (not rebuildable — manual editorial merge; master SHA-256 925e696f… anchored 18-07-2026, H736)",
+      "made_by": "human",
+      "model": null,
+      "handoff": null,
+      "layer_status": "active",
+      "provenance_source": "manual"
+    },
+    {
       "id": "pw-pwg-kurzfassung-cut",
       "title": "PW × PWG Kurzfassung cut measure — sense-block diff + pwg_ru cut queue (H4805)",
       "tier": "public",

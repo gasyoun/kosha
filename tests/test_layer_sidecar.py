@@ -128,14 +128,15 @@ def test_gate_accepts_dormant_with_owner_and_date(tmp_path):
 
 
 # ---------- the manifest: 150 rows (H6841 added sandhikosh-tsv, 27-10-2026) ----------
-# Current count: 155 rows after H6253 registered articlegen-cologne-gold, 18-11-2026
-# (154 after #711 registered les-1990-static-dump, 08-11-2026).
+# Current count: 156 rows after reverse-dictionary-sanskrit registered, 27-12-2026
+# (155 after H6253 registered articlegen-cologne-gold, 18-11-2026;
+# 154 after #711 registered les-1990-static-dump, 08-11-2026).
 
 REQUIRED = ("made_by", "model", "handoff", "layer_status", "provenance_source")
 
 
-def test_manifest_has_155_rows(rows):
-    assert len(rows) == 155
+def test_manifest_has_156_rows(rows):
+    assert len(rows) == 156
 
 
 def test_every_row_carries_machine_provenance(rows):
@@ -176,4 +177,4 @@ def test_backfill_check_is_green():
     result = subprocess.run([sys.executable, str(BACKFILL), "--check"],
                             capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "155/155" in result.stdout
+    assert "156/156" in result.stdout

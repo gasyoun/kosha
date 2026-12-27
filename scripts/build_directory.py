@@ -46,6 +46,7 @@ LICENSE_URLS = {
     "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
     "MIT": "https://opensource.org/license/mit",
+    "Mixed": "https://github.com/gasyoun/SanskritLexicography/blob/master/ReverseDictionary/LICENSE-DATA.md",  # no standard licence: home-repo rights statement
 }
 
 
