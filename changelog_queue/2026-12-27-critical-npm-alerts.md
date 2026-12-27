@@ -1,0 +1,1 @@
+- **Critical npm alerts closed (27-12-2026, Opus 5.6 `claude-opus-5-6`).** `ui/` moves to `vite` ^6.4.6 and `vitest` ^4; `cross-spawn` goes to 7.1.2. Both lock files are refreshed, which also drops `tinypool`.
