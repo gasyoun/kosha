@@ -1,6 +1,6 @@
 # Data statements — kosha public-tier datasets
 
-_Created: 11-07-2026 · Last updated: 25-12-2026_
+_Created: 11-07-2026 · Last updated: 27-12-2026_
 
 One data statement (Bender & Friedman 2018 data-statement / Gebru et al. 2021
 datasheet form, extended with the org metadoc-v2 fields: intended use & known
@@ -69,6 +69,18 @@ A licence correction. The 18 released datasets built on Cologne dictionaries are
 again under **CC BY-NC-SA 3.0**, the licence in the dictionary headers; earlier releases
 label them CC BY-SA 4.0. Their statements are the ones listed above for each dataset.
 Datasets without Cologne data stay in the releases they were in.
+
+## Covered (release `rd-v1.1.0`, home repo SanskritLexicography, 27-12-2026)
+
+| Dataset | Rows | Statement |
+|---|---|---|
+| Reverse Dictionary of Sanskrit — 266,820-headword suffix-sorted index | 266,820 | [reverse-dictionary-sanskrit.meta.md](https://github.com/gasyoun/kosha/blob/main/docs/data-statements/reverse-dictionary-sanskrit.meta.md) |
+
+The dataset's release lives in its home repository
+([`rd-v1.1.0`](https://github.com/gasyoun/SanskritLexicography/releases/tag/rd-v1.1.0),
+Zenodo concept DOI 10.5281/zenodo.25676632); the manifest row is
+`in_release: not-applicable` and `release_asset: rd-v1.1.0`, like
+`pwg-de-edition-v1`.
 
 ## Out of scope this pass (queued backlog)
 
