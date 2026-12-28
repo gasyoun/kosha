@@ -65,6 +65,10 @@ class StrictCitationGuardTests(unittest.TestCase):
              evidence, None, "HOLD_NOT_RELEASE"),
             ("untyped response", sid, [], evidence, None, "HOLD_RESPONSE_SHAPE"),
             ("blank text", sid, RR(text_raw=" "), evidence, None, "HOLD_RESPONSE_CONTENT"),
+            ("invalid Unicode", sid, RR(text_raw="\ud800"), evidence, None, "HOLD_RESPONSE_CONTENT"),
+            ("valid Unicode", sid, RR(text_raw="tāpa ताप"),
+             A(text_sha256=hashlib.sha256("tāpa ताप".encode("utf-8")).hexdigest()), None,
+             "CONTRACT_MATCH_ONLY"),
         ]
         for name, s, r, a, override, expected in cases:
             with self.subTest(name=name):
