@@ -14,6 +14,7 @@
     "tests/test_build_word_pages_head.py": "unreviewed",
     "tests/test_citability.py": "unreviewed",
     "tests/test_citation_archive.py": "unreviewed",
+    "tests/test_citation_guard.py": "unreviewed",
     "tests/test_colocation_page_security.py": "unreviewed",
     "tests/test_contract_parity.py": "unreviewed",
     "tests/test_corpus_sandhi_outputs.py": "unreviewed",
