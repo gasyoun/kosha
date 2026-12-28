@@ -36,6 +36,10 @@ def verify_candidate(sid, response, asset_evidence=None, requested_v=None, *, pa
     text = row.get("text_raw")
     if not isinstance(text, str) or not text.strip():
         return "HOLD_RESPONSE_CONTENT"
+    try:
+        text_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    except UnicodeEncodeError:
+        return "HOLD_RESPONSE_CONTENT"
     expected_url = release_asset_url(version)
     if not expected_url:
         return "HOLD_NOT_RELEASE"
@@ -48,7 +52,7 @@ def verify_candidate(sid, response, asset_evidence=None, requested_v=None, *, pa
             or digest != asset_evidence.get("actual_archive_sha256")):
         return "HOLD_ASSET_DIGEST"
     if (asset_evidence.get("sense_id") != sid
-            or asset_evidence.get("text_sha256") != hashlib.sha256(text.encode("utf-8")).hexdigest()):
+            or asset_evidence.get("text_sha256") != text_digest):
         return "HOLD_ASSET_SENSE_CONTENT"
     if asset_evidence.get("rights") != "approved":
         return "HOLD_RIGHTS"
