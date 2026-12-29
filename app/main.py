@@ -7,8 +7,8 @@ FastAPI entry point. Phase 1 (PHASE1_PLAN.md D4): kosha API v1
 import html
 import json
 import os
-import re
 import sqlite3
+import string
 import sys
 from pathlib import Path
 
@@ -269,21 +269,30 @@ def get_lemma(key: str, in_: str = Query("auto", alias="in"), out: str = "iast",
 #: 30-12-2026) contains only ASCII letters (SLP1 romanisation, case-significant)
 #: plus `~` (foreign-sound marker) and `|` (metalinguistic marker; 45 of the
 #: 323,422 keys carry one of the two). Anything else in the path segment is not
-#: a key and never reaches the renderer.
-_SLP1_KEY_RE = re.compile(r"[A-Za-z~|]+\Z")
+#: a key and never reaches the renderer. The check is deliberately a linear
+#: membership scan plus a census length cap, NOT a backtracking regex: a
+#: quantifier over a user-provided segment retries from every start position
+#: and is O(n²) on a long non-matching key (CodeQL py/polynomial-redos); a
+#: frozenset scan is O(n). The cap is the longest key in the spine (62 chars).
+_SLP1_ALPHABET = frozenset(string.ascii_letters + "~|")
+_SLP1_MAX_KEY_LEN = 62  # ratnakusumaguRasAgaravEqUryakanakagirisuvarRakAYcanapraBAsaSrI
 
 
 def slp1_path_key(raw: str) -> "str | None":
     """Validate-and-normalise the typed /w/{slp1} path parameter (H6908).
 
-    Returns the key unchanged when it lies entirely inside the SLP1 alphabet,
-    else None. `to_slp1_auto(key, "slp1")` is a raw pass-through
+    Returns the key unchanged when it is non-empty, at most the census
+    length cap, and lies entirely inside the SLP1 alphabet (a single linear
+    pass — no backtracking regex on user input), else None.
+    `to_slp1_auto(key, "slp1")` is a raw pass-through
     (src/kosha/transliterate.py: `if scheme == "slp1": return text`), so this
     check is the only thing standing between the request and the renderer —
     the boundary layer. The renderer keeps html.escape as the second layer;
     two layers, never one.
     """
-    return raw if _SLP1_KEY_RE.fullmatch(raw) else None
+    if not raw or len(raw) > _SLP1_MAX_KEY_LEN:
+        return None
+    return raw if all(ch in _SLP1_ALPHABET for ch in raw) else None
 
 
 def _word_page_404(echo_key: str) -> HTMLResponse:

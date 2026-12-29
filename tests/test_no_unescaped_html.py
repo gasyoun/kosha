@@ -53,7 +53,7 @@ _ALLOWLIST: list[tuple[str, int, str]] = [
     ("ls_hydrate.py", 169,
      "{inner} is a substring of the post-nh3-sanitized entry body (etext "
      "anchor variant; no dynamic attributes on this branch)"),
-    ("main.py", 397,
+    ("main.py", 406,
      "JSON error message (application/json, never an HTML response); echoes "
      "dict code / L key through the JSON encoder, '<' is literal text of the "
      "'<pc>' marker in the message"),
