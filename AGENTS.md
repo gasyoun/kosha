@@ -1,4 +1,5 @@
 # AGENTS.md — kosha
+_Created: 15-12-2026 · Last updated: 15-12-2026_
 
 This file orients Codex and other non-Claude agent sessions. The section between the generated-block markers is machine-owned (regenerated from Uprava; hand edits there are overwritten) — add repo-curated content OUTSIDE the markers.
 
@@ -26,3 +27,5 @@ This file orients Codex and other non-Claude agent sessions. The section between
   before changing `/dicts/*`, `/api/v1`, or entry serialization. Strict Salt
   faces exclude `kosha`; kosha-owned faces retain it.
 - **Sandhi methods (H2069):** for rule induction, method A/B/C decision table, and miss taxonomy read [docs/SANDHI_METHODS_DEEP_MANUAL.md](https://github.com/gasyoun/kosha/blob/main/docs/SANDHI_METHODS_DEEP_MANUAL.md). For inventory / pedagogy surfaces use [SANDHI_PROGRAMME.md](https://github.com/gasyoun/kosha/blob/main/SANDHI_PROGRAMME.md) — do not expand methods prose into the hub.
+
+_Dr. Mārcis Gasūns_
