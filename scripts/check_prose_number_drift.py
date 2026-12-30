@@ -19,7 +19,8 @@ Usage:
     python scripts/check_prose_number_drift.py --fix   [PATH ...]
 
 No PATH given -> scans the whole repo (CI use). PATHs given (pre-commit passes
-staged *.md files) -> scans only those.
+staged files) -> scans only those. Historical and explicitly frozen hits are
+reported as skipped; only live hits can be fixed.
 
 Exit 0 = no stale value found (or all fixed) · 1 = stale value(s) found in --check · 2 = usage/IO error.
 """
@@ -32,12 +33,14 @@ import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8")
-sys.stderr.reconfigure(encoding="utf-8")
-
 ROOT = Path(__file__).resolve().parent.parent
 CLAIMS_PATH = ROOT / "scripts" / "prose_number_drift_claims.json"
-SCAN_EXTS = {".md", ".txt", ".tex"}
+SCAN_EXTS = {".md", ".txt", ".tex", ".py", ".json", ".yml"}
+# Historical evidence must remain visible without becoming a live assertion.
+HISTORICAL_MARKER = re.compile(
+    r"→|->|\b(?:then-|pre-|since\b|before\b|was\b|vintage\b|frozen\b|v0\.4\.0\b|H\d{3,5}\b)",
+    re.IGNORECASE,
+)
 SKIP_DIR_NAMES = {".git", "node_modules", "dist", "build", "__pycache__", ".venv", "vendor", ".claude"}
 # .claude/ -- a repo directory may hold gitignored embedded worktree checkouts
 # (.claude/worktrees/<name>/) from other Claude sessions; those are full stale
@@ -49,10 +52,34 @@ def load_claims() -> list[dict]:
     return json.loads(CLAIMS_PATH.read_text(encoding="utf-8"))["claims"]
 
 
+def number_forms(value: str) -> set[str]:
+    """Recognize both prose display and its compact code/JSON spelling."""
+    forms = {value}
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+", value):
+        forms.add(value.replace(",", ""))
+    return forms
+
+
 def build_regex(claim: dict) -> re.Pattern:
-    values = sorted({*claim["stale_values"], claim["display"]}, key=len, reverse=True)
-    alts = "|".join(re.escape(v) for v in values)
-    return re.compile(rf"(?<![\d,])(?:{alts})(?![\d,])")
+    values = {form for value in [*claim["stale_values"], claim["display"]]
+              for form in number_forms(value)}
+    grouped = sorted((v for v in values if "," in v), key=lambda v: (-len(v), v))
+    compact = sorted(values - set(grouped), key=lambda v: (-len(v), v))
+    patterns = []
+    if grouped:
+        # Preserve the original grouped-number boundary against substrings.
+        patterns.append(r"(?<![\d,])(?:" + "|".join(map(re.escape, grouped)) + r")(?![\d,])")
+    if compact:
+        # JSON commas are separators, not part of a compact decimal.
+        patterns.append(r"(?<!\w)(?:" + "|".join(map(re.escape, compact)) + r")(?!\w)")
+    return re.compile("|".join(patterns))
+
+
+def replacement(old: str, display: str) -> str:
+    # Never introduce a thousands separator into a numeric code/JSON token.
+    if old.isdecimal() and display.replace(",", "").isdecimal():
+        return display.replace(",", "")
+    return display
 
 
 def is_allowed(rel_posix: str, allow_globs: list[str]) -> bool:
@@ -98,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     hits = []
+    skipped = []
     for path in candidate_files(args.paths):
         if not path.exists():
             continue
@@ -105,25 +133,47 @@ def main(argv: list[str] | None = None) -> int:
             rel_posix = path.resolve().relative_to(ROOT).as_posix()
         except ValueError:
             continue
+        if path.resolve() == CLAIMS_PATH.resolve():
+            # The stale-value vocabulary itself is configuration, not prose.
+            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         changed = False
         for claim in claims:
-            if is_allowed(rel_posix, claim.get("allow_paths", [])):
-                continue
+            allowed = is_allowed(rel_posix, claim.get("allow_paths", []))
+            reasons = claim.get("allow_reasons", {})
+            allow_reason = next(
+                (reason for pat, reason in reasons.items()
+                 if is_allowed(rel_posix, [pat])),
+                "existing frozen changelog allowlist",
+            )
             regex = build_regex(claim)
+            current = number_forms(claim["display"])
+            lines = []
             for i, line in enumerate(text.split("\n"), start=1):
-                for m in regex.finditer(line):
+                marker = HISTORICAL_MARKER.search(line)
+
+                def handle(m: re.Match) -> str:
                     old = m.group(0)
-                    if old == claim["display"]:
-                        continue
-                    hits.append((rel_posix, i, old, claim["display"]))
-            if args.fix:
-                new_text = regex.sub(claim["display"], text)
-                if new_text != text:
-                    text = new_text
-                    changed = True
+                    if old in current:
+                        return old
+                    if allowed or marker:
+                        reason = allow_reason if allowed else marker.group(0)
+                        skipped.append((rel_posix, i, old, reason))
+                        return old
+                    new = replacement(old, claim["display"])
+                    hits.append((rel_posix, i, old, new))
+                    return new if args.fix else old
+
+                lines.append(regex.sub(handle, line))
+            new_text = "\n".join(lines)
+            if new_text != text:
+                text = new_text
+                changed = True
         if changed:
             path.write_text(text, encoding="utf-8")
+
+    for rel_posix, i, old, reason in skipped:
+        print(f"HISTORICAL: {rel_posix}:{i}  {old!r} skipped ({reason})")
 
     if hits:
         for rel_posix, i, old, display in hits:
@@ -136,4 +186,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())
