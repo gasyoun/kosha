@@ -5,6 +5,8 @@ Requires data/db/kosha.db built (scripts/build_db.py, D1-D3). Local-only
 (A3: local-first) — no CI wiring implied.
 """
 import sys
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -12,6 +14,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.main import app
+from kosha.settings import get_settings
 
 client = TestClient(app)
 
@@ -26,7 +29,12 @@ def test_meta():
     r = client.get("/api/v1/meta")
     assert r.status_code == 200
     body = r.json()
-    assert body["counts"]["lemmas"] == 323425
+    # Independently query the same configured core database read-only.
+    with closing(sqlite3.connect(
+        get_settings().core_db.resolve().as_uri() + "?mode=ro", uri=True,
+    )) as con:
+        expected = con.execute("SELECT COUNT(*) FROM lemmas").fetchone()[0]
+    assert body["counts"]["lemmas"] == expected
     assert {s["dict"] for s in body["sources"]} == {"mw", "pwg", "ap90"}
 
 
