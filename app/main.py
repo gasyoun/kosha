@@ -8,6 +8,7 @@ import html
 import json
 import os
 import sqlite3
+import string
 import sys
 from pathlib import Path
 
@@ -258,6 +259,61 @@ def get_lemma(key: str, in_: str = Query("auto", alias="in"), out: str = "iast",
     return envelope(con, {"key": key, "in": in_, "out": out, "dicts": dict_list}, results)
 
 
+# ---------------------------------------------------------------------------
+# H6908 — typed SLP1 path-key contract at the /w/ boundary
+# ---------------------------------------------------------------------------
+
+#: The SLP1 key alphabet, enforced at the boundary before any renderer runs.
+#: Evidence, not taste: the 323,422-key union spine
+#: (SanskritLexicography/HeadwordLists/union/union_headwords.tsv, census
+#: 30-12-2026) contains only ASCII letters (SLP1 romanisation, case-significant)
+#: plus `~` (foreign-sound marker) and `|` (metalinguistic marker; 45 of the
+#: 323,422 keys carry one of the two). Anything else in the path segment is not
+#: a key and never reaches the renderer. The check is deliberately a linear
+#: membership scan plus a census length cap, NOT a backtracking regex: a
+#: quantifier over a user-provided segment retries from every start position
+#: and is O(n²) on a long non-matching key (CodeQL py/polynomial-redos); a
+#: frozenset scan is O(n). The cap is the longest key in the spine (62 chars).
+_SLP1_ALPHABET = frozenset(string.ascii_letters + "~|")
+_SLP1_MAX_KEY_LEN = 62  # ratnakusumaguRasAgaravEqUryakanakagirisuvarRakAYcanapraBAsaSrI
+
+
+def slp1_path_key(raw: str) -> "str | None":
+    """Validate-and-normalise the typed /w/{slp1} path parameter (H6908).
+
+    Returns the key unchanged when it is non-empty, at most the census
+    length cap, and lies entirely inside the SLP1 alphabet (a single linear
+    pass — no backtracking regex on user input), else None.
+    `to_slp1_auto(key, "slp1")` is a raw pass-through
+    (src/kosha/transliterate.py: `if scheme == "slp1": return text`), so this
+    check is the only thing standing between the request and the renderer —
+    the boundary layer. The renderer keeps html.escape as the second layer;
+    two layers, never one.
+    """
+    if not raw or len(raw) > _SLP1_MAX_KEY_LEN:
+        return None
+    return raw if all(ch in _SLP1_ALPHABET for ch in raw) else None
+
+
+def _word_page_404(echo_key: str) -> HTMLResponse:
+    """The house 404 page for /w/{slp1} — one builder so the malformed-key
+    branch (H6908) and the unknown-key branch render identically.
+
+    `echo_key` is request-reachable text (the raw path segment or its
+    pass-through), so html.escape here stays as the second layer even though
+    the boundary check already admitted the key to the SLP1 alphabet
+    (BH-K1 fix kept; H6908: validation never replaces escaping).
+    """
+    safe_key = html.escape(echo_key, quote=True)
+    body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f'<title>{safe_key} — not found | kosha</title></head><body>'
+            f'<main style="max-width:40rem;margin:2rem auto;font-family:system-ui">'
+            f'<h1>No entry for <code>{safe_key}</code></h1>'
+            f'<p>This SLP1 key has no MW / PWG / Apte entry. '
+            f'<a href="/browse/">Browse the dictionary →</a></p></main></body></html>')
+    return HTMLResponse(body, status_code=404)
+
+
 @app.get("/w/{slp1}", response_class=HTMLResponse)
 def word_page(slp1: str, request: Request, con: sqlite3.Connection = Depends(get_db)):
     """P5-4 SSR half (H537): server-render the word page for the long tail — any
@@ -267,23 +323,31 @@ def word_page(slp1: str, request: Request, con: sqlite3.Connection = Depends(get
     content (P5-4 parity; tests/test_word_page.py locks it). Permalinks address by
     SLP1 key, the canonical addressing scheme (P5_ADVANCED_UI_DESIGN.md §3).
     First paint is EN unless Accept-Language contains `ru` (H2670 / R13).
+
+    Key contract (H6908): the path parameter is validated at the boundary —
+    only a key entirely inside the SLP1 alphabet reaches the renderer
+    (`slp1_path_key`). A malformed key answers the house 404 page, deliberately
+    NOT a 400: /w/ is a human browsing surface, not an API, so a garbage
+    segment gets the same crawlable not-found page as an unknown key (an
+    attacker probe looks like every other dead permalink). html.escape stays
+    in the 404 body as the second layer.
     """
-    slp1_key = to_slp1_auto(slp1, "slp1")
+    slp1_key = slp1_path_key(slp1)
+    if slp1_key is None:
+        # H6908 boundary: malformed key (outside the SLP1 alphabet) → the house
+        # 404. The echo is escaped inside _word_page_404 — boundary check is
+        # layer one, the escape layer two.
+        return _word_page_404(slp1)
     results = _lemma_entries(con, slp1_key, "iast", False)
     dv = data_version(con)
     if not results:
         # Crawlable, honest 404 — still links the browse spine, no fabricated body.
         # slp1_key is a raw pass-through of the path segment (to_slp1_auto with
-        # scheme="slp1" returns its input unchanged), so it MUST be escaped here
-        # — the only unescaped interpolation on the served surface (H-bughunt 13.10.2026, BH-K1).
-        safe_key = html.escape(slp1_key, quote=True)
-        body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-                f'<title>{safe_key} — not found | kosha</title></head><body>'
-                f'<main style="max-width:40rem;margin:2rem auto;font-family:system-ui">'
-                f'<h1>No entry for <code>{safe_key}</code></h1>'
-                f'<p>This SLP1 key has no MW / PWG / Apte entry. '
-                f'<a href="/browse/">Browse the dictionary →</a></p></main></body></html>')
-        return HTMLResponse(body, status_code=404)
+        # scheme="slp1" returns its input unchanged); the boundary check above
+        # admitted it into the SLP1 alphabet and the body still escapes it —
+        # the only interpolation on the served surface outside the esc() of
+        # word_page.py, kept double-layered (H-bughunt 13.10.2026, BH-K1; H6908).
+        return _word_page_404(slp1_key)
     card = {"data_version": dv,
             "query": {"key": slp1_key, "in": "slp1", "out": "iast", "dicts": list(ALL_DICTS)},
             "results": results}
