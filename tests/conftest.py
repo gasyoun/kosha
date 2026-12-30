@@ -33,8 +33,8 @@ os.environ.setdefault(
     "KOSHA_SR_GLOSS", str(ROOT / "tests" / "fixtures" / "sanskritrussian")
 )
 
-#: Modules whose assertions are pinned to full-data counts (e.g. 323,422
-#: lemmas) or to entries only present in the real dictionaries.
+#: Modules whose assertions refer to full-data counts (see the current manifest)
+#: or to entries only present in the real dictionaries.
 FULL_DATA_MODULES = {
     "test_api",
     "test_citability",
