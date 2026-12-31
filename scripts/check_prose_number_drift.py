@@ -28,9 +28,11 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import io
 import json
 import re
 import sys
+import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,6 +75,36 @@ def build_regex(claim: dict) -> re.Pattern:
         # JSON commas are separators, not part of a compact decimal.
         patterns.append(r"(?<!\w)(?:" + "|".join(map(re.escape, compact)) + r")(?!\w)")
     return re.compile("|".join(patterns))
+
+
+# Match individual JSON lexical tokens rather than a run across a comma.
+# Grouped prose values are eligible only inside a JSON string.
+JSON_TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?')
+
+
+def substitute_json_line(line, regex, handle):
+    def token_sub(token):
+        value = token.group(0)
+        if value.startswith('"'):
+            return regex.sub(handle, value)
+        match = regex.fullmatch(value)
+        return handle(match) if match else value
+
+    return JSON_TOKEN.sub(token_sub, line)
+
+
+def python_annotation_arrows(text):
+    """Locate real Python return annotation arrows, not prose in strings/comments."""
+    arrows = {}
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            if token.type == tokenize.OP and token.string == "->":
+                row, column = token.start
+                arrows.setdefault(row, []).append(column)
+    except (tokenize.TokenError, SyntaxError):
+        # Preserve markers elsewhere, even in an incomplete Python file.
+        pass
+    return arrows
 
 
 def replacement(old: str, display: str) -> str:
@@ -149,8 +181,13 @@ def main(argv: list[str] | None = None) -> int:
             regex = build_regex(claim)
             current = number_forms(claim["display"])
             lines = []
+            suffix = Path(rel_posix).suffix.lower()
+            arrows = python_annotation_arrows(text) if suffix == ".py" else {}
             for i, line in enumerate(text.split("\n"), start=1):
-                marker = HISTORICAL_MARKER.search(line)
+                marker_line = line
+                for column in arrows.get(i, ()):
+                    marker_line = marker_line[:column] + "  " + marker_line[column + 2:]
+                marker = HISTORICAL_MARKER.search(marker_line)
 
                 def handle(m: re.Match) -> str:
                     old = m.group(0)
@@ -164,7 +201,8 @@ def main(argv: list[str] | None = None) -> int:
                     hits.append((rel_posix, i, old, new))
                     return new if args.fix else old
 
-                lines.append(regex.sub(handle, line))
+                lines.append(substitute_json_line(line, regex, handle)
+                             if suffix == ".json" else regex.sub(handle, line))
             new_text = "\n".join(lines)
             if new_text != text:
                 text = new_text

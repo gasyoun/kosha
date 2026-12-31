@@ -5,6 +5,10 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -98,6 +102,56 @@ class ProseNumberDriftTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(f.text, f"# then-{old}\ncount = {current}\n")
         compile(f.text, "fixture.py", "exec")
+
+    def test_real_cli_json_tokens_and_annotation_arrow(self):
+        old = 323_425
+        current = 323_422
+        fixtures = (
+            ("pair.json", f"[{old // 1000},{old % 1000}]", f"[{old // 1000},{old % 1000}]", 0),
+            ("pair.json", "[323, 425]", "[323, 425]", 0),
+            ("pair.json", f"[{old},{old}]", f"[{current},{current}]", 1),
+            ("number.json", f'{{"count":{old}}}', f'{{"count":{current}}}', 1),
+            ("display.json", f'{{"display":"{old:,}"}}',
+             f'{{"display":"{current:,}"}}', 1),
+            ("code.py", f"def count() -> int: return {old}",
+             f"def count() -> int: return {current}", 1),
+            ("code.py", f"# then-{old}", f"# then-{old}", 0),
+            ("code.py", f"# before -> {old}", f"# before -> {old}", 0),
+            ("code.py", f"# live lemma count {old}",
+             f"# live lemma count {current}", 1),
+            ("code.py", f'example = "old -> {old}"', f'example = "old -> {old}"', 0),
+            ("prose.md", f"old -> {old:,}", f"old -> {old:,}", 0),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            script = scripts / Path(gate.__file__).name
+            shutil.copyfile(gate.__file__, script)
+            shutil.copyfile(gate.CLAIMS_PATH, scripts / gate.CLAIMS_PATH.name)
+            cmd = [sys.executable, "-I", "-B"]
+            if sys.flags.optimize:
+                cmd.append("-O")
+            cmd.append(str(script))
+            for name, content, expected, check_rc in fixtures:
+                with self.subTest(name=name, content=content):
+                    path = root / name
+                    path.write_text(content, encoding="utf-8")
+                    result = subprocess.run(
+                        [*cmd, "--check", str(path)], capture_output=True,
+                        text=True, check=False)
+                    self.assertEqual(result.returncode, check_rc, result.stderr)
+                    self.assertEqual(path.read_text(encoding="utf-8"), content)
+                    result = subprocess.run(
+                        [*cmd, "--fix", str(path)], capture_output=True,
+                        text=True, check=False)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    fixed = path.read_text(encoding="utf-8")
+                    self.assertEqual(fixed, expected)
+                    if name.endswith(".json"):
+                        json.loads(fixed)
+                    elif name.endswith(".py"):
+                        compile(fixed, name, "exec")
 
     def test_explicit_extensions_and_claim_definitions(self):
         names = ["a.py", "b.json", "c.yml", "d.md", "e.png"]
