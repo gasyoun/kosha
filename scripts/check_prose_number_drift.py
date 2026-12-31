@@ -101,16 +101,39 @@ def json_spans(line, following=""):
 
 
 def python_spans(text):
-    """Return token spans, excluding Python punctuation and protecting keys."""
+    """Return token spans, preserving negative literals and uncertain operations."""
     lines = text.split("\n")
     spans, arrows = {}, {}
     unsafe = []
+    negative_literals = set()
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError):
         tree = None
+
+    # AST offsets count UTF-8 bytes; tokenize columns count characters.
+    def pos(row, col):
+        return row, len(lines[row - 1].encode("utf-8")[:col].decode("utf-8"))
+
+    def bounds(item):
+        return (pos(item.lineno, item.col_offset),
+                pos(item.end_lineno, item.end_col_offset))
+
     if tree is not None:
+        parents = {node.operand: node for node in ast.walk(tree)
+                   if isinstance(node, ast.UnaryOp)}
         for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and type(node.value) in (int, float, complex):
+                # Fold only the signs directly attached to the leaf literal.
+                # A negative value is never a positive counter. An even number
+                # of minuses is a computation (protected by the outer unary).
+                sign, parent = 1, parents.get(node)
+                while isinstance(parent, ast.UnaryOp) and isinstance(parent.op, (ast.UAdd, ast.USub)):
+                    if isinstance(parent.op, ast.USub):
+                        sign *= -1
+                    parent = parents.get(parent)
+                if sign < 0:
+                    negative_literals.add(bounds(node))
             if isinstance(node, (ast.Dict, ast.MatchMapping)):
                 nodes = node.keys
             elif isinstance(node, ast.DictComp):
@@ -121,23 +144,31 @@ def python_spans(text):
                 nodes = [node.elt]
             elif isinstance(node, ast.Subscript):
                 nodes = [node.slice]
-            elif isinstance(node, ast.Call) and (
-                    isinstance(node.func, ast.Name) and node.func.id in
-                    {"dict", "set", "frozenset", "defaultdict", "Counter"}
-                    or isinstance(node.func, ast.Attribute) and node.func.attr in
-                    {"fromkeys", "dict", "set", "frozenset", "defaultdict", "Counter"}):
-                # Constructor inputs may become keys/set members indirectly.
-                nodes = [*node.args, *(kw.value for kw in node.keywords)]
+            elif isinstance(node, ast.UnaryOp):
+                literal = (isinstance(node.operand, ast.Constant)
+                           and type(node.operand.value) in (int, float, complex))
+                if literal and isinstance(node.op, (ast.USub, ast.UAdd)):
+                    continue
+                nodes = [node]
+            elif isinstance(node, (ast.Call, ast.BinOp, ast.BoolOp, ast.Compare,
+                                   ast.IfExp, ast.AugAssign, ast.NamedExpr,
+                                   ast.Assert, ast.MatchValue, ast.MatchClass)):
+                # Method names, receiver types, call signatures, aliases and
+                # arbitrary computation cannot be proved safe by a lexical gate.
+                # Protect the entire expression, including nested calls,
+                # receiver, positional, keyword, starred and ** arguments.
+                nodes = [node]
+            elif isinstance(node, ast.arguments):
+                nodes = [*node.defaults, *node.kw_defaults]
+            elif isinstance(node, ast.arg):
+                nodes = [node.annotation]
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                nodes = [node.returns]
             else:
                 continue
             for item in nodes:
-                if item is None:
-                    continue
-                # AST offsets count UTF-8 bytes; tokenize columns count characters.
-                def pos(row, col):
-                    return row, len(lines[row - 1].encode("utf-8")[:col].decode("utf-8"))
-                unsafe.append((pos(item.lineno, item.col_offset),
-                               pos(item.end_lineno, item.end_col_offset)))
+                if item is not None:
+                    unsafe.append(bounds(item))
 
     # Compress nested ranges, then advance alongside ordered tokens (linear).
     merged = []
@@ -158,6 +189,8 @@ def python_spans(text):
                 arrows.setdefault(row, []).append(col)
             if token.type in (tokenize.NUMBER, tokenize.STRING, tokenize.COMMENT) or name in (
                     "FSTRING_MIDDLE", "TSTRING_MIDDLE"):
+                if token.type == tokenize.NUMBER and (token.start, token.end) in negative_literals:
+                    continue
                 prose = token.type != tokenize.NUMBER
                 while cursor < len(merged) and merged[cursor][1] <= token.start:
                     cursor += 1

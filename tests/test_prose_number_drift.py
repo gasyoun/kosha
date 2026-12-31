@@ -169,6 +169,40 @@ class ProseNumberDriftTest(unittest.TestCase):
         )
         self.assert_cli_cases(fixtures)
 
+    def test_calls_signed_literals_and_uncertain_operations(self):
+        old = 323_425
+        current = 323_422
+        fixtures = (
+            ("fixture.py", f"m = {{}}\nm.setdefault({old}, 7)\nm.setdefault({current}, 8)\ncount = {old}", None, 1, 2),
+            ("fixture.py", f"def take(m: dict): return m.pop({old})", None, 1, 2),
+            ("fixture.py", f"def read(m: dict): return m.get({old})", None, 1, 2),
+            ("fixture.py", f"lookup({old})\ncount = {old}", None, 1, 2),
+            ("fixture.py", f"lookup(key={old})", None, 1, 2),
+            ("fixture.py", f"lookup(*[{old}])", None, 1, 2),
+            ("fixture.py", f"lookup(**{{'key':{old}}})", None, 1, 2),
+            ("fixture.py", f"lookup(inner({old}))", None, 1, 2),
+            ("fixture.py", f"items.remove({old})", None, 1, 2),
+            ("fixture.py", f"items.add({old})", None, 1, 2),
+            ("fixture.py", f"(lambda n: n)({old})", None, 1, 2),
+            ("fixture.py", f"getattr(receiver, '{old}')()", None, 1, 2),
+            ("fixture.py", f"counts[{old}].clear()", None, 1, 2),
+            ("fixture.py", f"count = {old}", f"count = {current}", 1, 0),
+            ("fixture.py", f"def count(): return +{old}", f"def count(): return +{current}", 1, 0),
+            ("fixture.py", f"delta = -{old}", None, 0, 0),
+            ("fixture.py", f"delta = - ({old})\ncount = {old}", f"delta = - ({old})\ncount = {current}", 1, 0),
+            ("fixture.py", f"delta = -+{old}", None, 0, 0),
+            ("fixture.py", f"delta = +(-{old})", None, 0, 0),
+            ("fixture.py", f"delta = --{old}", None, 1, 2),
+            ("fixture.py", f"delta = -({old} + 1)", None, 1, 2),
+            ("fixture.py", f"answer = {old} + 1", None, 1, 2),
+            ("fixture.py", f"answer = count == {old}", None, 1, 2),
+            ("fixture.py", f"def f(count={old}): return count", None, 1, 2),
+            ("fixture.py", f"lookup({old})  # then-{old}", None, 0, 0),
+            ("fixture.json", f"[-{old},{old}]", f"[-{old},{current}]", 1, 0),
+            ("fixture.yml", f"delta: -{old}\ncount: {old}", f"delta: -{old}\ncount: {current}", 1, 0),
+        )
+        self.assert_cli_cases(fixtures)
+
     def assert_cli_cases(self, fixtures):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
