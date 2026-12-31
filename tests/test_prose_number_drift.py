@@ -1,6 +1,7 @@
 """H6910 regression controls; no corpus or network needed."""
 from __future__ import annotations
 
+import ast
 import contextlib
 import io
 import json
@@ -27,11 +28,11 @@ class MemoryFile:
     def resolve(self):
         return self.path
 
-    def read_text(self, **kwargs):
-        return self.text
+    def read_bytes(self):
+        return self.text.encode("utf-8")
 
-    def write_text(self, text, **kwargs):
-        self.text = text
+    def write_bytes(self, content):
+        self.text = content.decode("utf-8")
         self.writes += 1
 
 
@@ -122,6 +123,53 @@ class ProseNumberDriftTest(unittest.TestCase):
             ("code.py", f'example = "old -> {old}"', f'example = "old -> {old}"', 0),
             ("prose.md", f"old -> {old:,}", f"old -> {old:,}", 0),
         )
+        self.assert_cli_cases([(*case, 0) for case in fixtures])
+
+    def test_structured_token_boundaries_and_atomic_unsafe_fix(self):
+        old = 323_425
+        current = 323_422
+        a, b = divmod(old, 1000)
+        pair = f"[{a},{b}]"
+        mixed = f"[{a},{b},{old}]"
+        corrected = f"[{a},{b},{current}]"
+        fixtures = (
+            ("fixture.json", f'{{"{old}":"first","{current}":"second","count":{old}}}', None, 1, 2),
+            ("fixture.json", f'{{"{old}"\n : "first","count":{old}}}', None, 1, 2),
+            ("fixture.json", f'{{"nested":{{"{old:,}":"item"}},"count":{old}}}', None, 1, 2),
+            ("fixture.json", mixed, corrected, 1, 0),
+            ("fixture.json", f"[0.{old},{old}e1,{old}]", f"[0.{old},{old}e1,{current}]", 1, 0),
+            ("fixture.py", f"ids = {pair}", None, 0, 0),
+            ("fixture.py", f"ids = ({a},{b})", None, 0, 0),
+            ("fixture.py", f"ids = {mixed}", f"ids = {corrected}", 1, 0),
+            ("fixture.py", f"ids = {{{a},{b}}}", None, 0, 0),
+            ("fixture.py", f"ids = {{{old},{current}}}\ncount = {old}", None, 1, 2),
+            ("fixture.py", f'mapping = {{"{old}":1,"{current}":2}}\ncount = {old}', None, 1, 2),
+            ("fixture.py", f"mapping = {{{old}:1,{current}:2}}", None, 1, 2),
+            ("fixture.py", f"mapping = {{'a':{old}}}", f"mapping = {{'a':{current}}}", 1, 0),
+            ("fixture.py", f"é = {{{old}:1,{current}:2}}", None, 1, 2),
+            ("fixture.py", f"ids[{old}] = 1\ncount = {old}", None, 1, 2),
+            ("fixture.py", f"mapping = dict([({old}, 1), ({current}, 2)])", None, 1, 2),
+            ("fixture.py", f"ids = frozenset([{old},{current}])", None, 1, 2),
+            ("fixture.py", f"mapping = dict.fromkeys([{old},{current}])", None, 1, 2),
+            ("fixture.py", f'display = "{old:,}"', f'display = "{current:,}"', 1, 0),
+            ("fixture.py", f"count = 0.{old}", None, 0, 0),
+            ("fixture.yml", f"ids: {pair}", None, 0, 0),
+            ("fixture.yml", f"ids: {mixed}", f"ids: {corrected}", 1, 0),
+            ("fixture.yml", f"count: {old}", f"count: {current}", 1, 0),
+            ("fixture.yml", f"display: '{old:,}'", f"display: '{current:,}'", 1, 0),
+            ("fixture.yml", f"count: 0.{old}", None, 0, 0),
+            ("fixture.yml", f'"{old}": first\n"{current}": second\ncount: {old}', None, 1, 2),
+            ("fixture.yml", f"ids: [hello,{old}]\ncount: {old}", None, 1, 2),
+            ("fixture.yml", f"ids: [\n{a},{b}\n]", None, 0, 0),
+            ("fixture.yml", f"description: |\n  stale {old:,}\ncount: {old}", None, 1, 2),
+            ("fixture.py", f"# then-{old}\r\ncount = {old}\r\n",
+             f"# then-{old}\r\ncount = {current}\r\n", 1, 0),
+            ("fixture.json", f'{{"count":{old}}}\r\n', f'{{"count":{current}}}\r\n', 1, 0),
+            ("fixture.yml", f"count: {old}\r\n", f"count: {current}\r\n", 1, 0),
+        )
+        self.assert_cli_cases(fixtures)
+
+    def assert_cli_cases(self, fixtures):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             scripts = root / "scripts"
@@ -133,25 +181,35 @@ class ProseNumberDriftTest(unittest.TestCase):
             if sys.flags.optimize:
                 cmd.append("-O")
             cmd.append(str(script))
-            for name, content, expected, check_rc in fixtures:
+            for name, content, expected, check_rc, fix_rc in fixtures:
+                expected = content if expected is None else expected
                 with self.subTest(name=name, content=content):
                     path = root / name
-                    path.write_text(content, encoding="utf-8")
+                    path.write_bytes(content.encode("utf-8"))
                     result = subprocess.run(
                         [*cmd, "--check", str(path)], capture_output=True,
                         text=True, check=False)
                     self.assertEqual(result.returncode, check_rc, result.stderr)
-                    self.assertEqual(path.read_text(encoding="utf-8"), content)
+                    self.assertEqual(path.read_bytes(), content.encode("utf-8"))
                     result = subprocess.run(
                         [*cmd, "--fix", str(path)], capture_output=True,
                         text=True, check=False)
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    fixed = path.read_text(encoding="utf-8")
+                    self.assertEqual(result.returncode, fix_rc, result.stderr)
+                    if fix_rc == 2:
+                        self.assertIn("UNSAFE:", result.stderr)
+                        self.assertNotIn("fixed:", result.stdout)
+                    fixed = path.read_bytes().decode("utf-8")
                     self.assertEqual(fixed, expected)
                     if name.endswith(".json"):
-                        json.loads(fixed)
+                        self.assertEqual(json.loads(fixed), json.loads(expected))
                     elif name.endswith(".py"):
-                        compile(fixed, name, "exec")
+                        self.assertEqual(ast.dump(ast.parse(fixed)), ast.dump(ast.parse(expected)))
+                    elif name.endswith(".yml") and fixed.startswith("ids: ["):
+                        try:
+                            self.assertEqual(json.loads(fixed.partition(":")[2]),
+                                             json.loads(expected.partition(":")[2]))
+                        except json.JSONDecodeError:
+                            self.assertEqual(fixed, expected)
 
     def test_explicit_extensions_and_claim_definitions(self):
         names = ["a.py", "b.json", "c.yml", "d.md", "e.png"]
