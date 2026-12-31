@@ -215,8 +215,8 @@
       "made_by": "ai",
       "handoff": "H1453",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H1453",
+      "model": "claude-opus-4-8",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -243,8 +243,8 @@
       "made_by": "ai",
       "handoff": "H6066",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H6066",
+      "model": "glm-5.3",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -273,8 +273,8 @@
       "made_by": "ai",
       "handoff": "H4075",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H4075",
+      "model": "glm-5.3-flash",
       "archive_path": "data/mirror/zaliznyak_grammar_index.tsv"
     },
     {
@@ -576,8 +576,8 @@
       "made_by": "ai",
       "handoff": "H6391",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H6391",
+      "model": "glm-5.3"
     },
     {
       "id": "ligature-canon-union",
@@ -602,9 +602,9 @@
       "made_by": "unknown",
       "handoff": "H6391",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H6391",
       "built_at": "2026-10-10",
-      "model": null
+      "model": "glm-5.3"
     },
     {
       "id": "dcs-nominal-paradigm-grid",
@@ -628,8 +628,8 @@
       "made_by": "ai",
       "handoff": "H1472",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1472",
+      "model": "claude-opus-5"
     },
     {
       "id": "dcs-nominal-class-split",
@@ -653,8 +653,8 @@
       "made_by": "ai",
       "handoff": "H3984",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H3984",
+      "model": "claude-opus-5"
     },
     {
       "id": "dcs-nominal-class-split-adj",
@@ -677,8 +677,8 @@
       "made_by": "ai",
       "handoff": "H4011",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H4011",
+      "model": "claude-opus-5"
     },
     {
       "id": "dcs-verbal-paradigm-attested",
@@ -702,8 +702,8 @@
       "made_by": "ai",
       "handoff": "H1299",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1299",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "varga-series-diachrony",
@@ -726,9 +726,9 @@
       "made_by": "unknown",
       "handoff": "H6391",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H6391",
       "built_at": "2026-10-10",
-      "model": null
+      "model": "glm-5.3"
     },
     {
       "id": "dcs-sintagmatic-appendix7",
@@ -760,9 +760,9 @@
       "consumer_candidates": [],
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "dcs-parallel-passages-full",
@@ -792,9 +792,9 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "dcs-verb-roots-by-class",
@@ -830,9 +830,9 @@
       "regen_checked": "2026-09-15 (H4711: second consumer landed, 463-row parity OK)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "dcs-verb-class-prefix-frequency",
@@ -867,9 +867,9 @@
       "regen_checked": "2026-09-15 (H4711: first consumer landed, 8454-row parity OK)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "dcs-sintagmatic-appendix6-periods",
@@ -902,9 +902,9 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "stopovye-parallel-passages",
@@ -925,11 +925,11 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "dormant",
-      "provenance_source": "builder",
+      "provenance_source": "handoff-H291",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null,
-      "handoff": null
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "russiantranslation-src-raw-ingests",
@@ -955,10 +955,10 @@
       "regen_checked": "2026-09-04 (H4046: FAIL-INPUT-DEFER)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H291",
       "built_at": "2026-06-14",
-      "model": null,
-      "handoff": null
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "dcs-verb-example-ids",
@@ -979,9 +979,9 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "heritage-forms-crosswalk-extras",
@@ -1033,11 +1033,11 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "dormant",
-      "provenance_source": "builder",
+      "provenance_source": "handoff-H291",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null,
-      "handoff": null
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "dcs-compound-dictionary",
@@ -1077,10 +1077,10 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
+      "provenance_source": "handoff-H291",
       "built_at": "2026-07-02",
-      "model": null,
-      "handoff": null
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "uttarapada-dict-vs-corpus",
@@ -1103,8 +1103,8 @@
       "made_by": "ai",
       "handoff": "H1328",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1328",
+      "model": "claude-opus-4-8"
     },
     {
       "id": "dcs-stem-cooccurrence-full",
@@ -1138,9 +1138,9 @@
       "regen_checked": "2026-09-04 (H4046: NOT-RUN)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H291",
+      "model": "claude-sonnet-5",
+      "handoff": "H291"
     },
     {
       "id": "which-dictionary-routing-benchmark",
@@ -1163,9 +1163,9 @@
       "made_by": "unknown",
       "handoff": "H281",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H281",
       "built_at": "2026-07-07",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "correction-loci",
@@ -1189,9 +1189,9 @@
       "made_by": "unknown",
       "handoff": "H294",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H294",
       "built_at": "2026-07-07",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "dict-corpus-concordance",
@@ -1217,8 +1217,8 @@
       "made_by": "ai",
       "handoff": "H380",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H380",
+      "model": "claude-opus-4-8",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -1245,8 +1245,8 @@
       "made_by": "ai",
       "handoff": "H836",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H836",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "bloomfield-rv-citations",
@@ -1272,8 +1272,8 @@
       "made_by": "ai",
       "handoff": "H896",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H896",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "sundarakanda-two-tier-apparatus",
@@ -1324,9 +1324,9 @@
       "made_by": "unknown",
       "handoff": "H683",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H683",
       "built_at": "2026-07-11",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "dcs-lsc-pilot",
@@ -1354,11 +1354,11 @@
       "made_by": "unknown",
       "handoff": "H728",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H728",
       "built_at": "2026-07-11",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "archive-stopword-sqlite",
@@ -1473,9 +1473,9 @@
       "regen_checked": "2026-09-04 (H4046: HEAVY-DEFER)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H694",
+      "model": "claude-fable-5",
+      "handoff": "H694"
     },
     {
       "id": "kompozity-names-compound-splits",
@@ -1499,9 +1499,9 @@
       "regen_checked": "2026-09-04 (H4046: FAIL-UNDOCUMENTED)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H694",
+      "model": "claude-fable-5",
+      "handoff": "H694"
     },
     {
       "id": "cdsl-headword-ngram-oracle",
@@ -1525,10 +1525,10 @@
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H694",
       "built_at": "2015-12-08",
-      "model": null,
-      "handoff": null
+      "model": "claude-fable-5",
+      "handoff": "H694"
     },
     {
       "id": "headword-overlap-matrix",
@@ -1553,9 +1553,9 @@
       "made_by": "unknown",
       "handoff": "H684",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H684",
       "built_at": "2026-07-11",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "union-headwords-16dicts",
@@ -1579,9 +1579,9 @@
       "made_by": "unknown",
       "handoff": "H4797",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4797",
       "built_at": "2026-09-19",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "headword-overlap-matrix-ext",
@@ -1603,11 +1603,11 @@
       "made_by": "unknown",
       "handoff": "H4732",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4732",
       "built_at": "2026-09-15",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "mdf-pilot-cdsl",
@@ -1630,10 +1630,10 @@
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H727",
       "built_at": "2026-07-03",
-      "model": null,
-      "handoff": null
+      "model": "claude-fable-5",
+      "handoff": "H727"
     },
     {
       "id": "lift-pilot-cdsl",
@@ -1656,9 +1656,9 @@
       "made_by": "unknown",
       "handoff": "H721",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H721",
       "built_at": "2026-07-11",
-      "model": null
+      "model": "claude-sonnet-4-6"
     },
     {
       "id": "pwg-ru-mdf-export",
@@ -1680,9 +1680,9 @@
       "regen_checked": "2026-09-04 (H4046: drift-refresh — regen gives 2449 vs shipped-artifact vintage 2350; PWG_RU_STORE grows (manifest says so); +4.2%; re-cut = owner decision, not voted)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H727",
+      "model": "claude-fable-5",
+      "handoff": "H727"
     },
     {
       "id": "semdom-amarakosha-crosswalk",
@@ -1705,9 +1705,9 @@
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H742",
+      "model": "claude-fable-5",
+      "handoff": "H742"
     },
     {
       "id": "mw-defgen-eval-sample",
@@ -1737,11 +1737,11 @@
       "made_by": "unknown",
       "handoff": "H730",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H730",
       "built_at": "2026-07-11",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null,
+      "model": "claude-fable-5",
       "doi": "10.5281/zenodo.25627734",
       "archive_path": "data/eval/defgen/frozen_sample.tsv"
     },
@@ -1768,8 +1768,8 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H848",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "kosha-srs-deck-b1-demo",
@@ -1794,9 +1794,9 @@
       "made_by": "unknown",
       "handoff": "H955",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H955",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "gita-gold-master",
@@ -1823,8 +1823,8 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H848",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "gita-morphology-gold",
@@ -1849,8 +1849,8 @@
       "made_by": "ai",
       "handoff": "H873",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H873",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "gita-inflection-qa",
@@ -1880,10 +1880,10 @@
       "made_by": "ai",
       "handoff": "H873",
       "layer_status": "dormant",
-      "provenance_source": "builder",
+      "provenance_source": "handoff-H873",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "gita-gold-vs-dcs-tagging",
@@ -1905,10 +1905,10 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "dormant",
-      "provenance_source": "builder",
+      "provenance_source": "handoff-H848",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "gita-reading-pack",
@@ -1933,8 +1933,8 @@
       "made_by": "ai",
       "handoff": "H871",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H871",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "gita-sandhi",
@@ -1960,8 +1960,8 @@
       "made_by": "ai",
       "handoff": "H872",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H872",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "sandhi-curriculum",
@@ -2016,9 +2016,9 @@
       "made_by": "unknown",
       "handoff": "H947",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H947",
       "built_at": "2026-07-14",
-      "model": null,
+      "model": "claude-sonnet-5",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -2045,9 +2045,9 @@
       "made_by": "unknown",
       "handoff": "H947",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H947",
       "built_at": "2026-07-14",
-      "model": null,
+      "model": "claude-sonnet-5",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -2074,8 +2074,8 @@
       "made_by": "ai",
       "handoff": "H947",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H947",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "thematic-vocab-drills",
@@ -2101,9 +2101,9 @@
       "made_by": "unknown",
       "handoff": "H1462",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H1462",
       "built_at": "2026-07-22",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "morphology-curriculum",
@@ -2129,9 +2129,9 @@
       "made_by": "unknown",
       "handoff": "H946",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H946",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "morphology-drills",
@@ -2158,9 +2158,9 @@
       "made_by": "unknown",
       "handoff": "H946",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H946",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "sandhi-drills",
@@ -2225,9 +2225,9 @@
       "made_by": "unknown",
       "handoff": "H900",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H900",
       "built_at": "2026-07-14",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "roots-frequency-curriculum",
@@ -2252,9 +2252,9 @@
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H950",
+      "model": "claude-sonnet-5",
+      "handoff": "H950"
     },
     {
       "id": "gita-etymology",
@@ -2279,8 +2279,8 @@
       "made_by": "ai",
       "handoff": "H875",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H875",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "upasarga-atlas",
@@ -2303,10 +2303,10 @@
       "made_by": "ai",
       "handoff": "H4729",
       "layer_status": "dormant",
-      "provenance_source": "builder",
+      "provenance_source": "handoff-H4729",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "sanskrit-upasarga-semantics",
@@ -2333,8 +2333,8 @@
       "made_by": "ai",
       "handoff": "H876",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H876",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "pronoun-corrections",
@@ -2359,10 +2359,10 @@
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H874",
       "built_at": "2026-07-13",
-      "model": null,
-      "handoff": null
+      "model": "claude-opus-4-8",
+      "handoff": "H874"
     },
     {
       "id": "samasa-trainer",
@@ -2390,9 +2390,9 @@
       "made_by": "unknown",
       "handoff": "H948",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H948",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "reading-pack-difficulty",
@@ -2419,9 +2419,9 @@
       "made_by": "unknown",
       "handoff": "H949",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H949",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "gita-reading-pack-difficulty",
@@ -2447,9 +2447,9 @@
       "made_by": "unknown",
       "handoff": "H977",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H977",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "reading-pack-metre",
@@ -2475,9 +2475,9 @@
       "made_by": "unknown",
       "handoff": "H951",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H951",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "vidyut-chandas-meters",
@@ -2502,9 +2502,9 @@
       "made_by": "unknown",
       "handoff": "H951",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H951",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "morph-signature-freq",
@@ -2529,9 +2529,9 @@
       "made_by": "unknown",
       "handoff": "H949",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H949",
       "built_at": "2026-07-15",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "dcs-reading-pack-nala-2",
@@ -2557,8 +2557,8 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H848",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "dcs-reading-pack-nala-3",
@@ -2584,8 +2584,8 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H848",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "dcs-reading-pack-hitopadesa-0",
@@ -2611,8 +2611,8 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H848",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "dcs-reading-pack-kiratarjuniya-1",
@@ -2638,8 +2638,8 @@
       "made_by": "ai",
       "handoff": "H848",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H848",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "handoff-lifecycle-gold",
@@ -2689,8 +2689,8 @@
       "made_by": "ai",
       "handoff": "H1262",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1262",
+      "model": "claude-opus-4-8"
     },
     {
       "id": "morphology-attestation-audit-inflections",
@@ -2716,8 +2716,8 @@
       "made_by": "ai",
       "handoff": "H3782",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H3782",
+      "model": "claude-opus-5"
     },
     {
       "id": "morphology-giveback-candidates",
@@ -2749,8 +2749,8 @@
       "made_by": "ai",
       "handoff": "H3782",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H3782",
+      "model": "claude-opus-5"
     },
     {
       "id": "panini-derivation-status",
@@ -2778,8 +2778,8 @@
       "made_by": "ai",
       "handoff": "H1368",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H1368",
+      "model": "claude-sonnet-5",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -2807,8 +2807,8 @@
       "made_by": "ai",
       "handoff": "H1390",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H1390",
+      "model": "claude-sonnet-5",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -2835,8 +2835,8 @@
       "made_by": "ai",
       "handoff": "H1278",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1278",
+      "model": "claude-opus-4-8"
     },
     {
       "id": "subhashita-reader-pack",
@@ -2863,9 +2863,9 @@
       "made_by": "unknown",
       "handoff": "H1279",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H1279",
       "built_at": "2026-07-19",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "cohort-start-chteniya-pack-freeze",
@@ -2898,8 +2898,8 @@
       "made_by": "ai",
       "handoff": "H2109",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H2109",
+      "model": "grok-4.5"
     },
     {
       "id": "scherzl-government-dcs-adjudication",
@@ -2924,8 +2924,8 @@
       "made_by": "ai",
       "handoff": "H1372",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1372",
+      "model": "claude-opus-4-8"
     },
     {
       "id": "pd-dcs-coverage",
@@ -2949,9 +2949,9 @@
       "made_by": "unknown",
       "handoff": "H1336",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H1336",
       "built_at": "2026-07-20",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "pd-koshashri-entries",
@@ -3028,8 +3028,8 @@
       "made_by": "ai",
       "handoff": "H1455",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1455",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "sense-alignment-pilot",
@@ -3055,8 +3055,8 @@
       "made_by": "ai",
       "handoff": "H3744",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H3744",
+      "model": "claude-opus-5"
     },
     {
       "id": "paninian-sutra-coverage-map",
@@ -3083,8 +3083,8 @@
       "made_by": "ai",
       "handoff": "H1468",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H1468",
+      "model": "grok-4.5",
       "doi": "10.5281/zenodo.25627734"
     },
     {
@@ -3111,9 +3111,9 @@
       "made_by": "unknown",
       "handoff": "H1461",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H1461",
       "built_at": "2026-07-24",
-      "model": null
+      "model": "claude-sonnet-5"
     },
     {
       "id": "zaliznyak-oddbank-drills",
@@ -3139,8 +3139,8 @@
       "made_by": "ai",
       "handoff": "H4730",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H4730",
+      "model": "glm-5.3-flash"
     },
     {
       "id": "sense-crossdict-pilot",
@@ -3165,8 +3165,8 @@
       "made_by": "ai",
       "handoff": "H1587",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1587",
+      "model": "grok-4.5"
     },
     {
       "id": "gita-prose",
@@ -3192,8 +3192,8 @@
       "made_by": "ai",
       "handoff": "H1493",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1493",
+      "model": "grok-4.5"
     },
     {
       "id": "pwg-scan-index-campaign",
@@ -3220,8 +3220,8 @@
       "made_by": "ai",
       "handoff": "H1706",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1706",
+      "model": "claude-opus-4-8"
     },
     {
       "id": "pwg-ls-counts",
@@ -3247,8 +3247,8 @@
       "made_by": "ai",
       "handoff": "H2874",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H2874",
+      "model": "claude-opus-5"
     },
     {
       "id": "pwg-ru-data-workingset",
@@ -3273,8 +3273,8 @@
       "made_by": "ai",
       "handoff": "H2175",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H2175",
+      "model": "claude-fable-5"
     },
     {
       "id": "defgen-heritage-second-reference",
@@ -3382,9 +3382,9 @@
       "made_by": "unknown",
       "handoff": "H2845",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H2845",
       "built_at": "2026-08-16",
-      "model": null
+      "model": "claude-opus-5"
     },
     {
       "id": "grammar-lab-g1",
@@ -3459,9 +3459,9 @@
       "made_by": "unknown",
       "handoff": "H2882",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H2882",
       "built_at": "2026-08-17",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "pwg-work-dating-table",
@@ -3485,8 +3485,8 @@
       "made_by": "human+ai",
       "handoff": "H3790",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H3790",
+      "model": "claude-sonnet-5",
       "release_asset": "work_dating_table.json",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-work-dating-table.meta.md"
     },
@@ -3513,8 +3513,8 @@
       "made_by": "ai",
       "handoff": "H3168",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H3168",
+      "model": "x-preview-f-free",
       "release_asset": "pwg_sense_attestation_window.jsonl",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pwg-sense-attestation-window.meta.md",
       "doi": "10.5281/zenodo.25627734",
@@ -3566,9 +3566,9 @@
       "regen_checked": "2026-09-04 (H4046: PASS)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H3457",
+      "model": "claude-fable-5",
+      "handoff": "H3457"
     },
     {
       "id": "wisdomlib-sanskrit-layers",
@@ -3594,8 +3594,8 @@
       "made_by": "ai",
       "handoff": "H1625",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H1625",
+      "model": "claude-sonnet-5"
     },
     {
       "id": "akshara-mt-benchmark-full",
@@ -3619,8 +3619,8 @@
       "made_by": "ai",
       "handoff": "H3455",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H3455",
+      "model": "x-preview-f-free"
     },
     {
       "id": "kosha-mastery-schedule",
@@ -3656,9 +3656,9 @@
       "made_by": "unknown",
       "handoff": "H3742",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H3742",
       "built_at": "2026-09-01",
-      "model": null,
+      "model": "claude-sonnet-5",
       "release_asset": "combined_schedule.json",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/kosha-mastery-schedule.meta.md"
     },
@@ -3691,9 +3691,9 @@
       "made_by": "unknown",
       "handoff": "H3985",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H3985",
       "built_at": "2026-09-03",
-      "model": null
+      "model": "claude-opus-5"
     },
     {
       "id": "sense-dating",
@@ -3718,9 +3718,9 @@
       "made_by": "unknown",
       "handoff": "H4019",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4019",
       "built_at": "2026-09-03",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "sense-portraits",
@@ -3745,9 +3745,9 @@
       "made_by": "unknown",
       "handoff": "H4735",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4735",
       "built_at": "2026-09-15",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "dataset-disciplines",
@@ -3772,9 +3772,9 @@
       "made_by": "unknown",
       "handoff": "H473",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H473",
       "built_at": "2026-07-10",
-      "model": null
+      "model": "claude-opus-4-8"
     },
     {
       "id": "hitopadesa-text-concordance",
@@ -3799,9 +3799,9 @@
       "made_by": "unknown",
       "handoff": "H4034",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4034",
       "built_at": "2026-09-04",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "tamil-fold",
@@ -3824,10 +3824,10 @@
       "regen": "python scripts/ingest_tamil_fold.py (--check verifies an existing fold)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4178",
       "built_at": "2015-06-02",
       "model": null,
-      "handoff": null
+      "handoff": "H4178"
     },
     {
       "id": "shiva-sutras-machine",
@@ -3863,9 +3863,9 @@
       "made_by": "unknown",
       "handoff": "H4471",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4471",
       "built_at": "2026-09-10",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "zaliznyak-lectures-transcripts",
@@ -3926,11 +3926,11 @@
       "made_by": "unknown",
       "handoff": "H4475",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4475",
       "built_at": "2026-09-10",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "sanskrityatina-sch-cases",
@@ -3958,11 +3958,11 @@
       "made_by": "unknown",
       "handoff": "H4475",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4475",
       "built_at": "2026-09-10",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "dcs-upasarga-prefixus",
@@ -3986,8 +3986,8 @@
       "made_by": "ai",
       "handoff": "H4534",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H4534",
+      "model": "glm-5.3-flash",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/dcs-upasarga-prefixus.meta.md",
       "sha256": "6d2f2ff2519d6ab6700be9f13741be74a1833226fa896c9c0ea9a403f37749b3"
     },
@@ -4014,8 +4014,8 @@
       "made_by": "ai",
       "handoff": "H4731",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null,
+      "provenance_source": "handoff-H4731",
+      "model": "glm-5.3-flash",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bloomfield-rv-x-elizarenkova-ru.meta.md"
     },
     {
@@ -4040,8 +4040,8 @@
       "made_by": "ai",
       "handoff": "H4748",
       "layer_status": "active",
-      "provenance_source": "builder",
-      "model": null
+      "provenance_source": "handoff-H4748",
+      "model": "glm-5.3-flash"
     },
     {
       "id": "wisdomlib-l8-cdsl-xwalk",
@@ -4064,9 +4064,9 @@
       "made_by": "unknown",
       "handoff": "H4733",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4733",
       "built_at": "2026-09-15",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "sanskrityatina-reverse-vs-union16",
@@ -4099,11 +4099,11 @@
       "made_by": "unknown",
       "handoff": "H4475",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4475",
       "built_at": "2026-09-10",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null
+      "model": "glm-5.3-flash"
     },
     {
       "id": "reverse-dictionary-sanskrit",
@@ -4155,9 +4155,9 @@
       "made_by": "unknown",
       "handoff": "H4805",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4805",
       "built_at": "2026-09-19",
-      "model": null,
+      "model": "glm-5.3-flash",
       "release_asset": "pw_pwg_cut_diff.tsv",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/pw-pwg-kurzfassung-cut.meta.md",
       "doi": "10.5281/zenodo.25627734"
@@ -4191,9 +4191,9 @@
       "regen_checked": "2026-09-19 (H4806: builder rerun deterministic 5,590 synset rows; selftest exit 0)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "manual",
-      "model": null,
-      "handoff": null
+      "provenance_source": "handoff-H4806",
+      "model": "glm-5.3-flash",
+      "handoff": "H4806"
     },
     {
       "id": "bhs-mw-dcs-key2-crosswalk",
@@ -4215,11 +4215,11 @@
       "made_by": "unknown",
       "handoff": "H4744",
       "layer_status": "dormant",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H4744",
       "built_at": "2026-09-15",
       "owner": "MG",
       "review_after": "2027-01-18",
-      "model": null,
+      "model": "glm-5.3-flash",
       "release_asset": "bhs_dcs_mw_key2_crosswalk.tsv",
       "data_statement": "https://github.com/gasyoun/kosha/blob/main/docs/data-statements/bhs-mw-dcs-key2-crosswalk.meta.md",
       "doi": "10.5281/zenodo.25627734",
@@ -4246,10 +4246,10 @@
       "regen_checked": "not yet (deposited blob-exact from committed files; catalog snapshot dated 2026-08-31)",
       "made_by": "unknown",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H5170",
       "built_at": "2026-06-04",
-      "model": null,
-      "handoff": null
+      "model": "glm-5.3-flash",
+      "handoff": "H5170"
     },
     {
       "id": "pwg-ls-additions-215",
@@ -4326,9 +4326,9 @@
       "made_by": "unknown",
       "handoff": "H2175",
       "layer_status": "active",
-      "provenance_source": "path+first-commit",
+      "provenance_source": "handoff-H2175",
       "built_at": "2026-08-03",
-      "model": null
+      "model": "claude-fable-5"
     },
     {
       "id": "sandhikosh-tsv",
@@ -4412,10 +4412,10 @@
       ],
       "notes": "Rights: MG accepted legal risk 10-07-2026 - /publish-safety-check deliberately not run, do not re-raise. Byte-identical to the tapemark.narod.ru/les/ mirror (same text serves les.academic.ru), so raw SEO value is nil; differentiation is Phase 3 (12 expanded Sanskrit articles). Repo name + URL policy @DECIDEs resolved 19-07/22-07-2026: personal gasyoun/les-1990, URL stays /sanskrit-lexicon/les-1990/.",
       "made_by": "ai",
-      "model": null,
+      "model": "x-preview-f-free",
       "handoff": "H465",
       "layer_status": "active",
-      "provenance_source": "builder"
+      "provenance_source": "handoff-H465"
     },
     {
       "id": "articlegen-cologne-gold",
