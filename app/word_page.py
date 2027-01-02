@@ -628,8 +628,8 @@ background:var(--card-bg)}
 .entry-head .hw{font-weight:600}
 .scan{font-size:.8rem;color:var(--accent)}
 .rendered{overflow-wrap:anywhere}
-[data-view=gloss] .dict-entry:not(:first-child){display:none}
-@media(max-width:640px){[data-view=adaptive] .dict-entry:not(:first-child){display:none}}
+[data-view=gloss] .dict-entry:not(:first-child):not(:target){display:none}
+@media(max-width:640px){[data-view=adaptive] .dict-entry:not(:first-child):not(:target){display:none}}
 .disclosure{margin:.8rem 0 0;border:1px solid var(--border);border-radius:8px;
 background:var(--card-bg);padding:.3rem .8rem}
 .disclosure summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:.3rem 0}
@@ -702,7 +702,7 @@ PAGE_JS = """
    var on=x.getAttribute(attr)===want;
    x.classList.toggle('active',on);
    x.setAttribute('aria-selected',on?'true':'false')})}
- function showLang(lang){
+ function showLang(lang,want){
   var all=lang==='all';
   if(page){page.classList.toggle('all-dicts',all);page.setAttribute('data-lang',lang)}
   markTabs('.lang-tabs .tab','data-lang',lang);
@@ -715,7 +715,7 @@ PAGE_JS = """
    return}
   var bar=document.querySelector('.dict-tabs[data-lang="'+lang+'"]');
   var first=bar && bar.querySelector('.tab');
-  showDict(first?first.getAttribute('data-dict'):null)}
+  showDict(want || (first?first.getAttribute('data-dict'):null))}
  function showDict(want){
   if(!want)return;
   if(page)page.classList.remove('all-dicts');
@@ -726,10 +726,23 @@ PAGE_JS = """
   t.addEventListener('click',function(){showLang(t.getAttribute('data-lang'))})});
  document.querySelectorAll('.dict-tabs .tab').forEach(function(t){
   t.addEventListener('click',function(){showDict(t.getAttribute('data-dict'))})});
+ function showEntryFromHash(){
+  // The published two-level tabs must reveal the entry before it can scroll.
+  if(!page || !page.querySelector('.lang-tabs') || !window.location.hash)return false;
+  var id;
+  try{id=decodeURIComponent(window.location.hash.slice(1))}catch(e){return false}
+  var entry=document.getElementById(id);
+  var panel=entry && entry.matches('.dict-entry[id]') && entry.closest('.dict-panel');
+  if(!panel || !page.contains(panel))return false;
+  showLang(panel.getAttribute('data-lang'),panel.getAttribute('data-dict'));
+  entry.scrollIntoView({block:'start'});
+  return true
+ }
  var lang=(page && page.getAttribute('data-lang'))||'en';
  try{var nav=(navigator.language||'').toLowerCase();
   if(nav.indexOf('ru')===0)lang='ru'}catch(e){}
- showLang(lang)
+ if(!showEntryFromHash())showLang(lang);
+ window.addEventListener('hashchange',showEntryFromHash);
 })();
 """.strip()
 
