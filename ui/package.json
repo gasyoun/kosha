@@ -1,7 +1,7 @@
 {
   "name": "kosha-inflect-ui",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "description": "kosha P4 Wave K2b — translator-first Sanskrit inflection lookup UI (Svelte + Vite, builds into ../docs/inflect/)",
   "scripts": {
