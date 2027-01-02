@@ -57,6 +57,10 @@ METADATA_NAME = "release.json"
 DUMP_NAME = "senses.sqlite"
 
 
+class SealedArchiveError(FileExistsError):
+    """Raised when attempting to overwrite or mutate a sealed sense archive."""
+
+
 @dataclass
 class Check:
     """One verdict. `ok=False` is a failure; `ok=True` with a note is a pass
@@ -220,6 +224,7 @@ def validate_version(
     if not dump.is_file():
         return [Check(f"{version}/dump", False, f"missing {dump}")]
 
+    metadata = None
     metadata_path = archive_dir / version / METADATA_NAME
     if not metadata_path.is_file():
         if require_metadata:
@@ -267,6 +272,7 @@ def validate_version(
 
     # Openability is a separate fact from existence: a truncated or non-SQLite
     # file passes `is_file()` and fails every citation that reaches it.
+    count: int | None = None
     try:
         con = sqlite3.connect(f"file:{dump}?mode=ro", uri=True)
         try:
@@ -280,6 +286,15 @@ def validate_version(
             f"{version}/readable", count > 0,
             f"{count} archived senses" if count else "archive table is empty",
         ))
+        if metadata is not None and count > 0:
+            declared_senses = metadata.get("senses")
+            if declared_senses is not None and declared_senses != count:
+                checks.append(Check(
+                    f"{version}/senses_count",
+                    False,
+                    f"{METADATA_NAME} declares {declared_senses} senses, "
+                    f"archive holds {count}",
+                ))
     checks.append(validate_release_asset(version))
     return checks
 
@@ -378,37 +393,79 @@ def resolve_archived_sense(
     return dict(row) if row else None
 
 
+def is_archive_sealed(archive_dir: Path, version: str) -> bool:
+    """True when ``version`` already holds a dump or release metadata."""
+    vdir = archive_dir / version
+    return (vdir / DUMP_NAME).exists() or (vdir / METADATA_NAME).exists()
+
+
+def validate_manifest_archive_pin(
+    archive_dir: Path,
+    frozen_manifest_path: Path,
+    *,
+    versions: list[str] | None = None,
+    expected_tag: str | None = None,
+    expected_manifest_sha256: str | None = None,
+) -> list[Check]:
+    """Verify mounted archives against a frozen manifest (fail-closed)."""
+    from kosha.api.archive_manifest import validate_manifest_archive_pin as _impl
+
+    return _impl(
+        archive_dir,
+        frozen_manifest_path,
+        versions=versions,
+        expected_tag=expected_tag,
+        expected_manifest_sha256=expected_manifest_sha256,
+    )
+
+
+def validate_frozen_manifest(
+    frozen_manifest_path: Path,
+    *,
+    repo_root: Path | None = None,
+    archive_dir: Path | None = None,
+    versions: list[str] | None = None,
+    expected_tag: str | None = None,
+    expected_rows: int | None = None,
+) -> list[Check]:
+    """Verify a frozen manifest against its pinned tree and/or archives."""
+    from kosha.api.archive_manifest import validate_frozen_manifest as _impl
+
+    return _impl(
+        frozen_manifest_path,
+        repo_root=repo_root,
+        archive_dir=archive_dir,
+        versions=versions,
+        expected_tag=expected_tag,
+        expected_rows=expected_rows,
+        archive_pin_validator=validate_manifest_archive_pin,
+    )
+
+
 def validate_historical_resolution(
     archive_dir: Path,
     *,
     sense_id: str,
     versions: list[str] | None = None,
+    require_sealed: bool = False,
+    frozen_manifest_path: Path | None = None,
 ) -> list[Check]:
-    """Prove each named (or every mounted) version still resolves ``sense_id``.
-
-    W2A acceptance: current + at least one prior release identity must resolve
-    against the mounted archive — not merely that a dump file exists.
-    """
+    """Prove each named (or every mounted) version still resolves ``sense_id``."""
     checks: list[Check] = []
     target_versions = versions if versions is not None else mounted_versions(archive_dir)
     if len(target_versions) < 1:
-        return [Check(
-            "historical_resolution",
-            False,
-            "no archived versions to resolve against",
-        )]
+        return [Check("historical_resolution", False, "no archived versions to resolve against")]
+    if frozen_manifest_path is not None:
+        checks.extend(validate_manifest_archive_pin(archive_dir, frozen_manifest_path, versions=target_versions))
     for version in target_versions:
+        if require_sealed:
+            checks.extend(validate_version(archive_dir, version, require_metadata=True))
         row = resolve_archived_sense(archive_dir, version, sense_id)
         if row is None:
-            checks.append(Check(
-                f"{version}/resolve",
-                False,
-                f"{sense_id} not found in {version} archive",
-            ))
+            checks.append(Check(f"{version}/resolve", False, f"{sense_id} not found in {version} archive"))
         else:
             checks.append(Check(
-                f"{version}/resolve",
-                True,
+                f"{version}/resolve", True,
                 f"{sense_id} → {row.get('headword') or ''} ({len(row.get('text_raw') or '')} chars)",
             ))
     if len(target_versions) >= 2:
@@ -434,73 +491,37 @@ def validate_release_archives(
     sense_id: str | None = None,
     min_versions: int = 1,
 ) -> ArchiveReport:
-    """Full W2A release gate: assets + checksums + public base + resolve.
-
-    Fails when archives lack identity metadata, when digests disagree with
-    bytes, when the public base is not a durable absolute URL, or when a
-    required sense cannot be resolved from a mounted version.
-
-    The durable-base check is applied *here* and not in `validate_archive`,
-    because the two callers want opposite answers about `localhost`: runtime
-    readiness on a workstation is healthy, a citable freeze on a workstation
-    is not.
-    """
+    """Full W2A release gate: assets + checksums + public base + resolve."""
     settings = settings or get_settings()
-    report = validate_archive(
-        settings,
-        require_metadata=True,
-        require_versions=True,
-    )
+    report = validate_archive(settings, require_metadata=True, require_versions=True)
     report.checks.append(validate_durable_public_base(settings.public_base))
-    if len(report.versions) < min_versions:
-        report.checks.append(Check(
-            "min_versions",
-            False,
-            f"need ≥{min_versions} archived version(s), found {len(report.versions)}",
-        ))
-    else:
-        report.checks.append(Check(
-            "min_versions",
-            True,
-            f"{len(report.versions)} ≥ {min_versions}",
-        ))
-
-    if sense_id and report.versions:
-        report.checks.extend(
-            validate_historical_resolution(
-                settings.archive_dir,
-                sense_id=sense_id,
-                versions=report.versions,
-            )
-        )
-    elif report.versions:
-        # Auto-pick the first sense from the newest version so the gate always
-        # exercises resolution without a caller-supplied id.
+    report.checks.append(Check(
+        "min_versions",
+        len(report.versions) >= min_versions,
+        f"{len(report.versions)} ≥ {min_versions}"
+        if len(report.versions) >= min_versions
+        else f"need ≥{min_versions} archived version(s), found {len(report.versions)}",
+    ))
+    if not report.versions:
+        return report
+    target_sense = sense_id
+    if not target_sense:
         newest = report.versions[-1]
         dump = settings.archive_dir / newest / DUMP_NAME
         try:
             con = sqlite3.connect(f"file:{dump}?mode=ro", uri=True)
             try:
-                row = con.execute(
-                    "SELECT sense_id FROM archive ORDER BY sense_id LIMIT 1"
-                ).fetchone()
+                row = con.execute("SELECT sense_id FROM archive ORDER BY sense_id LIMIT 1").fetchone()
             finally:
                 con.close()
         except sqlite3.Error as exc:
-            report.checks.append(Check(
-                "historical_resolution", False, f"cannot probe {newest}: {exc}"
-            ))
+            report.checks.append(Check("historical_resolution", False, f"cannot probe {newest}: {exc}"))
             return report
         if not row:
-            report.checks.append(Check(
-                "historical_resolution", False, f"{newest} archive has no senses"
-            ))
-        else:
-            report.checks.extend(
-                validate_historical_resolution(
-                    settings.archive_dir,
-                    sense_id=row[0],
-                    versions=report.versions,
-                )
-            )
+            report.checks.append(Check("historical_resolution", False, f"{newest} archive has no senses"))
+            return report
+        target_sense = row[0]
+    report.checks.extend(
+        validate_historical_resolution(settings.archive_dir, sense_id=target_sense, versions=report.versions)
+    )
     return report

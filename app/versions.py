@@ -25,11 +25,17 @@ regression fixture for historical multi-version resolution.
 """
 import hashlib
 import json
+import os
 import re
 import sqlite3
+import tempfile
 from pathlib import Path
 
-from kosha.api.archive import METADATA_NAME
+from kosha.api.archive import (
+    DUMP_NAME,
+    METADATA_NAME,
+    SealedArchiveError,
+)
 from kosha.settings import get_settings
 
 _APP = Path(__file__).resolve().parent
@@ -62,8 +68,29 @@ def parse_sense_id(sense_id: str):
     return m.group("dict"), m.group("L"), int(m.group("n")), (version or None)
 
 
+def archive_dir_path(version: str) -> Path:
+    """Return the directory for ``version`` inside the configured archive mount.
+
+    Rejects path-traversal segments so a version string can never escape
+    ``releases_dir()``.
+    """
+    if not version or "/" in version or "\\" in version or version in (".", ".."):
+        raise ValueError(f"invalid archive version name: {version!r}")
+    base = releases_dir().resolve()
+    target = (base / version).resolve()
+    if target.parent != base:
+        raise ValueError(f"archive version escapes mount: {version!r}")
+    return target
+
+
 def archive_db_path(version: str) -> Path:
-    return releases_dir() / version / "senses.sqlite"
+    return archive_dir_path(version) / DUMP_NAME
+
+
+def is_archive_sealed(version: str) -> bool:
+    """True when ``version`` already has a sealed dump or release identity."""
+    vdir = archive_dir_path(version)
+    return (vdir / DUMP_NAME).exists() or (vdir / METADATA_NAME).exists()
 
 
 def has_archive(version: str) -> bool:
@@ -99,37 +126,95 @@ def resolve_sense(version: str, sense_id: str):
     return dict(row) if row else None
 
 
-def write_archive(version: str, senses):
-    """Freeze `senses` into the version's archive sqlite + `release.json`.
+def write_archive(
+    version: str,
+    senses,
+    *,
+    frozen_manifest: dict | None = None,
+) -> Path:
+    """Freeze `senses` into a new, immutable version archive + `release.json`.
 
-    Idempotent. Always writes the checksum metadata (W2A): an archive without
-    an identity is not a citable release asset. The sha256 is of the dump
-    bytes on disk after the write completes.
+    W2A immutability contract:
+      * A version can be frozen **once**. If `{releases_dir}/{version}` already
+        holds `senses.sqlite` or `release.json`, raise `SealedArchiveError`
+        **before** opening or modifying any file on disk, leaving existing
+        bytes and sha256 bit-for-bit unchanged.
+      * To publish updated senses, freeze under a new version identifier.
+      * Both files are staged in temporary siblings and published without
+        overwriting existing files (`O_EXCL`), eliminating in-place mutation
+        and partial-write windows.
+      * Always writes `release.json` carrying the sha256 of `senses.sqlite`.
     """
-    path = archive_db_path(version)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    rows = list(senses)
-    con = sqlite3.connect(path)
-    try:
-        con.executescript(ARCHIVE_SCHEMA)
-        con.execute("DELETE FROM archive")
-        con.executemany(
-            "INSERT OR REPLACE INTO archive "
-            "(sense_id, dict, L, sense_n, headword, text_raw) VALUES "
-            "(:sense_id, :dict, :L, :sense_n, :headword, :text_raw)",
-            rows,
+    vdir = archive_dir_path(version)
+    path = vdir / DUMP_NAME
+    meta_path = vdir / METADATA_NAME
+
+    if path.exists() or meta_path.exists():
+        raise SealedArchiveError(
+            f"archive version {version!r} at {vdir} is already sealed and "
+            f"immutable; cut a new version instead of overwriting in place"
         )
-        con.commit()
-    finally:
-        con.close()
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    metadata = {
-        "version": version,
-        "sha256": digest,
-        "senses": len(rows),
-    }
-    (path.parent / METADATA_NAME).write_text(
-        json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
+
+    rows = list(senses)
+    vdir.mkdir(parents=True, exist_ok=True)
+
+    tmp_db_fd, tmp_db_name = tempfile.mkstemp(
+        prefix=".senses.", suffix=".sqlite.tmp", dir=str(vdir)
     )
+    os.close(tmp_db_fd)
+    tmp_db = Path(tmp_db_name)
+    tmp_meta: Path | None = None
+    try:
+        con = sqlite3.connect(tmp_db)
+        try:
+            con.executescript(ARCHIVE_SCHEMA)
+            con.executemany(
+                "INSERT INTO archive "
+                "(sense_id, dict, L, sense_n, headword, text_raw) VALUES "
+                "(:sense_id, :dict, :L, :sense_n, :headword, :text_raw)",
+                rows,
+            )
+            con.commit()
+        finally:
+            con.close()
+
+        digest = hashlib.sha256(tmp_db.read_bytes()).hexdigest()
+        metadata: dict[str, object] = {
+            "version": version,
+            "sha256": digest,
+            "senses": len(rows),
+        }
+        if frozen_manifest is not None:
+            if frozen_manifest.get("release_tag"):
+                metadata["frozen_manifest_tag"] = frozen_manifest["release_tag"]
+            if frozen_manifest.get("sha256"):
+                metadata["frozen_manifest_sha256"] = frozen_manifest["sha256"]
+            if frozen_manifest.get("frozen_from_commit"):
+                metadata["frozen_from_commit"] = frozen_manifest["frozen_from_commit"]
+
+        tmp_meta_fd, tmp_meta_name = tempfile.mkstemp(
+            prefix=".release.", suffix=".json.tmp", dir=str(vdir)
+        )
+        os.close(tmp_meta_fd)
+        tmp_meta = Path(tmp_meta_name)
+        tmp_meta.write_text(
+            json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+        # Publish without overwriting an existing sealed archive (atomic on POSIX).
+        try:
+            os.link(tmp_db, path)
+            os.link(tmp_meta, meta_path)
+        except FileExistsError as exc:
+            raise SealedArchiveError(
+                f"archive version {version!r} at {vdir} was sealed concurrently; "
+                f"refusing to overwrite"
+            ) from exc
+    finally:
+        if tmp_db.exists():
+            tmp_db.unlink()
+        if tmp_meta is not None and tmp_meta.exists():
+            tmp_meta.unlink()
+
     return path

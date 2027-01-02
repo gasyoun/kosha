@@ -90,6 +90,7 @@
     "tests/test_typed_link.py": "unreviewed",
     "tests/test_vocab_curriculum.py": "unreviewed",
     "tests/test_vocab_curriculum_outputs.py": "unreviewed",
+    "tests/test_w2a_historical_resolution_v060.py": "unreviewed",
     "tests/test_w2a_immutable_archives.py": "unreviewed",
     "tests/test_word_page.py": "unreviewed",
     "tests/test_word_page_all_tab.py": "unreviewed",
